@@ -1,6 +1,29 @@
 <?php
+//Supports PDO and mysqli
 
-try {
+$config = [
+  'host' => 'localhost',
+  'username' => 'root',
+  'password' => '',
+  'dbname' => 'it6repairproject'
+];
+
+//for PDO sa seeder
+return $config;
+
+//for mysqli productions
+$mysqli = new mysqli(
+    $config['host'],
+    $config['username'],
+    $config['password'],
+    $config['dbname']
+);
+
+if ($mysqli->connect_error) {
+  die("MySQLi Connection failed: " . $mysqli->connect_error);
+}
+
+/*try {
 
   $host = "localhost";
   $username = "root";
@@ -15,4 +38,4 @@ try {
 
 } catch (\Exception $e) {
   echo "Error: " . $e;
-}
+}*/

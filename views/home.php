@@ -1,4 +1,9 @@
 <?php
+session_start();
+if (!isset($_SESSION['user'])) {
+    header('Location: ../index.php');
+    exit();
+}
 require_once '../handlers/transaction_handler.php';
 require_once '../handlers/service_report_handler.php';
 

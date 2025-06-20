@@ -18,15 +18,20 @@
                             <img src="img/Repair.png" alt="Repair Service Logo" width="60" class="mb-2">
                             <h3 class="mb-1" style="font-family: 'Poppins', sans-serif; font-weight: 600;">Repair Service</h3>
                             <div class="text-muted">Staff Login</div>
+
+                            <?php if (isset($_GET['error'])): ?>
+                                <div class="alert alert-danger mt-3">Invalid username or password</div>
+                            <?php endif; ?>
                         </div>
-                        <form autocomplete="off">
+
+                        <form action="authentication/auth.php" method="POST" autocomplete="off">
                             <div class="form-group">
                                 <label for="username">Username</label>
-                                <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required>
                             </div>
                             <div class="form-group">
                                 <label for="password">Password</label>
-                                <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
                             </div>
                             <button type="submit" class="btn btn-block mt-3" style="background: rgb(53, 59, 72); color: #fff;">Login</button>
                         </form>
