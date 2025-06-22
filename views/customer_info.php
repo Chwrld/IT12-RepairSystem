@@ -11,6 +11,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <style>
+        .actions-col {
+            min-width: 180px; /* Adjust as needed */
+        }
+        .actions-col a {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .actions-col a:last-child {
+            margin-right: 0;
+        }
+    </style>
 </head>
 <body>
     <?php
@@ -158,8 +171,8 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title">Manage Customers</h5>
-                                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addCustomerModal">
-                                    <i class="material-icons">&#xE147;</i> Add New Customer
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addCustomerModal">
+                                    <i class="material-icons mr-2">&#xE147;</i> Add New Customer
                                 </button>
                             </div>
                             <div class="card-body">
@@ -184,18 +197,17 @@
                                                     echo "<td>" . $row["Address"] . "</td>";
                                                     echo "<td>" . $row["Phone_no"] . "</td>";
                                                     echo "<td>
-                                                        <a href='#' class='view-appliances' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#viewAppliancesModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' title='View Appliances'>devices_other</i>
-                                                        </a>
-                                                        <a href='#' class='edit-customer' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#editCustomerModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' title='Edit'>&#xE254;</i>
-                                                        </a>
-                                                        <a href='#' class='delete-customer' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#deleteCustomerModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' title='Delete'>&#xE872;</i>
-                                                        </a>
-                                                        <a href='#' class='add-appliance' data-id='" . $row["CustomerID"] . "' data-name='" . $row["FullName"] . "' data-toggle='modal' data-target='#addApplianceModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' title='Add Appliance'>add_circle</i>
-                                                        </a>
+                                                        <span class='d-inline-flex'>
+                                                            <a href='#' class='view-appliances mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#viewAppliancesModal' title='View Appliances'>
+                                                                <i class='material-icons'>devices_other</i>
+                                                            </a>
+                                                            <a href='#' class='edit-customer mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
+                                                                <i class='material-icons'>&#xE254;</i>
+                                                            </a>
+                                                            <a href='#' class='delete-customer mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
+                                                                <i class='material-icons'>&#xE872;</i>
+                                                            </a>
+                                                        </span>
                                                     </td>";
                                                     echo "</tr>";
                                                 }
@@ -214,7 +226,7 @@
             
             <!-- Add Customer Modal -->
             <div class="modal fade" id="addCustomerModal">
-                <div class="modal-dialog">
+                <div class="modal-dialog" style="max-width: 1200px; width: 90%;">
                     <div class="modal-content">
                         <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
                             <div class="modal-header">
@@ -222,25 +234,63 @@
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <div class="form-group">
-                                    <label>First Name</label>
-                                    <input type="text" name="first_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Last Name</label>
-                                    <input type="text" name="last_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Address</label>
-                                    <textarea name="address" class="form-control" required></textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>Phone Number</label>
-                                    <input type="tel" name="phone_no" class="form-control" required>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <h6>Customers Info</h6>
+                                        <div class="form-group">
+                                            <label>First Name</label>
+                                            <input type="text" name="first_name" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Last Name</label>
+                                            <input type="text" name="last_name" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Address</label>
+                                            <textarea name="address" class="form-control" required></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Tell No.</label>
+                                            <input type="tel" name="phone_no" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h6>Appliance Info</h6>
+                                        <div class="form-group">
+                                            <label>Brand</label>
+                                            <input type="text" name="brand" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Product</label>
+                                            <input type="text" name="product" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Serial Number</label>
+                                            <input type="text" name="serial_no" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Model Number</label>
+                                            <input type="text" name="model_no" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Category</label>
+                                            <input type="text" name="category" class="form-control" placeholder="Select Category">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Date In</label>
+                                            <input type="date" name="date_in" class="form-control" placeholder="mm / dd / yyyy">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Warranty End</label>
+                                            <input type="date" name="warranty_end" class="form-control" placeholder="mm / dd / yyyy">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
                                 <button type="submit" name="add_customer" class="btn btn-success">Add</button>
                             </div>
                         </form>
@@ -310,62 +360,69 @@
 
             <!-- View Appliances Modal -->
             <div class="modal fade" id="viewAppliancesModal">
-                <div class="modal-dialog modal-lg">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h4 class="modal-title">Customer Appliances</h4>
                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
-                        <div class="modal-body">
-                            <div id="appliances-container">
-                                <!-- Appliances will be loaded here via AJAX -->
+                        <div class="modal-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0" style="font-family: 'Poppins', sans-serif;">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Brand</th>
+                                            <th>Product</th>
+                                            <th>Model No.</th>
+                                            <th>Serial No.</th>
+                                            <th>Warranty End</th>
+                                            <th>Category</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="appliancesTableBody">
+                                        <!-- Appliance rows will be injected here by JS -->
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Add Appliance Modal -->
+            <!-- Edit Appliance Modal -->
             <div class="modal fade" id="addApplianceModal">
-                <div class="modal-dialog modal-lg">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
                         <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
                             <div class="modal-header">
-                                <h4 class="modal-title">Add Appliance</h4>
+                                <h4 class="modal-title">Edit Appliance</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="customer_id" id="appliance_customer_id">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <div class="form-group">
                                             <label>Customer</label>
-                                            <input type="text" id="appliance_customer_name" class="form-control" readonly>
+                                            <input type="text" name="customer_name" id="appliance_customer_name" class="form-control" readonly>
                                         </div>
                                         <div class="form-group">
-                                            <label>Brand</label>
-                                            <input type="text" name="brand" class="form-control" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Product</label>
-                                            <input type="text" name="product" class="form-control" required>
+                                            <label>Serial Number</label>
+                                            <input type="text" name="serial_no" class="form-control" required>
                                         </div>
                                         <div class="form-group">
                                             <label>Model Number</label>
                                             <input type="text" name="model_no" class="form-control" required>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <div class="form-group">
-                                            <label>Serial Number</label>
-                                            <input type="text" name="serial_no" class="form-control" required>
+                                            <label>Product</label>
+                                            <input type="text" name="product" class="form-control" required>
                                         </div>
                                         <div class="form-group">
-                                            <label>Warranty End</label>
-                                            <input type="date" name="warranty_end" class="form-control">
+                                            <label>Brand</label>
+                                            <input type="text" name="brand" class="form-control" required>
                                         </div>
                                         <div class="form-group">
                                             <label>Category</label>
@@ -381,13 +438,15 @@
                                                 <option value="Other">Other</option>
                                             </select>
                                         </div>
+                                    </div>
+                                    <div class="col-md-4">
                                         <div class="form-group">
-                                            <label>Status</label>
-                                            <select name="status" class="form-control" required>
-                                                <option value="Active">Active</option>
-                                                <option value="Inactive">Inactive</option>
-                                                <option value="Under Repair">Under Repair</option>
-                                            </select>
+                                            <label>Warranty End</label>
+                                            <input type="date" name="warranty_end" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Date In</label>
+                                            <input type="date" name="date_in" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -530,19 +589,23 @@
                     data: { customer_id: customerId },
                     dataType: 'json',
                     success: function(response) {
-                        // Update modal content
                         let html = '';
-                        response.forEach(function(appliance) {
-                            html += `<tr>
+                        response.forEach(function(appliance, idx) {
+                            html += `<tr${idx % 2 === 0 ? ' style=\"background:#f2f2f2;\"' : ''}>
                                 <td>${appliance.Brand}</td>
                                 <td>${appliance.Product}</td>
                                 <td>${appliance.Model_No}</td>
                                 <td>${appliance.Serial_No}</td>
+                                <td>${appliance.Warranty_End || ''}</td>
                                 <td>${appliance.Category}</td>
-                                <td>${appliance.Status}</td>
+                                <td>
+                                    <button type='button' class='btn btn-sm btn-primary edit-appliance-btn' title='Edit Appliance'>
+                                        <i class='material-icons' style='font-size:18px;'>edit</i>
+                                    </button>
+                                </td>
                             </tr>`;
                         });
-                        $('#appliancesTable tbody').html(html);
+                        $('#appliancesTableBody').html(html);
                     }
                 });
             });
@@ -572,7 +635,6 @@
 
             // Set data for add appliance modal
             $('.add-appliance').click(function(){
-                $('#appliance_customer_id').val($(this).data('id'));
                 $('#appliance_customer_name').val($(this).data('name'));
             });
         });
