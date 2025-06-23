@@ -276,7 +276,17 @@
                                     <div class="col-md-4">
                                         <div class="form-group">
                                             <label>Category</label>
-                                            <input type="text" name="category" class="form-control" placeholder="Select Category">
+                                            <select name="category" class="form-control" required>
+                                                <option value="">Select Category</option>
+                                                <option value="Refrigerator">Refrigerator</option>
+                                                <option value="Washing Machine">Washing Machine</option>
+                                                <option value="Air Conditioner">Air Conditioner</option>
+                                                <option value="Oven">Oven</option>
+                                                <option value="Television">Television</option>
+                                                <option value="Microwave">Microwave</option>
+                                                <option value="Dishwasher">Dishwasher</option>
+                                                <option value="Other">Other</option>
+                                            </select>
                                         </div>
                                         <div class="form-group">
                                             <label>Date In</label>
