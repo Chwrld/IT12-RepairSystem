@@ -171,23 +171,8 @@
                                         <!-- Part Used Row with Buttons -->
                                         <div class="row mb-2 align-items-center g-2">
                                             <div class="col-md-3 pe-1">
-<<<<<<< HEAD
                                                 <select class="form-control" name="part_used">
                                                     <option>Select Part</option>
-=======
-<<<<<<< HEAD
-                                                <select class="form-control" name="part_used">
-                                                    <option>Select Part</option>
-=======
-<<<<<<< HEAD
-                                                <select class="form-control" name="part_used">
-                                                    <option>Select Part</option>
-=======
-                                                <select class="form-control" name="part_used" id="part_used_select">
-                                                    <option value="">Select Part</option>
->>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                                 </select>
                                             </div>
                                             <div class="col-md-2 px-1">
@@ -301,263 +286,28 @@
                     </div>
                 </div>
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-                <!-- Edit Service Report Modal -->
-                <div class="modal fade" id="editReportModal" tabindex="-1" aria-labelledby="editReportModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <form id="editReportForm">
-                                <div class="modal-header d-flex justify-content-between align-items-center">
-                                    <h5 class="modal-title mb-0">Service Report Form</h5>
-                                    <button type="button" class="btn btn-light px-4" id="printBtnEdit"><i class="material-icons align-middle">print</i> <span class="align-middle">Print</span></button>
-                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row mb-2">
-                                            <div class="col-md-3">
-                                                <label>Customer</label>
-                                                <input type="text" class="form-control" name="customer" id="edit_customer">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>Appliance</label>
-                                                <select class="form-control" name="appliance" id="edit_appliance">
-                                                    <option>Select Appliance</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>Date In</label>
-                                                <input type="date" class="form-control" name="date_in" id="edit_date_in">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>Status</label>
-                                                <select class="form-control" name="status" id="edit_status">
-=======
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                 <!-- Edit Report Modal -->
                 <div class="modal fade" id="editReportModal">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
-<<<<<<< HEAD
                             <form>
-=======
-<<<<<<< HEAD
-                            <form>
-=======
-                            <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                 <div class="modal-header">
                                     <h4 class="modal-title">Update Service Report</h4>
                                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                                 </div>
                                 <div class="modal-body">
                                     <input type="hidden" name="report_id" id="edit_report_id">
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-                                    <!-- Add form fields similar to the create form -->
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Status</label>
                                                 <select name="status" id="edit_status" class="form-control" required>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
->>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                                     <option value="">Select Status</option>
                                                     <option value="Pending">Pending</option>
                                                     <option value="Completed">Completed</option>
                                                 </select>
                                             </div>
                                         </div>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-                                        <div class="row mb-2">
-                                            <div class="col-md-3">
-                                                <label>Dealer</label>
-                                                <input type="text" class="form-control" name="dealer" id="edit_dealer">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>DOP</label>
-                                                <input type="text" class="form-control" name="dop" id="edit_dop">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>Date Pulled - Out</label>
-                                                <input type="date" class="form-control" name="date_pulled_out" id="edit_date_pulled_out">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label>Service Type</label>
-                                                <select class="form-control" name="service_type" id="edit_service_type">
-                                                    <option value="">Select Service Type</option>
-                                                    <option value="Installation">Installation</option>
-                                                    <option value="Repair">Repair</option>
-                                                    <option value="Cleaning">Cleaning</option>
-                                                    <option value="Check-Up">Check-Up</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-0">
-                                            <div class="col-md-9">
-                                                <label>Findings</label>
-                                            </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Shop</label>
-                                            </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Field</label>
-                                            </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Out WTY</label>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2 align-items-center">
-                                            <div class="col-md-9">
-                                                <input type="text" class="form-control" name="findings" id="edit_findings">
-                                            </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="shop" id="edit_shop">
-                                            </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="field" id="edit_field">
-                                            </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="out_wty" id="edit_out_wty">
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2">
-                                            <div class="col-md-9">
-                                                <label>Remarks</label>
-                                                <input type="text" class="form-control" name="remarks" id="edit_remarks">
-                                            </div>
-                                        </div>
-                                        <div class="row mb-1 mt-3">
-                                            <div class="col-md-12">
-                                                <h5 class="fw-bold mb-1">Part Used</h5>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2 align-items-center g-2">
-                                            <div class="col-md-3 pe-1">
-                                                <select class="form-control" name="part_used" id="edit_part_used">
-                                                    <option>Select Part</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-2 px-1">
-                                                <input type="number" class="form-control" name="quantity" id="edit_quantity" placeholder="Quantity">
-                                            </div>
-                                            <div class="col-md-2 px-1">
-                                                <input type="number" class="form-control" name="amount" id="edit_amount" placeholder="Amount">
-                                            </div>
-                                            <div class="col-md-1 px-1 text-end">
-                                                <button type="button" class="btn btn-danger"><i class="material-icons">remove</i></button>
-                                            </div>
-                                            <div class="col-md-2 ps-1">
-                                                <button type="button" class="btn btn-primary w-100"><i class="material-icons">add</i> Add Part</button>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2">
-                                            <div class="col-md-12 d-flex align-items-center" style="gap: 2.5rem;">
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="installation" id="edit_installation">
-                                                    <label class="form-check-label mb-0" for="edit_installation">Installation</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="repair" id="edit_repair">
-                                                    <label class="form-check-label mb-0" for="edit_repair">Repair</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="cleaning" id="edit_cleaning">
-                                                    <label class="form-check-label mb-0" for="edit_cleaning">Cleaning</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="checkup" id="edit_checkup">
-                                                    <label class="form-check-label mb-0" for="edit_checkup">Check-Up</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2">
-                                            <div class="col-md-8 pe-1">
-                                                <label>Total Amount</label>
-                                                <div class="input-group mb-0">
-                                                    <span class="input-group-text">₱</span>
-                                                    <input type="text" class="form-control" name="total_amount" id="edit_total_amount">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4 ps-1">
-                                                <label>Date Repaired</label>
-                                                <input type="date" class="form-control" name="date_repaired" id="edit_date_repaired">
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2">
-                                            <div class="col-md-8 pe-1">
-                                                <label>Complaint</label>
-                                                <textarea class="form-control" name="complaint" id="edit_complaint" rows="2"></textarea>
-                                            </div>
-                                            <div class="col-md-4 ps-1">
-                                                <label>Date Delivered</label>
-                                                <input type="date" class="form-control" name="date_delivered" id="edit_date_delivered">
-                                            </div>
-                                        </div>
-                                        <div class="row mt-3 mb-1">
-                                            <div class="col-md-12">
-                                                <h5 class="fw-bold mb-1">Charged Details</h5>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2 align-items-end">
-                                            <div class="col-md-3 pe-1">
-                                                <label>Labor:</label>
-                                                <input type="text" class="form-control" name="labor" id="edit_labor">
-                                            </div>
-                                            <div class="col-md-3 px-1">
-                                                <label>Pull-Out Delivery:</label>
-                                                <input type="text" class="form-control" name="pullout_delivery" id="edit_pullout_delivery">
-                                            </div>
-                                            <div class="col-md-3 px-1">
-                                                <label>Total:</label>
-                                                <input type="text" class="form-control" name="total" id="edit_total">
-                                            </div>
-                                            <div class="col-md-3 ps-1">
-                                                <label>Parts Charge:</label>
-                                                <input type="text" class="form-control" name="parts_charge" id="edit_parts_charge">
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3">
-                                            <div class="col-md-3">
-                                                <input type="text" class="form-control" name="receptionist" id="edit_receptionist" placeholder="Receptionist">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <input type="text" class="form-control" name="supervisor" id="edit_supervisor" placeholder="Supervisor">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <input type="text" class="form-control" name="technician" id="edit_technician" placeholder="Technician">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <input type="text" class="form-control" name="released_by" id="edit_released_by" placeholder="Released By:">
-                                            </div>
-                                        </div>
-                                        <div class="d-flex justify-content-end mt-3" style="gap: 1.5rem;">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                            <button type="submit" class="btn btn-primary" style="background-color: #0066e6; border: none;">Update Report</button>
-                                        </div>
-                                    </div>
-=======
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Cost</label>
@@ -583,13 +333,6 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                     <button type="submit" name="update_status" class="btn btn-primary">Update</button>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
->>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                 </div>
                             </form>
                         </div>
@@ -622,13 +365,6 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                             <tr>
                                                 <td>0001</td>
                                                 <td>Chow Omega</td>
@@ -655,33 +391,6 @@
                                                     <a href="#"><i class="material-icons text-danger">delete</i></a>
                                                 </td>
                                             </tr>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
-                                            <?php
-                                            $reports = $service_report_handler->getAllServiceReports();
-                                            if ($reports && $reports->num_rows > 0) {
-                                                while($row = $reports->fetch_assoc()) {
-                                                    echo "<tr>";
-                                                    echo "<td>" . htmlspecialchars($row["ReportID"]) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($row["CustomerName"]) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($row["ApplianceName"]) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($row["Service_type"]) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($row["Date_In"]) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($row["Status"]) . "</td>";
-                                                    echo "<td>₱" . number_format($row["Cost"], 0) . "</td>";
-                                                    echo '<td><a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a><a href="#"><i class="material-icons text-danger">delete</i></a></td>';
-                                                    echo "</tr>";
-                                                }
-                                            } else {
-                                                echo '<tr><td colspan="8" class="text-center">No service reports found</td></tr>';
-                                            }
-                                            ?>
->>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
->>>>>>> 666a90e438725999824ef3c17f55b5db7d1a519b
->>>>>>> 9bef1ebe35dd4e6113f628695ca995c7943fb802
                                         </tbody>
                                     </table>
                                 </div>
