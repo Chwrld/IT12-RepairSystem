@@ -171,8 +171,13 @@
                                         <!-- Part Used Row with Buttons -->
                                         <div class="row mb-2 align-items-center g-2">
                                             <div class="col-md-3 pe-1">
+<<<<<<< HEAD
                                                 <select class="form-control" name="part_used">
                                                     <option>Select Part</option>
+=======
+                                                <select class="form-control" name="part_used" id="part_used_select">
+                                                    <option value="">Select Part</option>
+>>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
                                                 </select>
                                             </div>
                                             <div class="col-md-2 px-1">
@@ -286,6 +291,7 @@
                     </div>
                 </div>
 
+<<<<<<< HEAD
                 <!-- Edit Service Report Modal -->
                 <div class="modal fade" id="editReportModal" tabindex="-1" aria-labelledby="editReportModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-lg">
@@ -316,12 +322,32 @@
                                             <div class="col-md-3">
                                                 <label>Status</label>
                                                 <select class="form-control" name="status" id="edit_status">
+=======
+                <!-- Edit Report Modal -->
+                <div class="modal fade" id="editReportModal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                                <div class="modal-header">
+                                    <h4 class="modal-title">Update Service Report</h4>
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="report_id" id="edit_report_id">
+                                    <!-- Add form fields similar to the create form -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" id="edit_status" class="form-control" required>
+>>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
                                                     <option value="">Select Status</option>
                                                     <option value="Pending">Pending</option>
                                                     <option value="Completed">Completed</option>
                                                 </select>
                                             </div>
                                         </div>
+<<<<<<< HEAD
                                         <div class="row mb-2">
                                             <div class="col-md-3">
                                                 <label>Dealer</label>
@@ -489,6 +515,33 @@
                                             <button type="submit" class="btn btn-primary" style="background-color: #0066e6; border: none;">Update Report</button>
                                         </div>
                                     </div>
+=======
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Cost</label>
+                                                <input type="number" name="cost" id="edit_cost" class="form-control" step="0.01">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Date Repaired</label>
+                                                <input type="date" name="date_repaired" id="edit_date_repaired" class="form-control">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Date Delivered</label>
+                                                <input type="date" name="date_delivered" id="edit_date_delivered" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button type="submit" name="update_status" class="btn btn-primary">Update</button>
+>>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
                                 </div>
                             </form>
                         </div>
@@ -521,6 +574,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
+<<<<<<< HEAD
                                             <tr>
                                                 <td>0001</td>
                                                 <td>Chow Omega</td>
@@ -547,6 +601,27 @@
                                                     <a href="#"><i class="material-icons text-danger">delete</i></a>
                                                 </td>
                                             </tr>
+=======
+                                            <?php
+                                            $reports = $service_report_handler->getAllServiceReports();
+                                            if ($reports && $reports->num_rows > 0) {
+                                                while($row = $reports->fetch_assoc()) {
+                                                    echo "<tr>";
+                                                    echo "<td>" . htmlspecialchars($row["ReportID"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["CustomerName"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["ApplianceName"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Service_type"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Date_In"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Status"]) . "</td>";
+                                                    echo "<td>₱" . number_format($row["Cost"], 0) . "</td>";
+                                                    echo '<td><a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a><a href="#"><i class="material-icons text-danger">delete</i></a></td>';
+                                                    echo "</tr>";
+                                                }
+                                            } else {
+                                                echo '<tr><td colspan="8" class="text-center">No service reports found</td></tr>';
+                                            }
+                                            ?>
+>>>>>>> b375f640ce74c307367c9959ef44d1aefeb0f4ec
                                         </tbody>
                                     </table>
                                 </div>
