@@ -130,160 +130,214 @@ $parts = $parts_handler->getAllParts();
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">Service Report Form</h5>
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Service Report Form</h5>
+                                <button type="button" class="btn btn-light px-4" data-toggle="modal" data-target="#serviceReportListModal"><i class="material-icons align-middle">list</i> <span class="align-middle">List</span></button>
                             </div>
                             <div class="card-body">
                                 <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
-                                    <!-- First Row -->
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div class="form-group">
+                                    <div class="container-fluid">
+                                        <!-- First Row: Customer, Appliance, Date In, Status -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-3">
                                                 <label>Customer</label>
-                                                <select name="customer" class="form-control" required>
-                                                    <option value="">Select Customer</option>
-                                                    <?php
-                                                    if ($customers->num_rows > 0) {
-                                                        while($row = $customers->fetch_assoc()) {
-                                                            echo "<option value='" . $row['CustomerID'] . "'>" . 
-                                                                $row['FullName'] . "</option>";
-                                                        }
-                                                    }
-                                                    ?>
-                                                </select>
+                                                <input type="text" class="form-control" name="customer" placeholder="Enter Name">
                                             </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
+                                            <div class="col-md-3">
                                                 <label>Appliance</label>
-                                                <select name="appliance" class="form-control" required>
-                                                    <option value="">Select Appliance</option>
-                                                    <!-- Will be populated via AJAX -->
+                                                <select class="form-control" name="appliance">
+                                                    <option>Select Appliance</option>
                                                 </select>
                                             </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label>Service Type</label>
-                                                <select name="service_type" class="form-control" required>
-                                                    <option value="">Select Service Type</option>
-                                                    <option value="Repair">Repair</option>
-                                                    <option value="Maintenance">Maintenance</option>
-                                                    <option value="Installation">Installation</option>
-                                                </select>
+                                            <div class="col-md-3">
+                                                <label>Date In</label>
+                                                <input type="date" class="form-control" name="date_in">
                                             </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Second Row -->
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div class="form-group">
+                                            <div class="col-md-3">
                                                 <label>Status</label>
-                                                <select name="status" class="form-control" required>
+                                                <select class="form-control" name="status" required>
                                                     <option value="">Select Status</option>
                                                     <option value="Pending">Pending</option>
-                                                    <option value="In Progress">In Progress</option>
                                                     <option value="Completed">Completed</option>
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label>Date IN</label>
-                                                <input type="date" name="date_in" class="form-control" required>
+                                        <!-- Second Row: Dealer, DOP, Date Pulled-Out, Service Type -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-3">
+                                                <label>Dealer</label>
+                                                <input type="text" class="form-control" name="dealer">
                                             </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label>Technician</label>
-                                                <select name="technician" class="form-control" required>
-                                                    <option value="">Select Technician</option>
-                                                    <?php
-                                                    if ($technicians->num_rows > 0) {
-                                                        while($row = $technicians->fetch_assoc()) {
-                                                            echo "<option value='" . $row['StaffID'] . "'>" . 
-                                                                $row['First_name'] . " " . $row['Last_name'] . "</option>";
-                                                        }
-                                                    }
-                                                    ?>
+                                            <div class="col-md-3">
+                                                <label>DOP</label>
+                                                <input type="text" class="form-control" name="dop">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label>Date Pulled - Out</label>
+                                                <input type="date" class="form-control" name="date_pulled_out">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label>Service Type</label>
+                                                <select class="form-control" name="service_type" required>
+                                                    <option value="">Select Service Type</option>
+                                                    <option value="Installation">Installation</option>
+                                                    <option value="Repair">Repair</option>
+                                                    <option value="Cleaning">Cleaning</option>
+                                                    <option value="Check-Up">Check-Up</option>
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <!-- Parts Selection Section -->
-                                    <div class="row mt-3">
-                                        <div class="col-md-12">
-                                            <h5>Parts Used</h5>
-                                            <div id="parts-container">
-                                                <div class="row parts-row mb-2">
-                                                    <div class="col-md-5">
-                                                        <select name="parts[]" class="form-control part-select">
-                                                            <option value="">Select Part</option>
-                                                            <?php
-                                                            if ($parts->num_rows > 0) {
-                                                                while($row = $parts->fetch_assoc()) {
-                                                                    echo "<option value='" . $row['PartID'] . "' data-price='" . $row['Price'] . "'>" . 
-                                                                        $row['Part_No'] . " - " . $row['Description'] . " ($" . $row['Price'] . ")</option>";
-                                                                }
-                                                            }
-                                                            ?>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <input type="number" name="quantities[]" class="form-control quantity-input" placeholder="Quantity" min="1">
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <input type="text" class="form-control subtotal" readonly>
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <button type="button" class="btn btn-danger remove-part"><i class="material-icons">delete</i></button>
-                                                    </div>
+                                        <!-- Findings with Shop/Field/Out WTY labels aligned right, checkboxes below -->
+                                        <div class="row mb-0">
+                                            <div class="col-md-9">
+                                                <label>Findings</label>
+                                            </div>
+                                            <div class="col-md-auto text-center">
+                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Shop</label>
+                                            </div>
+                                            <div class="col-md-auto text-center">
+                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Field</label>
+                                            </div>
+                                            <div class="col-md-auto text-center">
+                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Out WTY</label>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-md-9">
+                                                <input type="text" class="form-control" name="findings">
+                                            </div>
+                                            <div class="col-md-1 text-center">
+                                                <input class="form-check-input mt-0" type="checkbox" name="shop" id="shop">
+                                            </div>
+                                            <div class="col-md-1 text-center">
+                                                <input class="form-check-input mt-0" type="checkbox" name="field" id="field">
+                                            </div>
+                                            <div class="col-md-1 text-center">
+                                                <input class="form-check-input mt-0" type="checkbox" name="out_wty" id="out_wty">
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-9">
+                                                <label>Remarks</label>
+                                                <input type="text" class="form-control" name="remarks">
+                                            </div>
+                                        </div>
+                                        <!-- Part Used Section Header -->
+                                        <div class="row mb-1 mt-3">
+                                            <div class="col-md-12">
+                                                <h5 class="fw-bold mb-1">Part Used</h5>
+                                            </div>
+                                        </div>
+                                        <!-- Part Used Row with Buttons -->
+                                        <div class="row mb-2 align-items-center g-2">
+                                            <div class="col-md-3 pe-1">
+                                                <select class="form-control" name="part_used" id="part_used_select">
+                                                    <option value="">Select Part</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2 px-1">
+                                                <input type="number" class="form-control" name="quantity" placeholder="Quantity">
+                                            </div>
+                                            <div class="col-md-2 px-1">
+                                                <input type="number" class="form-control" name="amount" placeholder="Amount">
+                                            </div>
+                                            <div class="col-md-1 px-1 text-end">
+                                                <button type="button" class="btn btn-danger"><i class="material-icons">remove</i></button>
+                                            </div>
+                                            <div class="col-md-2 ps-1">
+                                                <button type="button" class="btn btn-primary w-100"><i class="material-icons">add</i> Add Part</button>
+                                            </div>
+                                        </div>
+                                        <!-- Checkboxes Row -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-12 d-flex align-items-center" style="gap: 2.5rem;">
+                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
+                                                    <input class="form-check-input" type="checkbox" name="installation" id="installation">
+                                                    <label class="form-check-label mb-0" for="installation">Installation</label>
+                                                </div>
+                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
+                                                    <input class="form-check-input" type="checkbox" name="repair" id="repair">
+                                                    <label class="form-check-label mb-0" for="repair">Repair</label>
+                                                </div>
+                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
+                                                    <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning">
+                                                    <label class="form-check-label mb-0" for="cleaning">Cleaning</label>
+                                                </div>
+                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
+                                                    <input class="form-check-input" type="checkbox" name="checkup" id="checkup">
+                                                    <label class="form-check-label mb-0" for="checkup">Check-Up</label>
                                                 </div>
                                             </div>
-                                            <button type="button" class="btn btn-primary mt-2" id="add-part">
-                                                <i class="material-icons">add</i> Add Part
-                                            </button>
                                         </div>
-                                    </div>
-
-                                    <div class="row mt-3">
-                                        <div class="col-md-12">
-                                            <div class="form-group">
-                                                <label>Complaint/Problem</label>
-                                                <textarea name="complaint" class="form-control" rows="3" required></textarea>
+                                        <!-- Total Amount and Date Repaired Row -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-8 pe-1">
+                                                <label>Total Amount</label>
+                                                <div class="input-group mb-0">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="text" class="form-control" name="total_amount" value="13,000">
+                                                </div>
                                             </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Third Row -->
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div class="form-group">
+                                            <div class="col-md-4 ps-1">
                                                 <label>Date Repaired</label>
-                                                <input type="date" name="date_repaired" class="form-control">
+                                                <input type="date" class="form-control" name="date_repaired">
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
+                                        <!-- Complaint and Date Delivered Row -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-8 pe-1">
+                                                <label>Complaint</label>
+                                                <textarea class="form-control" name="complaint" rows="2"></textarea>
+                                            </div>
+                                            <div class="col-md-4 ps-1">
                                                 <label>Date Delivered</label>
-                                                <input type="date" name="date_delivered" class="form-control">
+                                                <input type="date" class="form-control" name="date_delivered">
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label>Cost</label>
-                                                <input type="number" name="cost" class="form-control" step="0.01">
+                                        <!-- Charged Details Section Header -->
+                                        <div class="row mt-3 mb-1">
+                                            <div class="col-md-12">
+                                                <h5 class="fw-bold mb-1">Charged Details</h5>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <!-- Form Actions -->
-                                    <div class="row">
-                                        <div class="col-md-12 text-right">
+                                        <!-- Charged Details Row -->
+                                        <div class="row mb-2 align-items-end">
+                                            <div class="col-md-3 pe-1">
+                                                <label>Labor:</label>
+                                                <input type="text" class="form-control" name="labor">
+                                            </div>
+                                            <div class="col-md-3 px-1">
+                                                <label>Pull-Out Delivery:</label>
+                                                <input type="text" class="form-control" name="pullout_delivery">
+                                            </div>
+                                            <div class="col-md-3 px-1">
+                                                <label>Total:</label>
+                                                <input type="text" class="form-control" name="total">
+                                            </div>
+                                            <div class="col-md-3 ps-1">
+                                                <label>Parts Charge:</label>
+                                                <input type="text" class="form-control" name="parts_charge">
+                                            </div>
+                                        </div>
+                                        <!-- Signature Fields Row -->
+                                        <div class="row mb-3">
+                                            <div class="col-md-3">
+                                                <input type="text" class="form-control" name="receptionist" placeholder="Receptionist">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input type="text" class="form-control" name="supervisor" placeholder="Supervisor">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input type="text" class="form-control" name="technician" placeholder="Technician">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input type="text" class="form-control" name="released_by" placeholder="Released By:">
+                                            </div>
+                                        </div>
+                                        <!-- Buttons -->
+                                        <div class="d-flex justify-content-end mt-3" style="gap: 1.5rem;">
                                             <button type="button" class="btn btn-secondary">Cancel</button>
-                                            <button type="submit" name="create_report" class="btn btn-success">Submit Report</button>
+                                            <button type="submit" class="btn btn-primary" style="background-color: #0066e6; border: none;">Submit Report</button>
                                         </div>
                                     </div>
                                 </form>
@@ -292,55 +346,103 @@ $parts = $parts_handler->getAllParts();
                     </div>
                 </div>
 
-                <!-- Service Reports List -->
-                <div class="row mt-4">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">Service Reports</h5>
+                <!-- Edit Report Modal -->
+                <div class="modal fade" id="editReportModal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                                <div class="modal-header">
+                                    <h4 class="modal-title">Update Service Report</h4>
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="report_id" id="edit_report_id">
+                                    <!-- Add form fields similar to the create form -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" id="edit_status" class="form-control" required>
+                                                    <option value="">Select Status</option>
+                                                    <option value="Pending">Pending</option>
+                                                    <option value="Completed">Completed</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Cost</label>
+                                                <input type="number" name="cost" id="edit_cost" class="form-control" step="0.01">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Date Repaired</label>
+                                                <input type="date" name="date_repaired" id="edit_date_repaired" class="form-control">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Date Delivered</label>
+                                                <input type="date" name="date_delivered" id="edit_date_delivered" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button type="submit" name="update_status" class="btn btn-primary">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Report List Modal -->
+                <div class="modal fade" id="serviceReportListModal" tabindex="-1" aria-labelledby="serviceReportListModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" style="max-width: 90%;">
+                        <div class="modal-content" style="border-radius: 12px;">
+                            <div class="modal-header" style="border-bottom: 2px solid #2196f3;">
+                                <h6 class="modal-title fw-bold" id="serviceReportListModalLabel">Service Report List</h6>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
                             </div>
-                            <div class="card-body">
+                            <div class="modal-body p-0" style="padding: 1.5rem 1.5rem 1rem 1.5rem !important;">
                                 <div class="table-responsive">
-                                    <table class="table table-striped">
+                                    <table class="table mb-0">
                                         <thead>
                                             <tr>
                                                 <th>Report ID</th>
                                                 <th>Customer</th>
                                                 <th>Appliance</th>
                                                 <th>Service Type</th>
-                                                <th>Status</th>
                                                 <th>Date In</th>
-                                                <th>Date Repaired</th>
-                                                <th>Cost</th>
+                                                <th>Status</th>
+                                                <th>Total</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <?php
                                             $reports = $service_report_handler->getAllServiceReports();
-                                            if ($reports->num_rows > 0) {
+                                            if ($reports && $reports->num_rows > 0) {
                                                 while($row = $reports->fetch_assoc()) {
                                                     echo "<tr>";
-                                                    echo "<td>" . $row["ReportID"] . "</td>";
-                                                    echo "<td>" . $row["CustomerName"] . "</td>";
-                                                    echo "<td>" . $row["ApplianceName"] . "</td>";
-                                                    echo "<td>" . $row["Service_type"] . "</td>";
-                                                    echo "<td>" . $row["Status"] . "</td>";
-                                                    echo "<td>" . $row["Date_In"] . "</td>";
-                                                    echo "<td>" . ($row["Date_Repaired"] ? $row["Date_Repaired"] : "-") . "</td>";
-                                                    echo "<td>₱" . ($row["Cost"] ? number_format($row["Cost"], 2) : "0.00") . "</td>";
-                                                    echo "<td>
-                                                        <a href='#' class='edit-report' 
-                                                            data-id='" . $row["ReportID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#editReportModal'>
-                                                            <i class='material-icons'>edit</i>
-                                                        </a>
-                                                    </td>";
+                                                    echo "<td>" . htmlspecialchars($row["ReportID"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["CustomerName"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["ApplianceName"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Service_type"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Date_In"]) . "</td>";
+                                                    echo "<td>" . htmlspecialchars($row["Status"]) . "</td>";
+                                                    echo "<td>₱" . number_format($row["Cost"], 0) . "</td>";
+                                                    echo '<td><a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a><a href="#"><i class="material-icons text-danger">delete</i></a></td>';
                                                     echo "</tr>";
                                                 }
                                             } else {
-                                                echo "<tr><td colspan='9'>No service reports found</td></tr>";
+                                                echo '<tr><td colspan="8" class="text-center">No service reports found</td></tr>';
                                             }
                                             ?>
                                         </tbody>
@@ -350,70 +452,17 @@ $parts = $parts_handler->getAllParts();
                         </div>
                     </div>
                 </div>
-            </div>
+                <!-- End Service Report List Modal -->
 
-            <!-- Edit Report Modal -->
-            <div class="modal fade" id="editReportModal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Update Service Report</h4>
-                                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="report_id" id="edit_report_id">
-                                <!-- Add form fields similar to the create form -->
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Status</label>
-                                            <select name="status" id="edit_status" class="form-control" required>
-                                                <option value="Pending">Pending</option>
-                                                <option value="In Progress">In Progress</option>
-                                                <option value="Completed">Completed</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Cost</label>
-                                            <input type="number" name="cost" id="edit_cost" class="form-control" step="0.01">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Date Repaired</label>
-                                            <input type="date" name="date_repaired" id="edit_date_repaired" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Date Delivered</label>
-                                            <input type="date" name="date_delivered" id="edit_date_delivered" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="update_status" class="btn btn-primary">Update</button>
-                            </div>
-                        </form>
+                <!-- Footer -->
+                <footer class="footer">
+                    <div class="container-fluid">
+                        <div class="footer-in">
+                            <p class="mb-0">2025 Repair Service - Ranes, Angelo C., Palen, Andrew E., Omega, Angel Andrea B.</p>
+                        </div>
                     </div>
-                </div>
+                </footer>
             </div>
-
-            <!-- Footer -->
-            <footer class="footer">
-                <div class="container-fluid">
-                    <div class="footer-in">
-                        <p class="mb-0">2025 Repair Service - Ranes, Angelo C., Palen, Andrew E., Omega, Angel Andrea B.</p>
-                    </div>
-                </div>
-            </footer>
         </div>
     </div>
 
