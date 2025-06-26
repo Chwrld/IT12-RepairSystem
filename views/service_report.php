@@ -11,6 +11,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <style>
+        .icon-btn {
+            background: #ececec;
+            border: 1.5px solid #ececec;
+            border-radius: 8px;
+            transition: background 0.2s, border 0.2s, box-shadow 0.2s;
+        }
+        .icon-btn:hover, .icon-btn:focus {
+            background: #f8f9fa;
+            border-color: #bdbdbd;
+            box-shadow: 0 2px 8px rgba(53,59,72,0.10);
+        }
+        .blink-badge {
+            animation: blink-badge 1.2s infinite alternate;
+        }
+        @keyframes blink-badge {
+            0% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
 </head>
 <body>
     <div class="wrapper">
@@ -72,10 +92,13 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5 class="card-title mb-0">Service Report Form</h5>
-                                <button type="button" class="btn btn-light px-4" data-toggle="modal" data-target="#serviceReportListModal"><i class="material-icons align-middle">list</i> <span class="align-middle">List</span></button>
+                                <button type="button" class="btn icon-btn position-relative p-2" data-toggle="modal" data-target="#serviceReportListModal">
+                                    <i class="material-icons align-middle" style="font-size: 2em; color: #353b48;">list</i>
+                                    <span id="report-badge" class="position-absolute blink-badge" style="display:none; top: 2px; right: 2px; width: 12px; height: 12px; background: #ff6b6b; border-radius: 50%;"></span>
+                                </button>
                             </div>
                             <div class="card-body">
-                                <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                                <form id="serviceReportForm" method="post" action="">
                                     <div class="container-fluid">
                                         <!-- First Row: Customer, Appliance, Date In, Status -->
                                         <div class="row mb-2">
@@ -127,33 +150,32 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <!-- Findings with Shop/Field/Out WTY labels aligned right, checkboxes below -->
-                                        <div class="row mb-0">
+                                        <div class="row mb-0 align-items-end">
                                             <div class="col-md-9">
                                                 <label>Findings</label>
                                             </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Shop</label>
+                                            <div class="col-md-1 text-center">
+                                                <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Shop</label>
                                             </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Field</label>
+                                            <div class="col-md-1 text-center">
+                                                <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Field</label>
                                             </div>
-                                            <div class="col-md-auto text-center">
-                                                <label class="form-label p-0 m-0" style="font-weight: normal;">Out WTY</label>
+                                            <div class="col-md-1 text-center">
+                                                <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Out WTY</label>
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
                                             <div class="col-md-9">
                                                 <input type="text" class="form-control" name="findings">
                                             </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="shop" id="shop">
+                                            <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                                <input class="form-check-input" type="checkbox" name="shop" id="shop" style="width: 1.4em; height: 1.4em;">
                                             </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="field" id="field">
+                                            <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                                <input class="form-check-input" type="checkbox" name="field" id="field" style="width: 1.4em; height: 1.4em;">
                                             </div>
-                                            <div class="col-md-1 text-center">
-                                                <input class="form-check-input mt-0" type="checkbox" name="out_wty" id="out_wty">
+                                            <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                                <input class="form-check-input" type="checkbox" name="out_wty" id="out_wty" style="width: 1.4em; height: 1.4em;">
                                             </div>
                                         </div>
                                         <div class="row mb-2">
@@ -168,44 +190,50 @@
                                                 <h5 class="fw-bold mb-1">Part Used</h5>
                                             </div>
                                         </div>
-                                        <!-- Part Used Row with Buttons -->
-                                        <div class="row mb-2 align-items-center g-2">
-                                            <div class="col-md-3 pe-1">
-                                                <select class="form-control" name="part_used">
-                                                    <option>Select Part</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-2 px-1">
-                                                <input type="number" class="form-control" name="quantity" placeholder="Quantity">
-                                            </div>
-                                            <div class="col-md-2 px-1">
-                                                <input type="number" class="form-control" name="amount" placeholder="Amount">
-                                            </div>
-                                            <div class="col-md-1 px-1 text-end">
-                                                <button type="button" class="btn btn-danger"><i class="material-icons">remove</i></button>
-                                            </div>
-                                            <div class="col-md-2 ps-1">
-                                                <button type="button" class="btn btn-primary w-100"><i class="material-icons">add</i> Add Part</button>
+                                        <!-- Parts Container for dynamic rows -->
+                                        <div id="parts-container">
+                                            <div class="row mb-2 align-items-center g-2 parts-row">
+                                                <div class="col-md-3 pe-1">
+                                                    <select class="form-control part-select" name="part_used[]">
+                                                        <option value="">Select Part</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2 px-1">
+                                                    <input type="number" class="form-control quantity-input" name="quantity[]" placeholder="Quantity">
+                                                </div>
+                                                <div class="col-md-2 px-1">
+                                                    <input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount" disabled>
+                                                </div>
+                                                <div class="col-md-1 px-1 d-flex justify-content-end align-items-center">
+                                                    <button type="button" class="btn btn-danger remove-part d-flex align-items-center justify-content-center" style="display:none;">
+                                                        <span class="material-icons" style="font-size: 1.2em;">delete</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
+                                        <div class="d-flex justify-content-end mb-2">
+                                            <button type="button" class="btn btn-primary add-part d-flex align-items-center justify-content-center" id="add-part"><i class="material-icons me-1">add</i> Add Part</button>
+                                        </div>
                                         <!-- Checkboxes Row -->
-                                        <div class="row mb-2">
-                                            <div class="col-md-12 d-flex align-items-center" style="gap: 2.5rem;">
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="installation" id="installation">
-                                                    <label class="form-check-label mb-0" for="installation">Installation</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="repair" id="repair">
-                                                    <label class="form-check-label mb-0" for="repair">Repair</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning">
-                                                    <label class="form-check-label mb-0" for="cleaning">Cleaning</label>
-                                                </div>
-                                                <div class="form-check d-flex align-items-center" style="gap: 0.5rem;">
-                                                    <input class="form-check-input" type="checkbox" name="checkup" id="checkup">
-                                                    <label class="form-check-label mb-0" for="checkup">Check-Up</label>
+                                        <div class="row mb-3">
+                                            <div class="col-md-12">
+                                                <div class="d-flex flex-row" style="gap: 2rem;">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="installation" id="installation">
+                                                        <label class="form-check-label" for="installation">Installation</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="repair" id="repair">
+                                                        <label class="form-check-label" for="repair">Repair</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning">
+                                                        <label class="form-check-label" for="cleaning">Cleaning</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="checkup" id="checkup">
+                                                        <label class="form-check-label" for="checkup">Check-Up</label>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -215,7 +243,7 @@
                                                 <label>Total Amount</label>
                                                 <div class="input-group mb-0">
                                                     <span class="input-group-text">₱</span>
-                                                    <input type="text" class="form-control" name="total_amount" value="13,000">
+                                                    <input type="text" class="form-control" name="total_amount" disabled>
                                                 </div>
                                             </div>
                                             <div class="col-md-4 ps-1">
@@ -242,42 +270,43 @@
                                         </div>
                                         <!-- Charged Details Row -->
                                         <div class="row mb-2 align-items-end">
-                                            <div class="col-md-3 pe-1">
-                                                <label>Labor:</label>
-                                                <input type="text" class="form-control" name="labor">
+                                            <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                                <label class="mb-1">Labor:</label>
+                                                <input type="text" class="form-control" name="labor" disabled>
                                             </div>
-                                            <div class="col-md-3 px-1">
-                                                <label>Pull-Out Delivery:</label>
-                                                <input type="text" class="form-control" name="pullout_delivery">
+                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                                <label class="mb-1">Pull-Out Delivery:</label>
+                                                <input type="text" class="form-control" name="pullout_delivery" disabled>
                                             </div>
-                                            <div class="col-md-3 px-1">
-                                                <label>Total:</label>
-                                                <input type="text" class="form-control" name="total">
+                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                                <label class="mb-1">Total:</label>
+                                                <input type="text" class="form-control" name="total" disabled>
                                             </div>
-                                            <div class="col-md-3 ps-1">
-                                                <label>Parts Charge:</label>
-                                                <input type="text" class="form-control" name="parts_charge">
+                                            <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                                <label class="mb-1">Parts Charge:</label>
+                                                <input type="text" class="form-control" name="parts_charge" disabled>
                                             </div>
                                         </div>
+                                        <div class="row mb-4"></div>
                                         <!-- Signature Fields Row -->
-                                        <div class="row mb-3">
-                                            <div class="col-md-3">
+                                        <div class="row mb-2">
+                                            <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
                                                 <input type="text" class="form-control" name="receptionist" placeholder="Receptionist">
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                                 <input type="text" class="form-control" name="supervisor" placeholder="Supervisor">
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                                 <input type="text" class="form-control" name="technician" placeholder="Technician">
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
                                                 <input type="text" class="form-control" name="released_by" placeholder="Released By:">
                                             </div>
                                         </div>
                                         <!-- Buttons -->
-                                        <div class="d-flex justify-content-end mt-3" style="gap: 1.5rem;">
-                                            <button type="button" class="btn btn-secondary">Cancel</button>
-                                            <button type="submit" class="btn btn-primary" style="background-color: #0066e6; border: none;">Submit Report</button>
+                                        <div class="d-flex justify-content-end mt-4" style="gap: 1rem;">
+                                            <button type="button" class="btn btn-secondary px-4">Cancel</button>
+                                            <button type="submit" class="btn btn-primary px-4" style="background-color: #0066e6; border: none;">Submit Report</button>
                                         </div>
                                     </div>
                                 </form>
@@ -341,20 +370,20 @@
 
                 <!-- Service Report List Modal -->
                 <div class="modal fade" id="serviceReportListModal" tabindex="-1" aria-labelledby="serviceReportListModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered" style="max-width: 90%;">
-                        <div class="modal-content" style="border-radius: 12px;">
-                            <div class="modal-header" style="border-bottom: 2px solid #2196f3;">
-                                <h6 class="modal-title fw-bold" id="serviceReportListModalLabel">Service Report List</h6>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <div class="modal-dialog d-flex align-items-start justify-content-center" style="max-width: 1200px; width: 98%; min-height: 100vh; margin-top: 20vh;">
+                        <div class="modal-content" style="border-radius: 18px;">
+                            <div class="modal-header justify-content-center">
+                                <h4 class="modal-title w-100 text-center" id="serviceReportListModalLabel">Service Report List</h4>
+                                <button type="button" class="close position-absolute" style="right: 20px; top: 18px;" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
-                            <div class="modal-body p-0" style="padding: 1.5rem 1.5rem 1rem 1.5rem !important;">
+                            <div class="modal-body p-0">
                                 <div class="table-responsive">
-                                    <table class="table mb-0">
-                                        <thead>
+                                    <table class="table mb-0" style="font-family: 'Poppins', sans-serif;">
+                                        <thead class="thead-light">
                                             <tr>
-                                                <th>Report ID</th>
+                                                <th style="white-space: nowrap;">Report ID</th>
                                                 <th>Customer</th>
                                                 <th>Appliance</th>
                                                 <th>Service Type</th>
@@ -425,73 +454,39 @@
                 $("#content").toggleClass('active');
             });
 
-            // Customer Change Event
-            $('select[name="customer"]').change(function() {
-                var customerId = $(this).val();
-                if(customerId) {
-                    $.ajax({
-                        url: '../handlers/get_customer_appliances.php',
-                        type: 'POST',
-                        data: {customer_id: customerId},
-                        success: function(data) {
-                            $('select[name="appliance"]').html(data);
-                        }
-                    });
-                }
-            });
-
             // Parts Management
-            $('#add-part').click(function() {
+            function updateRemoveButtons() {
+                var rows = $('#parts-container .parts-row');
+                if (rows.length > 1) {
+                    rows.find('.remove-part').show();
+                } else {
+                    rows.find('.remove-part').hide();
+                }
+            }
+            $(document).on('click', '#add-part', function() {
                 var newRow = $('.parts-row').first().clone();
                 newRow.find('select').val('');
                 newRow.find('input').val('');
+                newRow.find('.remove-part').show();
                 $('#parts-container').append(newRow);
+                updateRemoveButtons();
             });
-
             $(document).on('click', '.remove-part', function() {
                 if($('.parts-row').length > 1) {
                     $(this).closest('.parts-row').remove();
+                    updateRemoveButtons();
                 }
             });
-
-            $(document).on('change', '.part-select, .quantity-input', function() {
-                var row = $(this).closest('.parts-row');
-                var partSelect = row.find('.part-select');
-                var quantity = row.find('.quantity-input').val();
-                var price = partSelect.find(':selected').data('price');
-
-                if(quantity && price) {
-                    var subtotal = quantity * price;
-                    row.find('.subtotal').val('$' + subtotal.toFixed(2));
-                } else {
-                    row.find('.subtotal').val('');
-                }
+            $(document).ready(function() {
+                updateRemoveButtons();
             });
-
-            // Set data for edit report modal
-            $('.edit-report').click(function(){
-                const reportId = $(this).data('id');
-                $('#edit_report_id').val(reportId);
-                
-                // Load report details via AJAX
-                $.ajax({
-                    url: '../handlers/get_service_report.php',
-                    type: 'GET',
-                    data: { report_id: reportId },
-                    dataType: 'json',
-                    success: function(response) {
-                        $('#edit_status').val(response.Status);
-                        $('#edit_cost').val(response.Cost);
-                        $('#edit_date_repaired').val(response.Date_Repaired);
-                        $('#edit_date_delivered').val(response.Date_Delivered);
-                    }
-                });
-            });
-
-            // Print button handler for edit modal
-            $('#printBtnEdit').on('click', function() {
-                window.print();
-            });
+            // Show badge if there are service reports in the list (front-end only)
+            var reportCount = $('#serviceReportListModal tbody tr').length;
+            if (reportCount > 0) {
+                $('#report-badge').show();
+            } else {
+                $('#report-badge').hide();
+            }
         });
     </script>
 </body>
