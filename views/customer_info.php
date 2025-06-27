@@ -272,33 +272,30 @@
             </div>
 
             <!-- View Appliances Modal -->
-            <div class="modal fade" id="viewAppliancesModal">
-                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title">Customer Appliances</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+            <div class="modal fade" id="viewAppliancesModal" tabindex="-1" aria-labelledby="viewAppliancesModalLabel" aria-hidden="true">
+                <div class="modal-dialog d-flex align-items-start justify-content-center" style="max-width: 1200px; width: 98%; min-height: 100vh; margin-top: 20vh;">
+                    <div class="modal-content" style="border-radius: 18px;">
+                        <div class="modal-header justify-content-center position-relative">
+                            <h4 class="modal-title w-100 text-center" id="viewAppliancesModalLabel">Appliances List</h4>
+                            <button type="button" class="close position-absolute" style="right: 20px; top: 18px;" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center px-4 pt-2 pb-1">
+                            <span id="current_customer_name" class="fw-bold" style="font-size: 1.1rem;"></span>
+                            <button type="button" class="btn btn-success d-flex align-items-center" id="addNewApplianceBtn">
+                                <i class="material-icons mr-1">add</i> Add Appliance
+                            </button>
                         </div>
                         <div class="modal-body p-0">
-
-                            <input type="hidden" id="current_customer_id">
-
-                            <div class="d-flex justify-content-between p-3">
-                                <h5 id="current_customer_name"></h5>
-                                <button class="btn btn-success btn-sm" id="addNewApplianceBtn">
-                                    <i class="material-icons">add</i>
-                                    Add Appliance
-                                </button>
-                            </div>
-
                             <div class="table-responsive">
                                 <table class="table mb-0" style="font-family: 'Poppins', sans-serif;">
                                     <thead class="thead-light">
                                         <tr>
                                             <th>Brand</th>
                                             <th>Product</th>
-                                            <th>Model No.</th>
-                                            <th>Serial No.</th>
+                                            <th>Model No</th>
+                                            <th>Serial No</th>
                                             <th>Date In</th>
                                             <th>Warranty End</th>
                                             <th>Category</th>
@@ -306,7 +303,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="appliancesTableBody">
-                                        <!-- Appliance rows will be injected here by JS -->
+                                        <!-- Appliances will be rendered here -->
                                     </tbody>
                                 </table>
                             </div>
@@ -404,21 +401,22 @@
                                             <input type="text" name="brand" id="edit_brand" class="form-control" required>
                                         </div>
                                         <div class="form-group">
-                                            <label>Product</label>
-                                            <input type="text" name="product" id="edit_product" class="form-control" required>
-                                        </div>
-                                        <div class="form-group">
                                             <label>Model Number</label>
                                             <input type="text" name="model_no" id="edit_model_no" class="form-control" required>
                                         </div>
-                                    </div>
-                                    <div class="col-md-6">
                                         <div class="form-group">
                                             <label>Serial Number</label>
                                             <input type="text" name="serial_no" id="edit_serial_no" class="form-control" required>
                                         </div>
                                         <div class="form-group">
-                                            <input type="date" name="date_in" id="edit_date_in" class="form-control" hidden>
+                                            <label>Date In</label>
+                                            <input type="date" name="date_in" id="edit_date_in" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>Product</label>
+                                            <input type="text" name="product" id="edit_product" class="form-control" required>
                                         </div>
                                         <div class="form-group">
                                             <label>Warranty End</label>
@@ -778,24 +776,25 @@
                                                             <td>${appliance.Warranty_end || '-'}</td>
                                                             <td>${appliance.Category || '-'}</td>
                                                             <td>
-                                                                <div class="btn-group btn-group-sm">
-                                                                    <button class="btn btn-primary edit-appliance-btn" 
-                                                                        data-id="${appliance.ApplianceID}"
-                                                                        data-brand="${appliance.Brand}"
-                                                                        data-product="${appliance.Product}"
-                                                                        data-model_no="${appliance.Model_No}"
-                                                                        data-serial_no="${appliance.Serial_No}"
-                                                                        data-date_in="${appliance.Date_in}"
-                                                                        data-warranty_end="${appliance.Warranty_end}"
-                                                                        data-category="${appliance.Category}"
-                                                                        data-status="${appliance.Status || 'Active'}">
-                                                                        <i class="material-icons" style="font-size:18px;">edit</i>
-                                                                    </button>
-                                                                    <button class="btn btn-danger delete-appliance-btn" 
-                                                                        data-id="${appliance.ApplianceID}">
-                                                                        <i class="material-icons" style="font-size:18px;">delete</i>
-                                                                    </button>
-                                                                </div>
+                                                                <button class="btn btn-primary btn-sm edit-appliance-btn d-flex align-items-center justify-content-center" 
+                                                                    data-id="${appliance.ApplianceID}"
+                                                                    data-brand="${appliance.Brand}"
+                                                                    data-product="${appliance.Product}"
+                                                                    data-model_no="${appliance.Model_No}"
+                                                                    data-serial_no="${appliance.Serial_No}"
+                                                                    data-date_in="${appliance.Date_in}"
+                                                                    data-warranty_end="${appliance.Warranty_end}"
+                                                                    data-category="${appliance.Category}"
+                                                                    data-status="${appliance.Status || 'Active'}"
+                                                                    title="Edit"
+                                                                    style="width:32px; height:32px; padding:0; margin-right:4px;">
+                                                                    <span class="material-icons" style="font-size: 1.2em;">edit</span>
+                                                                </button>
+                                                                <button class="btn btn-danger btn-sm delete-appliance-btn d-flex align-items-center justify-content-center" 
+                                                                    data-id="${appliance.ApplianceID}" title="Delete"
+                                                                    style="width:32px; height:32px; padding:0;">
+                                                                    <span class="material-icons" style="font-size: 1.2em;">delete</span>
+                                                                </button>
                                                             </td>
                                                         </tr>
                                                         `);
