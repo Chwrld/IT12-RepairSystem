@@ -3,7 +3,7 @@ class Database {
     private $host = "localhost";
     private $username = "root";
     private $password = "";
-    private $database = "it6repairproject";
+    private $database = "repairsystem";
     private $conn;
 
     public function getConnection() {

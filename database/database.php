@@ -6,7 +6,7 @@ $config = [
   'host' => 'localhost',
   'username' => 'root',
   'password' => '',
-  'dbname' => 'it6repairproject'
+  'dbname' => 'repairsystem', // Ensure this matches your database name
 ];
 
 //for PDO sa seeder
