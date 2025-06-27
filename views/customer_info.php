@@ -503,7 +503,7 @@
             name: null
         };
         //API Base URL
-        const API_BASE_URL = '/RepairSystem/RepairSystem/backend/api/api.php';
+        const API_BASE_URL = '../../RepairSystem/backend/api/api.php';
 
         //notification/alert helper function
             function showAlert(type, message) {
