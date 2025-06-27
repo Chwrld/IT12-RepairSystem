@@ -401,7 +401,7 @@
                                                 <td>Repair</td>
                                                 <td>06-16-25</td>
                                                 <td>Pending</td>
-                                                <td>$11,000</td>
+                                                <td>₱11,000</td>
                                                 <td>
                                                     <a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a>
                                                     <a href="#"><i class="material-icons text-danger">delete</i></a>
@@ -409,12 +409,12 @@
                                             </tr>
                                             <tr>
                                                 <td>0002</td>
-                                                <td>Jhoanna Robles</td>
+                                                <td>Era Dumangcas</td>
                                                 <td>Samsung Window Type</td>
                                                 <td>Installation</td>
                                                 <td>06-16-25</td>
                                                 <td>Pending</td>
-                                                <td>$20,000</td>
+                                                <td>₱20,000</td>
                                                 <td>
                                                     <a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a>
                                                     <a href="#"><i class="material-icons text-danger">delete</i></a>
