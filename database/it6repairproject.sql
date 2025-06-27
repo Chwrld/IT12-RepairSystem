@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.0
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1:3306
--- Generation Time: Mar 08, 2025 at 10:48 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- Host: localhost:3306
+-- Generation Time: Jun 27, 2025 at 03:35 PM
+-- Server version: 8.0.30
+-- PHP Version: 8.1.10
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -28,16 +28,30 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `appliances` (
-  `ApplianceID` int(11) NOT NULL,
-  `CustomerID` int(11) DEFAULT NULL,
-  `Brand` varchar(50) DEFAULT NULL,
-  `Product` varchar(50) DEFAULT NULL,
-  `Model_No` varchar(50) DEFAULT NULL,
-  `Serial_No` varchar(50) DEFAULT NULL,
+  `ApplianceID` int NOT NULL,
+  `CustomerID` int DEFAULT NULL,
+  `Brand` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Product` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Model_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Serial_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Date_in` date DEFAULT NULL,
   `Warranty_end` date DEFAULT NULL,
-  `Category` varchar(50) DEFAULT NULL,
-  `Status` varchar(50) DEFAULT NULL
+  `Category` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `appliances`
+--
+
+INSERT INTO `appliances` (`ApplianceID`, `CustomerID`, `Brand`, `Product`, `Model_No`, `Serial_No`, `Date_in`, `Warranty_end`, `Category`, `Status`) VALUES
+(3, 8, 'oke na ba?', 'TV', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-07-11', 'Television', 'Active'),
+(5, 10, 'OKI??', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-07-11', 'Air Conditioner', 'Active'),
+(8, 11, 'Samsung', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-28', '2025-06-27', 'Oven', 'Active'),
+(10, 13, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
+(11, 5, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
+(12, 14, 'Samsung', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Oven', 'Active'),
+(13, 15, 'OKEEEEEEEEEE', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Washing Machine', 'Active');
 
 -- --------------------------------------------------------
 
@@ -46,12 +60,49 @@ CREATE TABLE `appliances` (
 --
 
 CREATE TABLE `customer` (
-  `CustomerID` int(11) NOT NULL,
-  `First_name` varchar(50) DEFAULT NULL,
-  `Last_name` varchar(50) DEFAULT NULL,
-  `Address` text DEFAULT NULL,
-  `Phone_no` varchar(15) DEFAULT NULL
+  `CustomerID` int NOT NULL,
+  `First_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Last_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Address` text COLLATE utf8mb4_general_ci,
+  `Phone_no` varchar(15) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `customer`
+--
+
+INSERT INTO `customer` (`CustomerID`, `First_name`, `Last_name`, `Address`, `Phone_no`) VALUES
+(5, 'Jun Antoni Reus', 'Indino', 'Maya', '09690540108'),
+(6, 'Jun Antoni Reus', 'Indino', 'Maya', '09690540108'),
+(7, 'ren', 'oke', 'ambot', '09690540108'),
+(8, 'oke', 'oke', 'oke', '1234564587869'),
+(10, 'OKOKOKOK', 'Indino', 'sdsgdsf', '1234564587869'),
+(11, 'oke', 'Indin0', 'efSFW', '09690540108'),
+(13, 'Ren ren', 'Indino', 'Maya mayA', '09690540108'),
+(14, 'lj', 'indino', 'minta\'l', '1234564587869'),
+(15, 'Louise Juliet', 'henson', 'mintal hospital', '09690540108');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `login_users`
+--
+
+CREATE TABLE `login_users` (
+  `id` int NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `login_users`
+--
+
+INSERT INTO `login_users` (`id`, `username`, `password`, `created_at`) VALUES
+(1, 'admin123', '$2y$10$pDRfGGWKb1Cw05yG9DpYCuHVqxC9b1IcQHglwLIJNKfRz3hvRxEHC', '2025-06-20 08:21:33'),
+(2, 'sampleadmin123', '$2y$10$dQxXpwcrjQjWgvhij/0HNuNFinwBoH/uNtgTbwVIIlFLWnEvu1d6K', '2025-06-20 08:21:33'),
+(3, 'prototype_admin123', '$2y$10$8JTvS7BdmuVTfW/acnc3QOI4z8FAAizJiIhhDoIfUvWJU8dyLz4wW', '2025-06-20 08:21:33');
 
 -- --------------------------------------------------------
 
@@ -60,9 +111,9 @@ CREATE TABLE `customer` (
 --
 
 CREATE TABLE `parts` (
-  `PartID` int(11) NOT NULL,
-  `Part_No` varchar(50) DEFAULT NULL,
-  `Description` text DEFAULT NULL,
+  `PartID` int NOT NULL,
+  `Part_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Description` text COLLATE utf8mb4_general_ci,
   `Price` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -73,10 +124,10 @@ CREATE TABLE `parts` (
 --
 
 CREATE TABLE `partsused` (
-  `UsageID` int(11) NOT NULL,
-  `ServiceDetailID` int(11) DEFAULT NULL,
-  `PartID` int(11) DEFAULT NULL,
-  `Quantity` int(11) DEFAULT NULL,
+  `UsageID` int NOT NULL,
+  `ServiceDetailID` int DEFAULT NULL,
+  `PartID` int DEFAULT NULL,
+  `Quantity` int DEFAULT NULL,
   `Parts_Total` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -87,11 +138,11 @@ CREATE TABLE `partsused` (
 --
 
 CREATE TABLE `servicedetail` (
-  `ServiceDetailID` int(11) NOT NULL,
-  `ReportID` int(11) DEFAULT NULL,
-  `StaffID` int(11) DEFAULT NULL,
-  `Service_Type` varchar(50) DEFAULT NULL,
-  `Description` text DEFAULT NULL,
+  `ServiceDetailID` int NOT NULL,
+  `ReportID` int DEFAULT NULL,
+  `StaffID` int DEFAULT NULL,
+  `Service_Type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Description` text COLLATE utf8mb4_general_ci,
   `Labor_Cost` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -102,17 +153,17 @@ CREATE TABLE `servicedetail` (
 --
 
 CREATE TABLE `servicereport` (
-  `ReportID` int(11) NOT NULL,
-  `CustomerID` int(11) DEFAULT NULL,
-  `ApplianceID` int(11) DEFAULT NULL,
-  `StaffID` int(11) DEFAULT NULL,
+  `ReportID` int NOT NULL,
+  `CustomerID` int DEFAULT NULL,
+  `ApplianceID` int DEFAULT NULL,
+  `StaffID` int DEFAULT NULL,
   `Date_In` date DEFAULT NULL,
   `Date_pulled_out` date DEFAULT NULL,
   `Date_Repaired` date DEFAULT NULL,
   `Date_Delivered` date DEFAULT NULL,
-  `Service_type` varchar(50) DEFAULT NULL,
-  `Status` varchar(50) DEFAULT NULL,
-  `Complaint` text DEFAULT NULL,
+  `Service_type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Complaint` text COLLATE utf8mb4_general_ci,
   `Cost` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -123,10 +174,10 @@ CREATE TABLE `servicereport` (
 --
 
 CREATE TABLE `staff` (
-  `StaffID` int(11) NOT NULL,
-  `First_name` varchar(50) DEFAULT NULL,
-  `Last_name` varchar(50) DEFAULT NULL,
-  `Role` varchar(50) DEFAULT NULL
+  `StaffID` int NOT NULL,
+  `First_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Last_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -136,14 +187,14 @@ CREATE TABLE `staff` (
 --
 
 CREATE TABLE `transaction` (
-  `TransactionID` int(11) NOT NULL,
-  `ReportID` int(11) DEFAULT NULL,
+  `TransactionID` int NOT NULL,
+  `ReportID` int DEFAULT NULL,
   `Parts_Total` decimal(10,2) DEFAULT NULL,
   `Labor_Total` decimal(10,2) DEFAULT NULL,
   `Total_Amount` decimal(10,2) DEFAULT NULL,
-  `Payment_Status` varchar(50) DEFAULT NULL,
+  `Payment_Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Payment_Date` date DEFAULT NULL,
-  `Received_By` varchar(50) DEFAULT NULL
+  `Received_By` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -162,6 +213,12 @@ ALTER TABLE `appliances`
 --
 ALTER TABLE `customer`
   ADD PRIMARY KEY (`CustomerID`);
+
+--
+-- Indexes for table `login_users`
+--
+ALTER TABLE `login_users`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `parts`
@@ -215,49 +272,55 @@ ALTER TABLE `transaction`
 -- AUTO_INCREMENT for table `appliances`
 --
 ALTER TABLE `appliances`
-  MODIFY `ApplianceID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `ApplianceID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `customer`
 --
 ALTER TABLE `customer`
-  MODIFY `CustomerID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `CustomerID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
+-- AUTO_INCREMENT for table `login_users`
+--
+ALTER TABLE `login_users`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `parts`
 --
 ALTER TABLE `parts`
-  MODIFY `PartID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `partsused`
 --
 ALTER TABLE `partsused`
-  MODIFY `UsageID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `UsageID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `servicedetail`
 --
 ALTER TABLE `servicedetail`
-  MODIFY `ServiceDetailID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `ServiceDetailID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `servicereport`
 --
 ALTER TABLE `servicereport`
-  MODIFY `ReportID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `ReportID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `staff`
 --
 ALTER TABLE `staff`
-  MODIFY `StaffID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `transaction`
 --
 ALTER TABLE `transaction`
-  MODIFY `TransactionID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `TransactionID` int NOT NULL AUTO_INCREMENT;
 
 --
 -- Constraints for dumped tables
