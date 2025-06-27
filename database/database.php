@@ -1,11 +1,12 @@
 <?php
+
 //Supports PDO and mysqli
 
 $config = [
   'host' => 'localhost',
   'username' => 'root',
   'password' => '',
-  'dbname' => 'it6repairproject'
+  'dbname' => 'repairsystem', // Ensure this matches your database name
 ];
 
 //for PDO sa seeder
@@ -22,20 +23,3 @@ $mysqli = new mysqli(
 if ($mysqli->connect_error) {
   die("MySQLi Connection failed: " . $mysqli->connect_error);
 }
-
-/*try {
-
-  $host = "localhost";
-  $username = "root";
-  $password = "";
-  $database = "it6repairproject";
-
-  $conn = new mysqli($host, $username, $password, $database);
-
-  if ($conn->connect_error) {
-    die("Database connection unsuccessful: " . $conn->connect_error);
-  }
-
-} catch (\Exception $e) {
-  echo "Error: " . $e;
-}*/

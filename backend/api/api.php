@@ -1,0 +1,212 @@
+<?php 
+require __DIR__.'/../../backend/handlers/customersHandler.php';
+require __DIR__.'/../../backend/handlers/appliancesHandler.php';
+require __DIR__.'/../../backend/handlers/Database.php';
+
+header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+
+function sendResponse ($success, $data = null, $message = '', $httpCode = 200) {
+    http_response_code($httpCode);
+    echo json_encode([
+        'success' => $success,
+        'data' => $data,
+        'message' => $message,
+        'error' => $success ? null : ($message ?: 'An error occured') 
+    ]);
+    exit;
+}
+
+// create connection with the database
+$database = new Database();
+$db = $database->getConnection();
+
+//Instantiate handlers
+$customerHandler = new CustomerHandler($db);
+$applianceHandler = new ApplianceHandler($db);
+
+//Get request method
+$method = $_SERVER['REQUEST_METHOD'];
+
+//get input data
+$input = json_decode(file_get_contents('php://input'), true);
+$action = $_GET['action'] ?? '';
+
+try {
+    switch ($action) {
+        //customer endpoints
+        case 'getAllCustomers': 
+            try {
+                $result = $customerHandler->getAllCustomers();
+                if ($result === false) {
+                     sendResponse(false, null, 'Failed to retrieve customers', 500);
+                }
+                sendResponse(true, $result, count($result). 'customers found');
+            } catch (Exception $e) {
+                sendResponse(false, null, $e->getMessage(), 400);
+            }
+            
+            break;
+
+        case 'getCustomerById': 
+            $id = $_GET['id'] ?? null;
+            if (!$id) {
+                sendResponse(false, null, 'Customer ID is required', 400);
+            }
+            
+            $result = $customerHandler->getCustomerById($id);
+
+            if (!$result) {
+                sendResponse(false, null, 'Customer not found', 400);
+            }
+            sendResponse(true, $result, 'Customer retrieved successfully');
+            break;
+
+        case 'addCustomer': 
+            $required = ['first_name', 'last_name', 'address', 'phone_no'];
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $result = $customerHandler->addCustomer(
+                $input['first_name'],
+                $input['last_name'],
+                $input['address'],
+                $input['phone_no']
+            );
+
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to add customer', 500);
+            }
+            sendResponse(true, ['id' => $result], 'Customer added successfully', 201);
+            break;
+
+        case 'updateCustomer':
+            $required = ['customer_id', 'first_name', 'last_name', 'address', 'phone_no'];
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $result = $customerHandler->updateCustomer(
+                $input['customer_id'],
+                $input['first_name'],
+                $input['last_name'],
+                $input['address'],
+                $input['phone_no']
+            );
+
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to update', 500);
+            }
+            sendResponse(true, null, 'Customer updated successfully');
+            break;
+
+        case 'deleteCustomer': 
+            $id = $_GET['id'] ?? null;
+            if (!$id) {
+                sendResponse(false, null, 'Customer ID is required', 400);
+            }
+
+            $result = $customerHandler->deleteCustomer($id);
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to delete customer', 500);
+            }
+            sendResponse(true, null, 'Customer deleted successfully');
+            break;
+
+        //appliances endpoints
+        case 'getAppliancesByCustomerId':
+            $customerId = $_GET['customerId'] ?? null;
+            if (!$customerId) {
+                sendResponse(false, null, 'Customer ID is required', 400);
+            } 
+            
+            $result = $applianceHandler->getAppliancesByCustomerId($customerId);
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to retrieve appliances', 500);
+            }
+
+            sendResponse(true, $result, count($result) . ' appliances found');
+            break;
+
+        case 'addAppliance':
+            $required = [
+                'customer_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'warranty_end', 'category', 'status'
+            ];
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $result = $applianceHandler->addAppliance(
+                $input['customer_id'],
+                $input['brand'],
+                $input['product'],
+                $input['model_no'],
+                $input['serial_no'],
+                $input['date_in'] ?? null,
+                $input['warranty_end'] ?? null,
+                $input['category'],
+                $input['status'] ?? 'Active',
+            );
+
+            if ($result === false) {
+                 sendResponse(false, null, 'Failed to add appliance', 500);
+            } 
+            sendResponse(true, ['id' => $result], 'Appliance added successfully', 201);
+            break;
+        
+        case 'updateAppliance': 
+            $required = [
+                'appliance_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'warranty_end', 'category', 'status'
+            ];
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $result = $applianceHandler->updateAppliance(
+                $input['appliance_id'],
+                $input['brand'],
+                $input['product'],
+                $input['model_no'],
+                $input['serial_no'],
+                $input['date_in'] ?? null,
+                $input['warranty_end'] ?? null,
+                $input['category'],
+                $input['status'] ?? 'Active',
+            );
+
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to update appliance', 500);
+            }
+            sendResponse(true, null, 'Appliance updated successfully');
+            break;
+
+        case 'deleteAppliance':
+            $id = $_GET['id'] ?? null;
+            if (!$id) {
+                sendResponse(false, null, 'Appliance ID is required', 400);
+            }
+            $result = $applianceHandler->deleteAppliance($id);
+
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to delete appliance', 500);
+            }
+            sendResponse(true, null, 'Appliance deleted successfully');
+            break;
+
+        default: 
+            sendResponse(false, null, 'Endpoint not found', 404);
+    }
+}  catch (Exception $e) {
+     sendResponse(false, null, $e->getMessage(), 400);
+}
