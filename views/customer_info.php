@@ -23,94 +23,23 @@
         .actions-col a:last-child {
             margin-right: 0;
         }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
     </style>
 </head>
 <body>
-    <?php
-    require_once '../handlers/customer_handler.php';
-    require_once '../handlers/appliance_handler.php';
-
-    $customer_handler = new CustomerHandler();
-    $appliance_handler = new ApplianceHandler();
-
-    // Process form submissions
-    if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        // Add new customer
-        if (isset($_POST['add_customer'])) {
-            if($customer_handler->addCustomer($_POST['first_name'], $_POST['last_name'], $_POST['address'], $_POST['phone_no'])) {
-                echo "<script>alert('Customer added successfully');</script>";
-            } else {
-                echo "<script>alert('Error adding customer');</script>";
-            }
-        }
-
-        // Update customer
-        if (isset($_POST['edit_customer'])) {
-            if($customer_handler->updateCustomer($_POST['customer_id'], $_POST['first_name'], $_POST['last_name'], $_POST['address'], $_POST['phone_no'])) {
-                echo "<script>alert('Customer updated successfully');</script>";
-            } else {
-                echo "<script>alert('Error updating customer');</script>";
-            }
-        }
-
-        // Delete customer
-        if (isset($_POST['delete_customer'])) {
-            if($customer_handler->deleteCustomer($_POST['customer_id'])) {
-                echo "<script>alert('Customer deleted successfully');</script>";
-            } else {
-                echo "<script>alert('Error deleting customer');</script>";
-            }
-        }
-
-        // Add new appliance
-        if (isset($_POST['add_appliance'])) {
-            if($appliance_handler->addAppliance(
-                $_POST['customer_id'],
-                $_POST['brand'],
-                $_POST['product'],
-                $_POST['model_no'],
-                $_POST['serial_no'],
-                $_POST['warranty_end'],
-                $_POST['category'],
-                $_POST['status']
-            )) {
-                echo "<script>alert('Appliance added successfully');</script>";
-            } else {
-                echo "<script>alert('Error adding appliance');</script>";
-            }
-        }
-
-        // Update appliance
-        if (isset($_POST['edit_appliance'])) {
-            if($appliance_handler->updateAppliance(
-                $_POST['appliance_id'],
-                $_POST['brand'],
-                $_POST['product'],
-                $_POST['model_no'],
-                $_POST['serial_no'],
-                $_POST['warranty_end'],
-                $_POST['category'],
-                $_POST['status']
-            )) {
-                echo "<script>alert('Appliance updated successfully');</script>";
-            } else {
-                echo "<script>alert('Error updating appliance');</script>";
-            }
-        }
-
-        // Delete appliance
-        if (isset($_POST['delete_appliance'])) {
-            if($appliance_handler->deleteAppliance($_POST['appliance_id'])) {
-                echo "<script>alert('Appliance deleted successfully');</script>";
-            } else {
-                echo "<script>alert('Error deleting appliance');</script>";
-            }
-        }
-    }
-
-    // Get all customers
-    $customers = $customer_handler->getAllCustomers();
-    ?>
 
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -187,34 +116,8 @@
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            <?php
-                                            if ($customers->num_rows > 0) {
-                                                while($row = $customers->fetch_assoc()) {
-                                                    echo "<tr>";
-                                                    echo "<td>" . $row["CustomerID"] . "</td>";
-                                                    echo "<td>" . $row["FullName"] . "</td>";
-                                                    echo "<td>" . $row["Address"] . "</td>";
-                                                    echo "<td>" . $row["Phone_no"] . "</td>";
-                                                    echo "<td>
-                                                        <span class='d-inline-flex'>
-                                                            <a href='#' class='view-appliances mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#viewAppliancesModal' title='View Appliances'>
-                                                                <i class='material-icons'>devices_other</i>
-                                                            </a>
-                                                            <a href='#' class='edit-customer mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
-                                                                <i class='material-icons'>&#xE254;</i>
-                                                            </a>
-                                                            <a href='#' class='delete-customer mr-2' data-id='" . $row["CustomerID"] . "' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
-                                                                <i class='material-icons'>&#xE872;</i>
-                                                            </a>
-                                                        </span>
-                                                    </td>";
-                                                    echo "</tr>";
-                                                }
-                                            } else {
-                                                echo "<tr><td colspan='5'>No customers found</td></tr>";
-                                            }
-                                            ?>
+                                        <tbody id="customersTableBody">
+                                           <!--data will be populate by javascript-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -228,7 +131,7 @@
             <div class="modal fade" id="addCustomerModal">
                 <div class="modal-dialog" style="max-width: 1200px; width: 90%;">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="addCustomerForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Customer</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -312,7 +215,7 @@
             <div class="modal fade" id="editCustomerModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="editCustomerForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Customer</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -349,7 +252,7 @@
             <div class="modal fade" id="deleteCustomerModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="deleteCustomerForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Customer</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -377,6 +280,17 @@
                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body p-0">
+
+                            <input type="hidden" id="current_customer_id">
+
+                            <div class="d-flex justify-content-between p-3">
+                                <h5 id="current_customer_name"></h5>
+                                <button class="btn btn-success btn-sm" id="addNewApplianceBtn">
+                                    <i class="material-icons">add</i>
+                                    Add Appliance
+                                </button>
+                            </div>
+
                             <div class="table-responsive">
                                 <table class="table mb-0" style="font-family: 'Poppins', sans-serif;">
                                     <thead class="thead-light">
@@ -385,6 +299,7 @@
                                             <th>Product</th>
                                             <th>Model No.</th>
                                             <th>Serial No.</th>
+                                            <th>Date In</th>
                                             <th>Warranty End</th>
                                             <th>Category</th>
                                             <th>Actions</th>
@@ -400,13 +315,13 @@
                 </div>
             </div>
 
-            <!-- Edit Appliance Modal -->
+            <!-- Add Appliance Modal -->
             <div class="modal fade" id="addApplianceModal">
                 <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="addApplianceForm">
                             <div class="modal-header">
-                                <h4 class="modal-title">Edit Appliance</h4>
+                                <h4 class="modal-title">Add Appliance to Customer</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
@@ -414,7 +329,8 @@
                                     <div class="col-md-4">
                                         <div class="form-group">
                                             <label>Customer</label>
-                                            <input type="text" name="customer_name" id="appliance_customer_name" class="form-control" readonly>
+                                            <input type="hidden" name="customer_id" id="add_appliance_customer_id">
+                                            <input type="text" name="customer_name" id="add_appliance_customer_name" class="form-control" readonly>
                                         </div>
                                         <div class="form-group">
                                             <label>Serial Number</label>
@@ -474,7 +390,7 @@
             <div class="modal fade" id="editApplianceModal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="editApplianceForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Appliance</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -500,6 +416,9 @@
                                         <div class="form-group">
                                             <label>Serial Number</label>
                                             <input type="text" name="serial_no" id="edit_serial_no" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <input type="date" name="date_in" id="edit_date_in" class="form-control" hidden>
                                         </div>
                                         <div class="form-group">
                                             <label>Warranty End</label>
@@ -543,7 +462,7 @@
             <div class="modal fade" id="deleteApplianceModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form method="post" id="deleteApplianceForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Appliance</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -579,73 +498,520 @@
     <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
-        $(document).ready(function(){
-            // Toggle sidebar
-            $(".xp-menubar").on('click',function(){
+        let currentCustomerContext = {
+            id: null,
+            name: null
+        };
+        //API Base URL
+        const API_BASE_URL = '/RepairSystem/RepairSystem/backend/api/api.php';
+
+        //notification/alert helper function
+            function showAlert(type, message) {
+                // Remove any existing alerts first
+                $('.alert-notification').remove();
+                
+                // Create alert HTML based on type (success, error, etc.)
+                const alertHtml = `
+                    <div class="alert-notification alert alert-${type} alert-dismissible fade show">
+                        ${message}
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    </div>
+                `;
+                
+                // Add to page (you can adjust the position as needed)
+                $('body').prepend(alertHtml);
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    $('.alert-notification').alert('close');
+                }, 5000);
+            }
+            
+        $(document).ready(function() {
+            loadCustomers();
+
+            $(" .xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
             });
-            
+
             $(".xp-menubar,.body-overlay").on('click',function(){
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            // Load appliances for customer
-            $('.view-appliances').click(function(){
-                const customerId = $(this).data('id');
+            //Add Customer along with appliance
+            $('#addCustomerForm').submit(function(e) {
+                e.preventDefault();
+
+                //extract customer data
+                const customerData = {
+                    first_name: $('input[name="first_name"]').val(),
+                    last_name: $('input[name="last_name"]').val(),
+                    address: $('textarea[name="address"]').val(),
+                    phone_no: $('input[name="phone_no"]').val()
+                };
+
+                //extract appliance data 
+                const applianceData = {
+                    brand: $('input[name="brand"]').val(),
+                    product: $('input[name="product"]').val(),
+                    model_no: $('input[name="model_no"]').val(),
+                    serial_no: $('input[name="serial_no"]').val(),
+                    category: $('select[name="category"]').val(),
+                    warranty_end: $('input[name="warranty_end"]').val(),
+                    date_in: $('input[name="date_in"]').val(),
+                    status: 'Active'
+                };
+
+
                 $.ajax({
-                    url: '../handlers/get_appliances.php',
+                    url: API_BASE_URL + '?action=addCustomer',
+                    type: 'POST',
+                    data: JSON.stringify(customerData),
+                    contentType: 'application/json',
+                    success: function(customerResponse) {
+                        if (customerResponse && customerResponse.success) {
+                            const customerId = customerResponse.data.id;
+
+                            //only add appliance if theres data already
+                            if (applianceData.brand && applianceData.product) {
+
+                                //add appliance with new customer 
+                                applianceData.customer_id = customerId;
+
+                                $.ajax({
+                                    url: API_BASE_URL + '?action=addAppliance',
+                                    type: 'POST',
+                                    data: JSON.stringify(applianceData),
+                                    contentType: 'application/json',
+                                    success: function (applianceResponse) {
+                                        
+                                        $('#addCustomerModal').modal('hide');
+                                        $('#addCustomerForm')[0].reset();
+
+                                        loadCustomers();
+                                        showAlert('success', 'Customer and Appliance added successfully');
+                                    },
+                                    error: function(xhr) {
+
+                                        //appliance failed but customer is registered
+                                        $('#addCustomerModal').modal('hide');
+                                        $('#addCustomerForm')[0].reset();
+                                        loadCustomers();
+                                        alert('Customer is added but appliance is failed' + xhr.responseText);
+                                    }
+                                });
+                            } else {
+                                //no appliance data to add
+                                $('#addCustomerModal').modal('hide');
+                                $('#addCustomerForm')[0].reset();
+                                loadCustomers();
+                                showAlert('success', 'Customer added successfully');
+                            }
+                        } else {
+                            alert('Error adding customer: ' + (customerResponse?.message || 'Unkown error'));
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+
+            });
+
+            //Load Customer Function
+            function loadCustomers() {
+                console.log("Attempting to load customers from:", API_BASE_URL);
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=getAllCustomers',
                     type: 'GET',
-                    data: { customer_id: customerId },
                     dataType: 'json',
                     success: function(response) {
-                        let html = '';
-                        response.forEach(function(appliance, idx) {
-                            html += `<tr${idx % 2 === 0 ? ' style=\"background:#f2f2f2;\"' : ''}>
-                                <td>${appliance.Brand}</td>
-                                <td>${appliance.Product}</td>
-                                <td>${appliance.Model_No}</td>
-                                <td>${appliance.Serial_No}</td>
-                                <td>${appliance.Warranty_End || ''}</td>
-                                <td>${appliance.Category}</td>
-                                <td>
-                                    <button type='button' class='btn btn-sm btn-primary edit-appliance-btn' title='Edit Appliance'>
-                                        <i class='material-icons' style='font-size:18px;'>edit</i>
-                                    </button>
-                                </td>
-                            </tr>`;
-                        });
-                        $('#appliancesTableBody').html(html);
+                      console.log("Full API Response:", response);
+
+                      let customers = [];
+                      let message = 'No customers found';
+
+                      if (response && response.success) {
+                        if (response.data && response.data.success && Array.isArray(response.data.data)) {
+                            customers = response.data.data;
+                            message = response.data.message || 'Customers loaded successfully';
+                        }
+
+                        else if (Array.isArray(response.data)) {
+                            customers = response.data;
+                            message = response.message || 'Customers loaded successfully';
+                        } 
+                        
+                        else {
+                            console.warn("Unexpected response format:", response);
+                            message = 'Unexpected data format received';
+                        }
+
+                        if (customers.length === 0) {
+                            console.warn(message);
+                        }
+                        renderCustomers(customers);
+
+                      } else {
+                        const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
+                            console.error("API Error:", errorMsg);
+                            $('#customersTableBody').html(
+                                '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
+                            );
+                      }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                        $('#customersTableBody').html(
+                            '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
+                        )
+                    }
+                });
+            }
+
+            //load data when modal opens
+            $('#viewAppliancesModal').on('show.bs.modal', function(e) {
+                const button = $(e.relatedTarget);
+                currentCustomerContext.id = button.data('id');
+                currentCustomerContext.name = button.closest('tr').find('td:nth-child(2)').text();
+
+                //set customer info on modal
+                $('#current_customer_id').val(currentCustomerContext.id);
+                $('#current_customer_name').text(currentCustomerContext.name + "'s Appliances");
+
+                loadAppliances(currentCustomerContext.id);
+            });
+
+            $('#addNewApplianceBtn').click(function() {
+                $('#add_appliance_customer_id').val(currentCustomerContext.id);
+                $('#add_appliance_customer_name').val(currentCustomerContext.name);
+                $('#addApplianceModal').modal('show');
+            });
+
+            function loadAppliances(customerId) {
+                $('#appliancesTableBody').html('<tr><td colspan="7" class="text-center">Loading appliances...</td></tr>')
+                
+                $.ajax({
+                    url: API_BASE_URL + '?action=getAppliancesByCustomerId&customerId=' + customerId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            renderAppliances(response.data);
+                        } else {
+                             renderAppliances([]);
+                        }
+                    },
+                    error: function() {
+                        renderAppliances([]);
+                    }
+                });
+            }
+
+            //Render Customers to Table
+            function renderCustomers(customers) {
+                console.log("Rendering customers:", customers);
+
+               const $tableBody = $('#customersTableBody');
+               $tableBody.empty();
+               
+                if (!Array.isArray(customers)) {
+                    console.error("Invalid customers data - expected array:", customers);
+                    $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
+                    return;
+                }
+
+                if (customers.length === 0) {
+                        $tableBody.html('<tr><td colspan="5">No customers found</td></tr>');
+                        return;
+                    }
+                    
+                try {
+                    const html = customers.map(customer => {
+                        return `<tr>
+                                    <td>${customer.CustomerID || ''}</td>
+                                    <td>${customer.FullName || (customer.First_name + ' ' + customer.Last_name) || ''}</td>
+                                    <td>${customer.Address || ''}</td>
+                                    <td>${customer.Phone_no || ''}</td>
+                                    <td>
+                                        <span class='d-inline-flex'>
+                                            <a href='#' class='view-appliances mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#viewAppliancesModal' title='ViewAppliances'>
+                                                <i class='material-icons'>devices_other</i>
+                                            </a>
+                                            <a href='#' class='edit-customer mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
+                                                <i class='material-icons'>&#xE254;</i>    
+                                            </a>
+                                            <a href='#' class='delete-customer mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
+                                                <i class='material-icons'>&#xE872</i>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>`;
+                    }).join('');
+
+                        $('#customersTableBody').html(html);
+                        bindCustomerEvents();
+                } catch (error){
+                    console.error("Error rendering customers:", error);
+                    $tableBody.html('<tr><td colspan="5">Error displaying customer data</td></tr>');
+                }
+                
+            }
+
+            function renderAppliances(appliances) { 
+                const $tbody = $('#appliancesTableBody');
+
+                if (!appliances || appliances.length === 0) {
+                    $tbody.html('<tr><td colspan="8" class="text-center py-3">No appliances found</td></tr>');
+                    return;
+                }
+
+                const rows = appliances.map(appliance => `
+                                                        <tr data-appliance-id="${appliance.ApplianceID}">
+                                                            <td>${appliance.Brand || '-'}</td>
+                                                            <td>${appliance.Product || '-'}</td>
+                                                            <td>${appliance.Model_No || '-'}</td>
+                                                            <td>${appliance.Serial_No || '-'}</td>
+                                                            <td>${appliance.Date_in || '-'}</td>
+                                                            <td>${appliance.Warranty_end || '-'}</td>
+                                                            <td>${appliance.Category || '-'}</td>
+                                                            <td>
+                                                                <div class="btn-group btn-group-sm">
+                                                                    <button class="btn btn-primary edit-appliance-btn" 
+                                                                        data-id="${appliance.ApplianceID}"
+                                                                        data-brand="${appliance.Brand}"
+                                                                        data-product="${appliance.Product}"
+                                                                        data-model_no="${appliance.Model_No}"
+                                                                        data-serial_no="${appliance.Serial_No}"
+                                                                        data-date_in="${appliance.Date_in}"
+                                                                        data-warranty_end="${appliance.Warranty_end}"
+                                                                        data-category="${appliance.Category}"
+                                                                        data-status="${appliance.Status || 'Active'}">
+                                                                        <i class="material-icons" style="font-size:18px;">edit</i>
+                                                                    </button>
+                                                                    <button class="btn btn-danger delete-appliance-btn" 
+                                                                        data-id="${appliance.ApplianceID}">
+                                                                        <i class="material-icons" style="font-size:18px;">delete</i>
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        `);
+
+                //$('#appliancesTableBody').html(html);
+                $tbody.html(rows.join(''));
+                bindApplianceEvents();
+            }
+
+            //Bind Event Listener for Customer Actions
+            function bindCustomerEvents() {
+                //View Appliances
+                $('.view-appliances').click(function() {
+                    const customerId = $(this).data('id');
+                    //store customer id for adding new appliances
+                    $('#appliance_customer_id').val(customerId);
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=getAppliancesByCustomerId&customerId=' + customerId,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response && response.success) {
+                                renderAppliances(response.data);
+                            } else {
+                                alert('Error loading appliances: ' + response.message);
+                            }
+                        }
+                    });
+                });
+
+                //Edit Customer
+                $('.edit-customer').click(function() {
+                    const customerId = $(this).data('id');
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=getCustomerById&id=' + customerId, 
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response && response.success) {
+                                $('#edit_customer_id').val(response.data.CustomerID);
+                                $('#edit_first_name').val(response.data.First_name);
+                                $('#edit_last_name').val(response.data.Last_name);
+                                $('#edit_address').val(response.data.Address);
+                                $('#edit_phone_no').val(response.data.Phone_no);
+                            }
+                        }
+                    });
+                });
+
+                //Delet Customer
+                $('.delete-customer').click(function() {
+                    $('#delete_customer_id').val($(this).data('id'));
+                });
+            }
+
+            function bindApplianceEvents() {
+                //edit appliance button
+                $('.edit-appliance-btn').click(function() {
+                   const $btn = $(this);
+
+                   $('#edit_appliance_id').val($btn.data('id'));
+                   $('#edit_brand').val($btn.data('brand'));
+                   $('#edit_product').val($btn.data('product'));
+                   $('#edit_model_no').val($btn.data('model_no'));
+                   $('#edit_serial_no').val($btn.data('serial_no'));
+                   $('#edit_date_in').val($btn.data('date_in'));
+                   $('#edit_warranty_end').val($btn.data('warranty_end'));
+                   $('#edit_category').val($btn.data('category'));
+                   $('#edit_status').val($btn.data('status'));
+                    
+                    $('#editApplianceModal').modal('show');
+                });
+
+                //delete appliance button
+                $('.delete-appliance-btn').click(function() {
+                    $('#delete_appliance_id').val($(this).data('id'));
+                    $('#deleteApplianceModal').modal('show');
+                });
+            }
+
+            //helper function to serialize form to object
+            $.fn.serializeObject = function() {
+                const arr = $(this).serializeArray();
+                const obj = {};
+                for (let item of arr) {
+                    obj[item.name] = item.value;
+                }
+                return obj;
+            }
+
+            
+
+            //edit customer form submission
+            $('#editCustomerForm').submit(function(e) {
+                e.preventDefault();
+                const formData = $(this).serializeArray().reduce((obj, item) => {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updateCustomer',
+                    type: 'POST', 
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#editCustomerModal').modal('hide');
+                            loadCustomers();
+                            showAlert('success', 'Customer updated successfully');
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
                     }
                 });
             });
 
-            // Set data for edit customer modal
-            $('.edit-customer').click(function(){
-                const customerId = $(this).data('id');
+            //delete customer form submission
+            $('#deleteCustomerForm').submit(function(e) {
+                e.preventDefault();
+                const customerId = $('#delete_customer_id').val();
+
                 $.ajax({
-                    url: '../handlers/get_customer.php',
+                    url: API_BASE_URL + '?action=deleteCustomer&id=' + customerId,
                     type: 'GET',
-                    data: { customer_id: customerId },
                     dataType: 'json',
                     success: function(response) {
-                        $('#edit_customer_id').val(response.CustomerID);
-                        $('#edit_first_name').val(response.First_name);
-                        $('#edit_last_name').val(response.Last_name);
-                        $('#edit_address').val(response.Address);
-                        $('#edit_phone_no').val(response.Phone_no);
+                       if (response && response.success) {
+                            $('#deleteCustomerModal').modal('hide');
+                            loadCustomers();
+                            showAlert('success', 'Customer deleted successfully');
+                       } else {
+                            alert('Error: ' + response.message);
+                       }
+                    } ,
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
                     }
                 });
             });
 
-            // Set data for delete customer modal
-            $('.delete-customer').click(function(){
-                $('#delete_customer_id').val($(this).data('id'));
+            //add appliance form submission
+            $('#addApplianceForm').submit(function(e) {
+                e.preventDefault();
+               
+                const formData = $(this).serializeObject();
+                formData.customer_id = currentCustomerContext.id;
+                formData.status = 'Active';
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=addAppliance',
+                        type: 'POST',
+                        data: JSON.stringify(formData),
+                        contentType: 'application/json',
+                        success: function(response) {
+                            if (response && response.success) {
+                                $('#addApplianceModal').modal('hide');
+                                loadAppliances(currentCustomerContext.id);
+                                showAlert('success', 'Appliance added successfully');
+                            }
+                        },
+                        error: function(xhr) {
+                            alert('Error: ' + xhr.responseText);
+                        }
+                    });             
             });
 
-            // Set data for add appliance modal
-            $('.add-appliance').click(function(){
-                $('#appliance_customer_name').val($(this).data('name'));
+            //edit appliance form handler
+            $('#editApplianceForm').submit(function(e) {
+                e.preventDefault();
+                
+                const formData = $(this).serializeObject();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updateAppliance',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#editApplianceModal').modal('hide');
+                            loadAppliances(currentCustomerContext.id);
+                            showAlert('success', 'Appliance updated successfully');
+                        }
+                    }, 
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            //delete appliance form handler
+            $('#deleteApplianceForm').submit(function(e) {
+                e.preventDefault();
+                
+                const applianceId = $('#delete_appliance_id').val();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=deleteAppliance&id=' + applianceId,
+                    type: 'GET',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#deleteApplianceModal').modal('hide');
+                            loadAppliances(currentCustomerContext.id);
+                            showAlert('success', 'Appliance deleted successfully');
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
             });
         });
     </script>
