@@ -1,51 +1,3 @@
-<?php
-require_once '../handlers/parts_handler.php';
-
-$parts_handler = new PartsHandler();
-
-// Process form submissions
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Add new part
-    if (isset($_POST['add_part'])) {
-        if($parts_handler->addPart(
-            $_POST['part_no'],
-            $_POST['description'],
-            $_POST['price']
-        )) {
-            echo "<script>alert('Part added successfully');</script>";
-        } else {
-            echo "<script>alert('Error adding part');</script>";
-        }
-    }
-
-    // Update part
-    if (isset($_POST['edit_part'])) {
-        if($parts_handler->updatePart(
-            $_POST['part_id'],
-            $_POST['part_no'],
-            $_POST['description'],
-            $_POST['price']
-        )) {
-            echo "<script>alert('Part updated successfully');</script>";
-        } else {
-            echo "<script>alert('Error updating part');</script>";
-        }
-    }
-
-    // Delete part
-    if (isset($_POST['delete_part'])) {
-        if($parts_handler->deletePart($_POST['part_id'])) {
-            echo "<script>alert('Part deleted successfully');</script>";
-        } else {
-            echo "<script>alert('Error deleting part');</script>";
-        }
-    }
-}
-
-// Get all parts
-$parts = $parts_handler->getAllParts();
-?>
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -121,7 +73,7 @@ $parts = $parts_handler->getAllParts();
                             <div class="card-header">
                                 <h5 class="card-title">Manage Parts</h5>
                                 <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addPartModal">
-                                    <i class="material-icons">&#xE147;</i> Add New Part
+                                    <span class="material-icons" style="vertical-align: middle;">add_circle</span> Add New Part
                                 </button>
                             </div>
                             <div class="card-body">
@@ -133,40 +85,43 @@ $parts = $parts_handler->getAllParts();
                                                 <th>Part Number</th>
                                                 <th>Description</th>
                                                 <th>Price</th>
+                                                <th>QTY</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php
-                                            if ($parts->num_rows > 0) {
-                                                while($row = $parts->fetch_assoc()) {
-                                                    echo "<tr>";
-                                                    echo "<td>" . $row["PartID"] . "</td>";
-                                                    echo "<td>" . $row["Part_No"] . "</td>";
-                                                    echo "<td>" . $row["Description"] . "</td>";
-                                                    echo "<td>₱" . number_format($row["Price"], 2) . "</td>";
-                                                    echo "<td>
-                                                        <a href='#' class='edit-part' 
-                                                            data-id='" . $row["PartID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#editPartModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' 
-                                                            title='Edit'>&#xE254;</i>
-                                                        </a>
-                                                        <a href='#' class='delete-part' 
-                                                            data-id='" . $row["PartID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#deletePartModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' 
-                                                            title='Delete'>&#xE872;</i>
-                                                        </a>
-                                                    </td>";
-                                                    echo "</tr>";
-                                                }
-                                            } else {
-                                                echo "<tr><td colspan='5'>No parts found</td></tr>";
-                                            }
-                                            ?>
+                                            <!-- Example static data row -->
+                                            <tr>
+                                                <td>1</td>
+                                                <td>PN-001</td>
+                                                <td>Compressor</td>
+                                                <td>₱1,500.00</td>
+                                                <td>5</td>
+                                                <td>
+                                                    <a href="#" class="edit-part" data-id="1" data-toggle="modal" data-target="#editPartModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                    </a>
+                                                    <a href="#" class="delete-part" data-id="1" data-toggle="modal" data-target="#deletePartModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>PN-002</td>
+                                                <td>Thermostat</td>
+                                                <td>₱350.00</td>
+                                                <td>10</td>
+                                                <td>
+                                                    <a href="#" class="edit-part" data-id="2" data-toggle="modal" data-target="#editPartModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                    </a>
+                                                    <a href="#" class="delete-part" data-id="2" data-toggle="modal" data-target="#deletePartModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <!-- Add more static rows as needed -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -180,7 +135,7 @@ $parts = $parts_handler->getAllParts();
             <div class="modal fade" id="addPartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Add New Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -198,10 +153,14 @@ $parts = $parts_handler->getAllParts();
                                     <label>Price</label>
                                     <input type="number" name="price" class="form-control" step="0.01" required>
                                 </div>
+                                <div class="form-group">
+                                    <label>Quantity</label>
+                                    <input type="number" name="qty" class="form-control" required>
+                                </div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="add_part" class="btn btn-success">Add</button>
+                                <button type="submit" class="btn btn-success">Add</button>
                             </div>
                         </form>
                     </div>
@@ -212,7 +171,7 @@ $parts = $parts_handler->getAllParts();
             <div class="modal fade" id="editPartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -231,10 +190,14 @@ $parts = $parts_handler->getAllParts();
                                     <label>Price</label>
                                     <input type="number" name="price" id="edit_price" class="form-control" step="0.01" required>
                                 </div>
+                                <div class="form-group">
+                                    <label>Quantity</label>
+                                    <input type="number" name="qty" id="edit_qty" class="form-control" required>
+                                </div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="edit_part" class="btn btn-primary">Save</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </div>
                         </form>
                     </div>
@@ -245,7 +208,7 @@ $parts = $parts_handler->getAllParts();
             <div class="modal fade" id="deletePartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -257,7 +220,7 @@ $parts = $parts_handler->getAllParts();
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="delete_part" class="btn btn-danger">Delete</button>
+                                <button type="submit" class="btn btn-danger">Delete</button>
                             </div>
                         </form>
                     </div>
@@ -282,7 +245,7 @@ $parts = $parts_handler->getAllParts();
 
     <script type="text/javascript">
         $(document).ready(function(){
-            // Toggle sidebar
+
             $(".xp-menubar").on('click',function(){
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
@@ -292,23 +255,22 @@ $parts = $parts_handler->getAllParts();
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            // Set data for edit part modal
+            // Set data for edit part modal (example lang poo)
             $('.edit-part').click(function(){
                 const partId = $(this).data('id');
                 $('#edit_part_id').val(partId);
-                
-                // Load part details via AJAX
-                $.ajax({
-                    url: '../handlers/get_part.php',
-                    type: 'GET',
-                    data: { part_id: partId },
-                    dataType: 'json',
-                    success: function(response) {
-                        $('#edit_part_no').val(response.Part_No);
-                        $('#edit_description').val(response.Description);
-                        $('#edit_price').val(response.Price);
-                    }
-                });
+                // Example static data for demonstration
+                if(partId == 1) {
+                    $('#edit_part_no').val('PN-001');
+                    $('#edit_description').val('Compressor');
+                    $('#edit_price').val('1500.00');
+                    $('#edit_qty').val('5');
+                } else if(partId == 2) {
+                    $('#edit_part_no').val('PN-002');
+                    $('#edit_description').val('Thermostat');
+                    $('#edit_price').val('350.00');
+                    $('#edit_qty').val('10');
+                }
             });
 
             // Set data for delete part modal
