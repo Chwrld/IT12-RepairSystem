@@ -1,52 +1,4 @@
-<?php
-require_once '../handlers/staff_handler.php';
-
-$staff_handler = new StaffHandler();
-
-// Process form submissions
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Add new staff
-    if (isset($_POST['add_staff'])) {
-        if($staff_handler->addStaff(
-            $_POST['first_name'],
-            $_POST['last_name'],
-            $_POST['role']
-        )) {
-            echo "<script>alert('Staff member added successfully');</script>";
-        } else {
-            echo "<script>alert('Error adding staff member');</script>";
-        }
-    }
-
-    // Update staff
-    if (isset($_POST['edit_staff'])) {
-        if($staff_handler->updateStaff(
-            $_POST['staff_id'],
-            $_POST['first_name'],
-            $_POST['last_name'],
-            $_POST['role']
-        )) {
-            echo "<script>alert('Staff member updated successfully');</script>";
-        } else {
-            echo "<script>alert('Error updating staff member');</script>";
-        }
-    }
-
-    // Delete staff
-    if (isset($_POST['delete_staff'])) {
-        if($staff_handler->deleteStaff($_POST['staff_id'])) {
-            echo "<script>alert('Staff member deleted successfully');</script>";
-        } else {
-            echo "<script>alert('Error deleting staff member');</script>";
-        }
-    }
-}
-
-// Get all staff
-$staff = $staff_handler->getAllStaff();
-?>
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -120,8 +72,9 @@ $staff = $staff_handler->getAllStaff();
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title">Manage Staff</h5>
-                                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addStaffModal">
-                                    <i class="material-icons">&#xE147;</i> Add New Staff
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addStaffModal" style="gap: 6px; font-weight: 500; font-size: 1rem; padding: 8px 18px; border-radius: 6px;">
+                                    <span class="material-icons mr-1" style="font-size: 1.3em;">person_add</span>
+                                    <span>Add New Staff</span>
                                 </button>
                             </div>
                             <div class="card-body">
@@ -131,40 +84,54 @@ $staff = $staff_handler->getAllStaff();
                                             <tr>
                                                 <th>ID</th>
                                                 <th>Full Name</th>
+                                                <th>Username</th>
+                                                <th>Email</th>
                                                 <th>Role</th>
+                                                <th>Status</th>
+                                                <th>Date Created</th>
+                                                <th>Last Login</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php
-                                            if ($staff->num_rows > 0) {
-                                                while($row = $staff->fetch_assoc()) {
-                                                    echo "<tr>";
-                                                    echo "<td>" . $row["StaffID"] . "</td>";
-                                                    echo "<td>" . $row["FullName"] . "</td>";
-                                                    echo "<td>" . $row["Role"] . "</td>";
-                                                    echo "<td>
-                                                        <a href='#' class='edit-staff' 
-                                                            data-id='" . $row["StaffID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#editStaffModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' 
-                                                            title='Edit'>&#xE254;</i>
-                                                        </a>
-                                                        <a href='#' class='delete-staff' 
-                                                            data-id='" . $row["StaffID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#deleteStaffModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' 
-                                                            title='Delete'>&#xE872;</i>
-                                                        </a>
-                                                    </td>";
-                                                    echo "</tr>";
-                                                }
-                                            } else {
-                                                echo "<tr><td colspan='4'>No staff members found</td></tr>";
-                                            }
-                                            ?>
+                                            
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Era Dumangcas</td>
+                                                <td>eradumangcas</td>
+                                                <td>era.dumangcas@email.com</td>
+                                                <td>Technician</td>
+                                                <td><span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span></td>
+                                                <td>2025-06-01</td>
+                                                <td>2025-06-30 09:15</td>
+                                                <td>
+                                                    <a href="#" class="edit-staff" data-id="1" data-toggle="modal" data-target="#editStaffModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                    </a>
+                                                    <a href="#" class="delete-staff" data-id="1" data-toggle="modal" data-target="#deleteStaffModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Ren Indino</td>
+                                                <td>renindino</td>
+                                                <td>ren.indino@email.com</td>
+                                                <td>Cashier</td>
+                                                <td><span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span></td>
+                                                <td>2025-05-15</td>
+                                                <td>2025-06-20 14:30</td>
+                                                <td>
+                                                    <a href="#" class="edit-staff" data-id="2" data-toggle="modal" data-target="#editStaffModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                    </a>
+                                                    <a href="#" class="delete-staff" data-id="2" data-toggle="modal" data-target="#deleteStaffModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+
                                         </tbody>
                                     </table>
                                 </div>
@@ -178,19 +145,24 @@ $staff = $staff_handler->getAllStaff();
             <div class="modal fade" id="addStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
                                 <div class="form-group">
-                                    <label>First Name</label>
-                                    <input type="text" name="first_name" class="form-control" required>
+                                    <label>Full Name</label>
+                                    <input type="text" name="full_name" class="form-control" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>Last Name</label>
-                                    <input type="text" name="last_name" class="form-control" required>
+                                    <label>Username</label>
+                                    <input type="text" name="username" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="email" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Role</label>
@@ -199,6 +171,13 @@ $staff = $staff_handler->getAllStaff();
                                         <option value="Technician">Technician</option>
                                         <option value="Cashier">Cashier</option>
                                         <option value="Manager">Manager</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" class="form-control" required>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
                                     </select>
                                 </div>
                             </div>
@@ -215,7 +194,8 @@ $staff = $staff_handler->getAllStaff();
             <div class="modal fade" id="editStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -223,12 +203,16 @@ $staff = $staff_handler->getAllStaff();
                             <div class="modal-body">
                                 <input type="hidden" name="staff_id" id="edit_staff_id">
                                 <div class="form-group">
-                                    <label>First Name</label>
-                                    <input type="text" name="first_name" id="edit_first_name" class="form-control" required>
+                                    <label>Full Name</label>
+                                    <input type="text" name="full_name" id="edit_full_name" class="form-control" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>Last Name</label>
-                                    <input type="text" name="last_name" id="edit_last_name" class="form-control" required>
+                                    <label>Username</label>
+                                    <input type="text" name="username" id="edit_username" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="email" id="edit_email" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Role</label>
@@ -237,6 +221,13 @@ $staff = $staff_handler->getAllStaff();
                                         <option value="Technician">Technician</option>
                                         <option value="Cashier">Cashier</option>
                                         <option value="Manager">Manager</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" id="edit_status" class="form-control" required>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
                                     </select>
                                 </div>
                             </div>
@@ -253,7 +244,8 @@ $staff = $staff_handler->getAllStaff();
             <div class="modal fade" id="deleteStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -290,7 +282,6 @@ $staff = $staff_handler->getAllStaff();
 
     <script type="text/javascript">
         $(document).ready(function(){
-            // Toggle sidebar
             $(".xp-menubar").on('click',function(){
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
@@ -300,23 +291,22 @@ $staff = $staff_handler->getAllStaff();
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            // Set data for edit staff modal
             $('.edit-staff').click(function(){
-                const staffId = $(this).data('id');
-                $('#edit_staff_id').val(staffId);
-                
-                // Load staff details via AJAX
-                $.ajax({
-                    url: '../handlers/get_staff.php',
-                    type: 'GET',
-                    data: { staff_id: staffId },
-                    dataType: 'json',
-                    success: function(response) {
-                        $('#edit_first_name').val(response.First_name);
-                        $('#edit_last_name').val(response.Last_name);
-                        $('#edit_role').val(response.Role);
-                    }
-                });
+                // Sample static data for demonstration
+                const sampleStaff = {
+                    staff_id: 1,
+                    full_name: 'Era Dumangcas',
+                    username: 'eradumangcas',
+                    email: 'era.dumangcas@email.com',
+                    role: 'Technician',
+                    status: 'Active'
+                };
+                $('#edit_staff_id').val(sampleStaff.staff_id);
+                $('#edit_full_name').val(sampleStaff.full_name);
+                $('#edit_username').val(sampleStaff.username);
+                $('#edit_email').val(sampleStaff.email);
+                $('#edit_role').val(sampleStaff.role);
+                $('#edit_status').val(sampleStaff.status);
             });
 
             // Set data for delete staff modal
