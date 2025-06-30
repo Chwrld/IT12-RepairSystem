@@ -12,6 +12,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
 </head>
+
+<style>
+     .actions-col {
+            min-width: 180px; /* Adjust as needed */
+        }
+        .actions-col a {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .actions-col a:last-child {
+            margin-right: 0;
+        }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+</style>
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -89,38 +117,7 @@
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            <!-- Example static data row -->
-                                            <tr>
-                                                <td>1</td>
-                                                <td>PN-001</td>
-                                                <td>Compressor</td>
-                                                <td>₱1,500.00</td>
-                                                <td>5</td>
-                                                <td>
-                                                    <a href="#" class="edit-part" data-id="1" data-toggle="modal" data-target="#editPartModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-part" data-id="1" data-toggle="modal" data-target="#deletePartModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>PN-002</td>
-                                                <td>Thermostat</td>
-                                                <td>₱350.00</td>
-                                                <td>10</td>
-                                                <td>
-                                                    <a href="#" class="edit-part" data-id="2" data-toggle="modal" data-target="#editPartModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-part" data-id="2" data-toggle="modal" data-target="#deletePartModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
+                                        <tbody id="partsTableBody">
                                             <!-- Add more static rows as needed -->
                                         </tbody>
                                     </table>
@@ -135,7 +132,7 @@
             <div class="modal fade" id="addPartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form>
+                        <form method="post" id="addPartsForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Add New Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -143,7 +140,7 @@
                             <div class="modal-body">
                                 <div class="form-group">
                                     <label>Part Number</label>
-                                    <input type="text" name="part_no" class="form-control" required>
+                                    <input type="text" name="parts_no" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Description</label>
@@ -171,7 +168,7 @@
             <div class="modal fade" id="editPartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form>
+                        <form method="post" id="editPartsForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -180,7 +177,7 @@
                                 <input type="hidden" name="part_id" id="edit_part_id">
                                 <div class="form-group">
                                     <label>Part Number</label>
-                                    <input type="text" name="part_no" id="edit_part_no" class="form-control" required>
+                                    <input type="text" name="parts_no" id="edit_part_no" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Description</label>
@@ -192,7 +189,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Quantity</label>
-                                    <input type="number" name="qty" id="edit_qty" class="form-control" required>
+                                    <input type="number" name="quantity_stock" id="edit_qty" class="form-control" required>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -208,7 +205,7 @@
             <div class="modal fade" id="deletePartModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form>
+                        <form method="post" id="deletePartsForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Part</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -242,6 +239,268 @@
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
+
+
+    <script type="text/javascript">
+        let currentPartContext = {
+            id: null,
+            name: null
+        };
+
+        const API_BASE_URL = '../../RepairSystem/backend/api/parts_api.php';
+
+        function showAlert(type, message) {
+            $('.alert-notification').remove();
+
+            const alertHtml = `
+                <div class="alert-notification alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            `;
+
+            $('body').prepend(alertHtml);
+
+            setTimeout(() => {
+                $('.alert-notification').alert('close');
+            }, 5000);
+        } 
+
+        $(document).ready(function() {
+            loadParts();
+
+            $(".xp-menubar").on('click',function(){
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+            
+            $(".xp-menubar,.body-overlay").on('click',function(){
+                $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+
+
+            function loadParts() {
+                console.log("Attempting to load parts from:", API_BASE_URL);
+
+                $.ajax({
+                   url: API_BASE_URL + '?action=getAllParts',
+                   type: 'GET',
+                   dataType: 'json',
+                   success: function(response) {
+                    console.log("Full API Response:", response);
+
+                    let parts = [];
+                    let message = 'No parts found';
+
+                    if(response && response.success) {
+                        if(response.data && response.data.success && Array.isArray(response.data.data)) {
+                            parts = response.data.data;
+                            message = response.data.message || 'Parts loaded successfully';
+                        }
+
+                        else if(Array.isArray(response.data)) {
+                            parts = response.data;
+                            message = response.message || 'Parts loaded successfully';
+                        } else {
+                            console.warn("Unexpected response format:", response);
+                            message = 'Unexpected data format received';
+                        }
+
+                        if(parts.length === 0) {
+                            console.warn(message);
+                        }
+                        renderParts(parts);
+
+                    } else {
+                        const errorMsg = response?.message || (response.data && response.data.message) || 'Unknown error';
+
+                        console.error("API Error:", errorMsg);
+                        $('#partsTableBody').html(
+                            '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
+                        );
+
+                    }
+                   },
+                   error: function(xhr, status, error) {
+                    console.error("AJAX Error:", status, error);
+                    $('#partsTableBody').html(
+                        '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
+                    );
+                   } 
+                });
+            }
+
+             function renderParts(parts) {
+                console.log("Rendering parts:", parts);
+
+                const $tableBody = $('#partsTableBody');
+                $tableBody.empty();
+
+                if(!Array.isArray(parts)) {
+                    console.error("Invalid parts data - expected array:", parts);
+                    $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
+                    return;
+                }
+
+                if(parts.length === 0) {
+                    $tableBody.html('<tr><td colspan="5">No parts found</td></tr>');
+                    return;
+                }
+
+                try {
+                    const html = parts.map(part => {
+                        return `<tr>
+                                    <td>${part.PartID || ''}</td>
+                                    <td>${part.Part_No || ''}</td>
+                                    <td>${part.Description || ''}</td>
+                                    <td>${part.Price || ''}</td>
+                                    <td>${part.Quantity_Stock || ''}</td>
+                                    <td>
+                                        <span class='d-inline-flex'>
+                                            <a href='#' class='edit-part mr-2' data-id='${part.PartID}' data-toggle='modal' data-target='#editPartModal' title='EditParts'>
+                                                <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                            </a>
+                                            <a href="#" class="delete-part mr-2" data-id="${part.PartID}" data-toggle="modal" data-target="#deletePartModal" title='DeleteParts'>
+                                                <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>`;
+                    }).join('');
+
+                        $('#partsTableBody').html(html);
+                        bindPartsEvents();
+                } catch (error) {
+                    console.error("Error rendering parts:", error);
+                    $tableBody.html('<tr><td colspan="5">Error displaying part data</td></tr>');
+                }
+            }
+
+            function bindPartsEvents() {
+                //edit parts
+                $('.edit-part').click(function() {
+                    const partId = $(this).data('id');
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=getPartsById&id=' + partId,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if(response && response.success) {
+                                $('#edit_part_id').val(response.data.PartID);
+                                $('#edit_part_no').val(response.data.Part_No);
+                                $('#edit_description').val(response.data.Description);
+                                $('#edit_price').val(response.data.Price);
+                                $('#edit_qty').val(response.data.Quantity_Stock);
+                            }
+                        }
+                    });
+                });
+
+                //delete part
+                $('.delete-part').click(function() {
+                    $('#delete_part_id').val($(this).data('id'));
+                    $('#deletePartModal').modal('show');
+                }); 
+            }
+
+            $.fn.serializeObject = function() {
+                const arr = $(this).serializeArray();
+                const obj = {};
+                for(let item of arr) {
+                    obj[item.name] = item.value;
+                }
+                return obj;
+            }
+
+            //add parts submit get and data
+            $('#addPartsForm').submit(function(e) {
+                e.preventDefault();
+
+                const partsData = {
+                    parts_no: $('input[name="parts_no"]').val(),
+                    description: $('textarea[name="description"]').val(),
+                    price: $('input[name="price"]').val(),
+                    quantity_stock: $('input[name="quantity_stock"]').val()
+                };
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=addPart',
+                    type: 'POST',
+                    data: JSON.stringify(partsData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#addPartModal').modal('hide');
+                            $('#addPartsForm')[0].reset();
+                            loadParts();
+                            showAlert('success', 'Parts added successfully');
+                        } else {
+                            alert('Error adding parts: ' + (response?.message || 'Unknown error'));
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            //edit part 
+            $('#editPartsForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = $(this).serializeArray().reduce((obj, item) => {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updatePart',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#editPartModal').modal('hide');
+                            $('#editPartsForm')[0].reset();
+                            loadParts();
+                            showAlert('success', 'Part updated successfully');
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            //delete part
+            $('#deletePartsForm').submit(function(e) {
+                e.preventDefault();
+                const partId = $('#delete_part_id').val();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=deletePart&id=' + partId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#deletePartModal').modal('hide');
+                            $('#deletePartsForm')[0].reset();
+                            loadParts();
+                            showAlert('success', 'Part deleted successfully');
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
 
     <script type="text/javascript">
         $(document).ready(function(){

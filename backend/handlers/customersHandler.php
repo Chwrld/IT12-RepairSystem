@@ -1,4 +1,5 @@
 <?php
+
 class CustomerHandler {
     private $conn;
     private $table_name = "customer";

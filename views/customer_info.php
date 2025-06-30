@@ -500,8 +500,9 @@
             id: null,
             name: null
         };
+        
         //API Base URL
-        const API_BASE_URL = '../../RepairSystem/backend/api/api.php';
+        const API_BASE_URL = '../../RepairSystem/backend/api/customer&appliance_api.php';
 
         //notification/alert helper function
             function showAlert(type, message) {
@@ -640,13 +641,11 @@
                         else if (Array.isArray(response.data)) {
                             customers = response.data;
                             message = response.message || 'Customers loaded successfully';
-                        } 
-                        
-                        else {
+                        } else {
                             console.warn("Unexpected response format:", response);
                             message = 'Unexpected data format received';
                         }
-
+                        
                         if (customers.length === 0) {
                             console.warn(message);
                         }
@@ -981,6 +980,7 @@
                     success: function(response) {
                         if (response && response.success) {
                             $('#editApplianceModal').modal('hide');
+                            $('#editApplianceForm')[0].reset();
                             loadAppliances(currentCustomerContext.id);
                             showAlert('success', 'Appliance updated successfully');
                         }

@@ -1,4 +1,5 @@
 <?php 
+
 require __DIR__.'/../../backend/handlers/customersHandler.php';
 require __DIR__.'/../../backend/handlers/appliancesHandler.php';
 require __DIR__.'/../../backend/handlers/Database.php';
@@ -8,7 +9,7 @@ header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
-function sendResponse ($success, $data = null, $message = '', $httpCode = 200) {
+function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
     http_response_code($httpCode);
     echo json_encode([
         'success' => $success,
@@ -46,8 +47,7 @@ try {
                 sendResponse(true, $result, count($result). 'customers found');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
-            }
-            
+            }     
             break;
 
         case 'getCustomerById': 
