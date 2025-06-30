@@ -137,13 +137,15 @@ try {
 
         case 'addAppliance':
             $required = [
-                'customer_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'warranty_end', 'category', 'status'
+                'customer_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'category', 'status'
             ];
             foreach ($required as $field) {
                 if (empty($input[$field])) {
                     sendResponse(false, null, "Missing required field: $field", 400);
                 }
             }
+
+            $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
 
             $result = $applianceHandler->addAppliance(
                 $input['customer_id'],
@@ -152,7 +154,7 @@ try {
                 $input['model_no'],
                 $input['serial_no'],
                 $input['date_in'] ?? null,
-                $input['warranty_end'] ?? null,
+                $warranty_end,
                 $input['category'],
                 $input['status'] ?? 'Active',
             );
@@ -165,13 +167,15 @@ try {
         
         case 'updateAppliance': 
             $required = [
-                'appliance_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'warranty_end', 'category', 'status'
+                'appliance_id', 'brand', 'product', 'model_no', 'serial_no', 'date_in', 'category', 'status'
             ];
             foreach ($required as $field) {
                 if (empty($input[$field])) {
                     sendResponse(false, null, "Missing required field: $field", 400);
                 }
             }
+
+            $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
 
             $result = $applianceHandler->updateAppliance(
                 $input['appliance_id'],
@@ -180,7 +184,7 @@ try {
                 $input['model_no'],
                 $input['serial_no'],
                 $input['date_in'] ?? null,
-                $input['warranty_end'] ?? null,
+                $warranty_end,
                 $input['category'],
                 $input['status'] ?? 'Active',
             );

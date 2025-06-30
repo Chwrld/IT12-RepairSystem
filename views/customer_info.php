@@ -296,9 +296,9 @@
                                             <th>Product</th>
                                             <th>Model No</th>
                                             <th>Serial No</th>
+                                            <th>Category</th>
                                             <th>Date In</th>
                                             <th>Warranty End</th>
-                                            <th>Category</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -364,12 +364,12 @@
                                     </div>
                                     <div class="col-md-4">
                                         <div class="form-group">
-                                            <label>Warranty End</label>
-                                            <input type="date" name="warranty_end" class="form-control">
-                                        </div>
-                                        <div class="form-group">
                                             <label>Date In</label>
                                             <input type="date" name="date_in" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Warranty End</label>
+                                            <input type="date" name="warranty_end" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -771,9 +771,9 @@
                                                             <td>${appliance.Product || '-'}</td>
                                                             <td>${appliance.Model_No || '-'}</td>
                                                             <td>${appliance.Serial_No || '-'}</td>
+                                                            <td>${appliance.Category || '-'}</td>
                                                             <td>${appliance.Date_in || '-'}</td>
                                                             <td>${appliance.Warranty_end || '-'}</td>
-                                                            <td>${appliance.Category || '-'}</td>
                                                             <td>
                                                                 <button class="btn btn-primary btn-sm edit-appliance-btn d-flex align-items-center justify-content-center" 
                                                                     data-id="${appliance.ApplianceID}"
@@ -798,7 +798,6 @@
                                                         </tr>
                                                         `);
 
-                //$('#appliancesTableBody').html(html);
                 $tbody.html(rows.join(''));
                 bindApplianceEvents();
             }
