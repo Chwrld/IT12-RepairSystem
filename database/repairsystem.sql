@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jun 30, 2025 at 01:12 PM
+-- Generation Time: Jun 30, 2025 at 08:02 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -125,7 +125,8 @@ CREATE TABLE `parts` (
 --
 
 INSERT INTO `parts` (`PartID`, `Part_No`, `Description`, `Price`, `Quantity_Stock`) VALUES
-(1, 'blah', 'very gamit kaayo', '1000.00', 13);
+(1, 'blah', 'very gamit kaayo', '1000.00', 13),
+(3, 'blahnhhh', 'sagdfsgvxcvd', '124.00', 200);
 
 -- --------------------------------------------------------
 
@@ -185,10 +186,19 @@ CREATE TABLE `servicereport` (
 
 CREATE TABLE `staff` (
   `StaffID` int NOT NULL,
-  `First_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Last_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Role` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
+  `Fullname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Username` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Email` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `staff`
+--
+
+INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Role`, `Status`) VALUES
+(2, 'okokoeoeoke', 'deleoke', 'oke@email.com', 'Cashier', 'Inactive');
 
 -- --------------------------------------------------------
 
@@ -300,7 +310,7 @@ ALTER TABLE `login_users`
 -- AUTO_INCREMENT for table `parts`
 --
 ALTER TABLE `parts`
-  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `partsused`
@@ -324,7 +334,7 @@ ALTER TABLE `servicereport`
 -- AUTO_INCREMENT for table `staff`
 --
 ALTER TABLE `staff`
-  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `transaction`

@@ -12,6 +12,35 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
 </head>
+
+<style>
+    .actions-col {
+            min-width: 180px; /* Adjust as needed */
+        }
+        .actions-col a {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .actions-col a:last-child {
+            margin-right: 0;
+        }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+</style>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -93,45 +122,8 @@
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            
-                                            <tr>
-                                                <td>1</td>
-                                                <td>Era Dumangcas</td>
-                                                <td>eradumangcas</td>
-                                                <td>era.dumangcas@email.com</td>
-                                                <td>Technician</td>
-                                                <td><span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span></td>
-                                                <td>2025-06-01</td>
-                                                <td>2025-06-30 09:15</td>
-                                                <td>
-                                                    <a href="#" class="edit-staff" data-id="1" data-toggle="modal" data-target="#editStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-staff" data-id="1" data-toggle="modal" data-target="#deleteStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>Ren Indino</td>
-                                                <td>renindino</td>
-                                                <td>ren.indino@email.com</td>
-                                                <td>Cashier</td>
-                                                <td><span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span></td>
-                                                <td>2025-05-15</td>
-                                                <td>2025-06-20 14:30</td>
-                                                <td>
-                                                    <a href="#" class="edit-staff" data-id="2" data-toggle="modal" data-target="#editStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-staff" data-id="2" data-toggle="modal" data-target="#deleteStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-
+                                        <tbody id="staffsTableBody">
+                                          
                                         </tbody>
                                     </table>
                                 </div>
@@ -146,7 +138,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         
-                        <form>
+                        <form method="post" id="addStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -154,7 +146,7 @@
                             <div class="modal-body">
                                 <div class="form-group">
                                     <label>Full Name</label>
-                                    <input type="text" name="full_name" class="form-control" required>
+                                    <input type="text" name="fullname" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Username</label>
@@ -195,7 +187,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         
-                        <form>
+                        <form method="post" id="editStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -204,7 +196,7 @@
                                 <input type="hidden" name="staff_id" id="edit_staff_id">
                                 <div class="form-group">
                                     <label>Full Name</label>
-                                    <input type="text" name="full_name" id="edit_full_name" class="form-control" required>
+                                    <input type="text" name="fullname" id="edit_full_name" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Username</label>
@@ -245,7 +237,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         
-                        <form>
+                        <form method="post" id="deleteStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -281,7 +273,28 @@
     <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
-        $(document).ready(function(){
+        const API_BASE_URL = '../../RepairSystem/backend/api/staff_api.php';
+
+        function showAlert(type, message) {
+            $('.alert-notification').remove();
+
+            const alertHtml = `
+                <div class="alert-notification alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            `;
+
+            $('body').prepend(alertHtml);
+
+            setTimeout(() => {
+                $('.alert-notification').alert('close');
+            }, 5000);
+        }
+
+        $(document).ready(function() {
+            loadStaffs();
+
             $(".xp-menubar").on('click',function(){
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
@@ -291,29 +304,231 @@
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            $('.edit-staff').click(function(){
-                // Sample static data for demonstration
-                const sampleStaff = {
-                    staff_id: 1,
-                    full_name: 'Era Dumangcas',
-                    username: 'eradumangcas',
-                    email: 'era.dumangcas@email.com',
-                    role: 'Technician',
-                    status: 'Active'
-                };
-                $('#edit_staff_id').val(sampleStaff.staff_id);
-                $('#edit_full_name').val(sampleStaff.full_name);
-                $('#edit_username').val(sampleStaff.username);
-                $('#edit_email').val(sampleStaff.email);
-                $('#edit_role').val(sampleStaff.role);
-                $('#edit_status').val(sampleStaff.status);
+
+            function loadStaffs() {
+                console.log("Attempting to load staffs from:", API_BASE_URL);
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=getAllStaffs',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log("Full API Response:", response);
+
+                        let staffs = [];
+                        let message = 'No staffs found';
+
+                        if(response && response.success) {
+                            if(response.data && response.data.success && Array.isArray(response.data.data)) {
+                                staffs = response.data.data;
+                                message = response.data.message || 'Staffs loaded successfully';
+                            }
+
+                            else if(Array.isArray(response.data)) {
+                                staffs = response.data;
+                                message = response.message || 'Staffs loaded successfully';
+                            } else {
+                                console.warn("Unexpected response format:", response);
+                                message = 'Unexpected data format received';
+                            }
+
+                            if(staffs.length === 0) {
+                                console.warn(message);
+                            }
+                            renderStaffs(staffs);
+                        } else {
+                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
+                        
+                            console.error("API Error:", errorMsg);
+                            $('#staffsTableBody').html(
+                                '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
+                            );
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.erroor("AJAX Error:", status, error);
+                        $('#staffsTableBody').html(
+                            '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
+                        );
+                    }
+                });
+            }
+
+            function renderStaffs(staffs) {
+                console.log("Rendering staffs:", staffs);
+
+                const $tableBody = $('#staffsTableBody');
+                $tableBody.empty();
+
+                if(!Array.isArray(staffs)) {
+                    console.error("Invalid staff data - expected array:", staffs);
+                    $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
+                    return;
+                }
+
+                if(staffs.length === 0) {
+                    $tableBody.html('<tr><td colspan="6" class="text-center">No staffs found</td></tr>');
+                    return;
+                }
+
+                try {
+                    const html = staffs.map(staff => {
+                        return `
+                            <tr>
+                                <td>${staff.StaffID || ''}</td>
+                                <td>${staff.Fullname || ''}</td>
+                                <td>${staff.Username || ''}</td>
+                                <td>${staff.Email || ''}</td>
+                                <td>${staff.Role || ''}</td>
+                                <td>${staff.Status || ''}</td>
+                                <td>
+                                    <span>
+                                        <a href="#" class="edit-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#editStaffModal">
+                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                        </a>
+                                        <a href="#" class="delete-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#deleteStaffModal">
+                                            <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                        </a>
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    $('#staffsTableBody').html(html);
+                    bindStaffsEvents();
+                } catch (error) {
+                    console.error("Error rendering staffs:", error);
+                    $tableBody.html('<tr><td colspan="5">Error displaying staff data</td></tr>');
+                }
+            }
+
+            function bindStaffsEvents() {
+                //edit staffs
+                $('.edit-staff').click(function() {
+                    const staffId = $(this).data('id');
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=getStaffsById&id=' + staffId,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if(response && response.success) {
+                                $('#edit_staff_id').val(response.data.StaffID);
+                                $('#edit_full_name').val(response.data.Fullname);
+                                $('#edit_username').val(response.data.Username);
+                                $('#edit_email').val(response.data.Email);
+                                $('#edit_role').val(response.data.Role);
+                                $('#edit_status').val(response.data.Status);
+                            }
+                        }
+                    });
+                });
+
+                //delete staff
+                $('.delete-staff').click(function() {
+                    $('#delete_staff_id').val($(this).data('id'));
+                    $('#deleteStaffModal').modal('show');
+                });
+            }
+
+            $.fn.serializeObject = function() {
+                const arr = $(this).serializeArray();
+                const obj = {};
+                for(let item of arr) {
+                    obj[item.name] = item.value;
+                }
+                return obj;
+            }
+
+            //add staff
+            $('#addStaffForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = $(this).serializeArray().reduce((obj, item) => {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=addStaff',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#addStaffModal').modal('hide');
+                            $('#addStaffForm')[0].reset();
+                            loadStaffs();
+                            showAlert('success', 'Staffs added successfully');
+                        } else {
+                            alert('Error adding parts: ' + (response?.message) || 'Unknown error');
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
             });
 
-            // Set data for delete staff modal
-            $('.delete-staff').click(function(){
-                $('#delete_staff_id').val($(this).data('id'));
+            //edit staff
+            $('#editStaffForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = $(this).serializeArray().reduce((obj, item) => {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updateStaff',
+                    type: 'POST', 
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#editStaffModal').modal('hide');
+                            $('#editStaffForm')[0].reset();
+                            loadStaffs();
+                            showAlert('success', 'Staff updated successfully');
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            //delete staff
+            $('#deleteStaffForm').submit(function(e) {
+                e.preventDefault();
+                const staffId = $('#delete_staff_id').val();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=deleteStaff&id=' + staffId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#deleteStaffModal').modal('hide');
+                            $('#deleteStaffForm')[0].reset();
+                            loadStaffs();
+                            showAlert('success', 'Staff deleted successfully');
+                        } else {
+                            alert('Error: '+ response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
             });
         });
+
     </script>
+
+    
 </body>
 </html> 
