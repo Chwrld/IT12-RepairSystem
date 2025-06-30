@@ -721,9 +721,9 @@
                 }
 
                 if (customers.length === 0) {
-                        $tableBody.html('<tr><td colspan="5">No customers found</td></tr>');
-                        return;
-                    }
+                    $tableBody.html('<tr><td colspan="5" class="text-center">No customers found</td></tr>');
+                    return;
+                }
                     
                 try {
                     const html = customers.map(customer => {

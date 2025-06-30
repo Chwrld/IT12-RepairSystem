@@ -100,8 +100,8 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title">Manage Parts</h5>
-                                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addPartModal">
-                                    <span class="material-icons" style="vertical-align: middle;">add_circle</span> Add New Part
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addPartModal">
+                                    <i class="material-icons mr-2">&#xE147;</i> Add New Part
                                 </button>
                             </div>
                             <div class="card-body">
@@ -343,7 +343,7 @@
                 }
 
                 if(parts.length === 0) {
-                    $tableBody.html('<tr><td colspan="5">No parts found</td></tr>');
+                    $tableBody.html('<tr><td colspan="6" class="text-center">No parts found</td></tr>');
                     return;
                 }
 
