@@ -152,7 +152,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Quantity</label>
-                                    <input type="number" name="qty" class="form-control" required>
+                                    <input type="number" name="quantity_stock" class="form-control" required>
                                 </div>
                             </div>
                             <div class="modal-footer">
