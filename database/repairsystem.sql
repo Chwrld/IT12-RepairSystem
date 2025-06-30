@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jun 27, 2025 at 03:35 PM
+-- Generation Time: Jun 30, 2025 at 01:12 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -30,14 +30,14 @@ SET time_zone = "+00:00";
 CREATE TABLE `appliances` (
   `ApplianceID` int NOT NULL,
   `CustomerID` int DEFAULT NULL,
-  `Brand` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Product` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Model_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Serial_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Brand` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Product` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Model_No` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Serial_No` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Date_in` date DEFAULT NULL,
   `Warranty_end` date DEFAULT NULL,
-  `Category` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `Category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -51,7 +51,8 @@ INSERT INTO `appliances` (`ApplianceID`, `CustomerID`, `Brand`, `Product`, `Mode
 (10, 13, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
 (11, 5, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
 (12, 14, 'Samsung', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Oven', 'Active'),
-(13, 15, 'OKEEEEEEEEEE', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Washing Machine', 'Active');
+(13, 15, 'OKEEEEEEEEEE', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Washing Machine', 'Active'),
+(14, 16, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-30', '2025-07-07', 'Oven', 'Active');
 
 -- --------------------------------------------------------
 
@@ -61,10 +62,10 @@ INSERT INTO `appliances` (`ApplianceID`, `CustomerID`, `Brand`, `Product`, `Mode
 
 CREATE TABLE `customer` (
   `CustomerID` int NOT NULL,
-  `First_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Last_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Address` text COLLATE utf8mb4_general_ci,
-  `Phone_no` varchar(15) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `First_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Last_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `Phone_no` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -80,7 +81,8 @@ INSERT INTO `customer` (`CustomerID`, `First_name`, `Last_name`, `Address`, `Pho
 (11, 'oke', 'Indin0', 'efSFW', '09690540108'),
 (13, 'Ren ren', 'Indino', 'Maya mayA', '09690540108'),
 (14, 'lj', 'indino', 'minta\'l', '1234564587869'),
-(15, 'Louise Juliet', 'henson', 'mintal hospital', '09690540108');
+(15, 'Louise Juliet', 'henson', 'mintal hospital', '09690540108'),
+(16, 'ren', 'ren', 'ren', '1234566');
 
 -- --------------------------------------------------------
 
@@ -112,10 +114,18 @@ INSERT INTO `login_users` (`id`, `username`, `password`, `created_at`) VALUES
 
 CREATE TABLE `parts` (
   `PartID` int NOT NULL,
-  `Part_No` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Description` text COLLATE utf8mb4_general_ci,
-  `Price` decimal(10,2) DEFAULT NULL
+  `Part_No` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `Price` decimal(10,2) DEFAULT NULL,
+  `Quantity_Stock` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `parts`
+--
+
+INSERT INTO `parts` (`PartID`, `Part_No`, `Description`, `Price`, `Quantity_Stock`) VALUES
+(1, 'blah', 'very gamit kaayo', '1000.00', 13);
 
 -- --------------------------------------------------------
 
@@ -141,8 +151,8 @@ CREATE TABLE `servicedetail` (
   `ServiceDetailID` int NOT NULL,
   `ReportID` int DEFAULT NULL,
   `StaffID` int DEFAULT NULL,
-  `Service_Type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Description` text COLLATE utf8mb4_general_ci,
+  `Service_Type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `Labor_Cost` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -161,9 +171,9 @@ CREATE TABLE `servicereport` (
   `Date_pulled_out` date DEFAULT NULL,
   `Date_Repaired` date DEFAULT NULL,
   `Date_Delivered` date DEFAULT NULL,
-  `Service_type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Complaint` text COLLATE utf8mb4_general_ci,
+  `Service_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Complaint` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `Cost` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -175,9 +185,9 @@ CREATE TABLE `servicereport` (
 
 CREATE TABLE `staff` (
   `StaffID` int NOT NULL,
-  `First_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Last_name` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `First_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Last_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Role` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -192,9 +202,9 @@ CREATE TABLE `transaction` (
   `Parts_Total` decimal(10,2) DEFAULT NULL,
   `Labor_Total` decimal(10,2) DEFAULT NULL,
   `Total_Amount` decimal(10,2) DEFAULT NULL,
-  `Payment_Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Payment_Status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Payment_Date` date DEFAULT NULL,
-  `Received_By` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `Received_By` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -272,13 +282,13 @@ ALTER TABLE `transaction`
 -- AUTO_INCREMENT for table `appliances`
 --
 ALTER TABLE `appliances`
-  MODIFY `ApplianceID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `ApplianceID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `customer`
 --
 ALTER TABLE `customer`
-  MODIFY `CustomerID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `CustomerID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `login_users`
@@ -290,7 +300,7 @@ ALTER TABLE `login_users`
 -- AUTO_INCREMENT for table `parts`
 --
 ALTER TABLE `parts`
-  MODIFY `PartID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `partsused`
