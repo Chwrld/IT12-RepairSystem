@@ -16,7 +16,7 @@ class ServiceReportHandler {
         $query = "SELECT sr.*, 
                         CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
                         CONCAT(a.Brand, ' ', a.Product) as ApplianceName,
-                        CONCAT(s.First_name, ' ', s.Last_name) as TechnicianName
+                        s.Fullname as TechnicianName
                  FROM " . $this->table_name . " sr
                  LEFT JOIN customer c ON sr.CustomerID = c.CustomerID
                  LEFT JOIN appliances a ON sr.ApplianceID = a.ApplianceID
@@ -102,7 +102,7 @@ class ServiceReportHandler {
         $query = "SELECT sr.*, 
                         CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
                         CONCAT(a.Brand, ' ', a.Product) as ApplianceName,
-                        CONCAT(s.First_name, ' ', s.Last_name) as TechnicianName
+                        s.Fullname as TechnicianName
                  FROM " . $this->table_name . " sr
                  LEFT JOIN customer c ON sr.CustomerID = c.CustomerID
                  LEFT JOIN appliances a ON sr.ApplianceID = a.ApplianceID

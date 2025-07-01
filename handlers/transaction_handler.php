@@ -71,7 +71,7 @@ class TransactionHandler {
         $query = "SELECT t.*, 
                         CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
                         CONCAT(a.Brand, ' ', a.Product) as ApplianceName,
-                        CONCAT(s.First_name, ' ', s.Last_name) as StaffName
+                        s.Fullname as StaffName
                  FROM " . $this->table_name . " t
                  JOIN servicereport sr ON t.ReportID = sr.ReportID
                  LEFT JOIN customer c ON sr.CustomerID = c.CustomerID
@@ -88,7 +88,7 @@ class TransactionHandler {
         $query = "SELECT t.*, 
                         CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
                         CONCAT(a.Brand, ' ', a.Product) as ApplianceName,
-                        CONCAT(s.First_name, ' ', s.Last_name) as StaffName
+                        s.Fullname as StaffName
                  FROM " . $this->table_name . " t
                  JOIN servicereport sr ON t.ReportID = sr.ReportID
                  LEFT JOIN customer c ON sr.CustomerID = c.CustomerID

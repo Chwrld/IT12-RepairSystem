@@ -120,6 +120,19 @@ $staff = $staff_handler->getAllStaff();
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            <!-- Sample Data Row -->
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Jun Antoni Reus Indino</td>
+                                                <td>Sample Appliance</td>
+                                                <td>₱1000.00</td>
+                                                <td>₱500.00</td>
+                                                <td>₱1500.00</td>
+                                                <td>Paid</td>
+                                                <td>2024-06-21</td>
+                                                <td>Sample Staff</td>
+                                                <td>-</td>
+                                            </tr>
                                             <?php
                                             if ($transactions->num_rows > 0) {
                                                 while($row = $transactions->fetch_assoc()) {
@@ -141,8 +154,16 @@ $staff = $staff_handler->getAllStaff();
                                                             data-target='#updatePaymentModal'>
                                                             <i class='material-icons' data-toggle='tooltip' 
                                                             title='Update Payment'>payment</i>
-                                                        </a>";
+                                                        </a> ";
                                                     }
+                                                    // Edit icon
+                                                    echo "<a href='#' class='edit-transaction' data-id='" . $row["TransactionID"] . "'>
+                                                        <i class='material-icons' data-toggle='tooltip' title='Edit'>edit</i>
+                                                    </a> ";
+                                                    // Delete icon
+                                                    echo "<a href='#' class='delete-transaction' data-id='" . $row["TransactionID"] . "'>
+                                                        <i class='material-icons' data-toggle='tooltip' title='Delete'>delete</i>
+                                                    </a> ";
                                                     echo "</td>";
                                                     echo "</tr>";
                                                 }
