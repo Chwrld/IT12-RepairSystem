@@ -101,9 +101,8 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title">Manage Staff</h5>
-                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addStaffModal" style="gap: 6px; font-weight: 500; font-size: 1rem; padding: 8px 18px; border-radius: 6px;">
-                                    <span class="material-icons mr-1" style="font-size: 1.3em;">person_add</span>
-                                    <span>Add New Staff</span>
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addStaffModal">
+                                    <span class="material-icons mr-2">person_add</span> Add New Staff
                                 </button>
                             </div>
                             <div class="card-body">
@@ -115,6 +114,7 @@
                                                 <th>Full Name</th>
                                                 <th>Username</th>
                                                 <th>Email</th>
+                                                <th>Password</th>
                                                 <th>Role</th>
                                                 <th>Status</th>
                                                 <th>Date Created</th>
@@ -155,6 +155,14 @@
                                 <div class="form-group">
                                     <label>Email</label>
                                     <input type="email" name="email" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirm Password</label>
+                                    <input type="password" name="confirm_password" class="form-control" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Role</label>
@@ -341,14 +349,14 @@
                         
                             console.error("API Error:", errorMsg);
                             $('#staffsTableBody').html(
-                                '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
+                                '<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>'
                             );
                         }
                     },
                     error: function(xhr, status, error) {
                         console.erroor("AJAX Error:", status, error);
                         $('#staffsTableBody').html(
-                            '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
+                            '<tr><td colspan="10">Failed to load data. Check console.</td></tr>'
                         );
                     }
                 });
@@ -362,12 +370,12 @@
 
                 if(!Array.isArray(staffs)) {
                     console.error("Invalid staff data - expected array:", staffs);
-                    $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
+                    $tableBody.html('<tr><td colspan="10">Error: Invalid data format</td></tr>');
                     return;
                 }
 
                 if(staffs.length === 0) {
-                    $tableBody.html('<tr><td colspan="6" class="text-center">No staffs found</td></tr>');
+                    $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
                     return;
                 }
 
@@ -379,6 +387,7 @@
                                 <td>${staff.Fullname || ''}</td>
                                 <td>${staff.Username || ''}</td>
                                 <td>${staff.Email || ''}</td>
+                                <td>${staff.Password ? staff.Password : '[hashed]'}</td>
                                 <td>${staff.Role || ''}</td>
                                 <td>${staff.Status || ''}</td>
                                 <td>
@@ -399,7 +408,7 @@
                     bindStaffsEvents();
                 } catch (error) {
                     console.error("Error rendering staffs:", error);
-                    $tableBody.html('<tr><td colspan="5">Error displaying staff data</td></tr>');
+                    $tableBody.html('<tr><td colspan="10">Error displaying staff data</td></tr>');
                 }
             }
 
