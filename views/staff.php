@@ -77,6 +77,7 @@
                 <li><a href="parts.php"><i class="material-icons">build</i><span>Parts</span></a></li>
                 <li><a href="transactions.php"><i class="material-icons">payment</i><span>Transactions</span></a></li>
                 <li class="active"><a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a></li>
+                <li><a href="../index.php">Log out</a></li>
             </ul>
         </nav>
 
@@ -245,12 +246,12 @@
                                 <div class="form-group" id="passwordFieldGroup" style="display: none;">
                                     <div class="form-group">
                                         <label>New Password</label>
-                                        <input type="password" name="password1" id="edit_password1"class="form-control">
+                                        <input type="password" name="password1" id="edit_password1"class="form-control password-field">
                                         <small class="text-muted">Leave blank to keep current password.</small>
                                     </div>
                                     <div class="form-group">
                                         <label>Confirm New Password</label>
-                                        <input type="password" name="password" id="edit_password" class="form-control">
+                                        <input type="password" name="password" id="edit_password" class="form-control password-field">
                                         <div id="editPasswordError" class="password-error-message">Password do not match!</div>
                                     </div>  
                                 </div>
@@ -453,14 +454,17 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            PasswordValidator.init('#addStaffForm', {
+            const addStaffValidator = Object.create(PasswordValidator);
+            const editStaffValidator = Object.create(PasswordValidator);
+
+            addStaffValidator.init('#addStaffForm', {
                 passwordField: '#addStaffForm input[name="password1"]',
                 confirmField: '#addStaffForm input[name="password"]',
                 errorElementId: 'passwordError',
                 isOptional: false
             });
 
-            PasswordValidator.init('#editStaffForm', {
+            editStaffValidator.init('#editStaffForm', {
                 passwordField: '#editStaffForm input[name="password1"]',
                 confirmField: '#editStaffForm input[name="password"]',
                 errorElementId: 'editPasswordError',
@@ -597,6 +601,8 @@
                                 <td>${staff.Password ? staff.Password : '[hashed]'}</td>
                                 <td>${staff.Role || ''}</td>
                                 <td>${staff.Status || ''}</td>
+                                <td>${staff.Date_Created || ''}</td>
+                                <td>${staff.Last_Login || ''}</td>
                                 <td>
                                     <span>
                                         <a href="#" class="edit-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#editStaffModal">
