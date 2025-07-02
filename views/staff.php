@@ -59,6 +59,26 @@
         margin-top: 0.25rem;
         display: none;
         }
+
+        /* Status badge styles */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25em 1em;
+            border-radius: 999px;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: #fff;
+            background: #888;
+            min-width: 70px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .status-active {
+            background: #28a745 !important;
+        }
+        .status-inactive {
+            background: #dc3545 !important;
+        }
 </style>
 
 <body>
@@ -135,7 +155,6 @@
                                                 <th>Full Name</th>
                                                 <th>Username</th>
                                                 <th>Email</th>
-                                                <th>Password</th>
                                                 <th>Role</th>
                                                 <th>Status</th>
                                                 <th>Date Created</th>
@@ -156,51 +175,58 @@
 
             <!-- Add Staff Modal -->
             <div class="modal fade" id="addStaffModal">
-                <div class="modal-dialog">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
-                        
                         <form method="post" id="addStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <div class="form-group">
-                                    <label>Full Name</label>
-                                    <input type="text" name="fullname" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Username</label>
-                                    <input type="text" name="username" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" name="email" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Password</label>
-                                    <input type="password" name="password1" id="passwordInput" class="form-control password-field" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Confirm Password</label>
-                                    <input type="password" name="password" id="confirmPasswordInput" class="form-control password-field" required>
-                                    <div id="passwordError" class="password-error-message">Password do not match!</div>
-                                </div>
-                                <div class="form-group">
-                                    <label>Role</label>
-                                    <select name="role" class="form-control" required>
-                                        <option value="">Select Role</option>
-                                        <option value="Technician">Technician</option>
-                                        <option value="Cashier">Cashier</option>
-                                        <option value="Manager">Manager</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Status</label>
-                                    <select name="status" class="form-control" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                    </select>
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Full Name</label>
+                                                <input type="text" name="fullname" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Username</label>
+                                                <input type="text" name="username" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Email</label>
+                                                <input type="email" name="email" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Role</label>
+                                                <select name="role" class="form-control" required>
+                                                    <option value="">Select Role</option>
+                                                    <option value="Technician">Technician</option>
+                                                    <option value="Cashier">Cashier</option>
+                                                    <option value="Manager">Manager</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Password</label>
+                                                <input type="password" name="password1" id="passwordInput" class="form-control password-field" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Confirm Password</label>
+                                                <input type="password" name="password" id="confirmPasswordInput" class="form-control password-field" required>
+                                                <div id="passwordError" class="password-error-message">Password do not match!</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" class="form-control" required>
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -214,63 +240,72 @@
 
             <!-- Edit Staff Modal -->
             <div class="modal fade" id="editStaffModal">
-                <div class="modal-dialog">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
-                        
                         <form method="post" id="editStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="staff_id" id="edit_staff_id">
-                                <div class="form-group">
-                                    <label>Full Name</label>
-                                    <input type="text" name="fullname" id="edit_full_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Username</label>
-                                    <input type="text" name="username" id="edit_username" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" name="email" id="edit_email" class="form-control" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="form-check">
-                                        <input type="checkbox" id="changePasswordCheckbox" class="form-check">
-                                        <label for="changePasswordCheckbox" class="form-check-label">Change Password</label>
+                                <div class="container-fluid">
+                                    <input type="hidden" name="staff_id" id="edit_staff_id">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Full Name</label>
+                                                <input type="text" name="fullname" id="edit_full_name" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Username</label>
+                                                <input type="text" name="username" id="edit_username" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Email</label>
+                                                <input type="email" name="email" id="edit_email" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Role</label>
+                                                <select name="role" id="edit_role" class="form-control" required>
+                                                    <option value="">Select Role</option>
+                                                    <option value="Technician">Technician</option>
+                                                    <option value="Cashier">Cashier</option>
+                                                    <option value="Manager">Manager</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 d-flex flex-column justify-content-start">
+                                            <div style="height: 34px;"></div>
+                                            <div class="form-group">
+                                                <div class="form-check d-flex align-items-center" style="min-height: 40px;">
+                                                    <input type="checkbox" id="changePasswordCheckbox" class="form-check-input" style="margin-bottom:0; margin-right:10px;">
+                                                    <label for="changePasswordCheckbox" class="form-check-label mb-0" style="min-width: 120px;">Change Password</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group" id="passwordFieldGroup" style="display: none;">
+                                                <div class="form-group">
+                                                    <label>Current Password</label>
+                                                    <input type="password" name="current_password" id="edit_current_password" class="form-control password-field" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>New Password</label>
+                                                    <input type="password" name="password1" id="edit_password1" class="form-control password-field" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Confirm New Password</label>
+                                                    <input type="password" name="password" id="edit_password" class="form-control password-field" required>
+                                                    <div id="editPasswordError" class="password-error-message">Password do not match!</div>
+                                                </div>  
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" id="edit_status" class="form-control" required>
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="form-group" id="passwordFieldGroup" style="display: none;">
-                                    <div class="form-group">
-                                        <label>New Password</label>
-                                        <input type="password" name="password1" id="edit_password1"class="form-control password-field">
-                                        <small class="text-muted">Leave blank to keep current password.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Confirm New Password</label>
-                                        <input type="password" name="password" id="edit_password" class="form-control password-field">
-                                        <div id="editPasswordError" class="password-error-message">Password do not match!</div>
-                                    </div>  
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Role</label>
-                                    <select name="role" id="edit_role" class="form-control" required>
-                                        <option value="">Select Role</option>
-                                        <option value="Technician">Technician</option>
-                                        <option value="Cashier">Cashier</option>
-                                        <option value="Manager">Manager</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Status</label>
-                                    <select name="status" id="edit_status" class="form-control" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                    </select>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -592,15 +627,24 @@
 
                 try {
                     const html = staffs.map(staff => {
+                        let statusText = staff.Status || '';
+                        let statusSpan = '';
+                        if (statusText.toLowerCase() === 'active') {
+                            statusSpan = '<span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span>';
+                        } else if (statusText.toLowerCase() === 'inactive') {
+                            statusSpan = '<span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span>';
+                        } else {
+                            statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
+                        }
+                        // Show username and email as-is, no auto uppercase/formatting
                         return `
                             <tr>
                                 <td>${staff.StaffID || ''}</td>
                                 <td>${staff.Fullname || ''}</td>
                                 <td>${staff.Username || ''}</td>
                                 <td>${staff.Email || ''}</td>
-                                <td>${staff.Password ? staff.Password : '[hashed]'}</td>
                                 <td>${staff.Role || ''}</td>
-                                <td>${staff.Status || ''}</td>
+                                <td>${statusSpan}</td>
                                 <td>${staff.Date_Created || ''}</td>
                                 <td>${staff.Last_Login || ''}</td>
                                 <td>

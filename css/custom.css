@@ -3,7 +3,6 @@ html {
   line-height: 1.8;
   font-family: "Poppins", sans-serif;
   color: #555e58;
-  text-transform: capitalize;
   font-weight: 400;
   margin: 0px;
   padding: 0px;
@@ -232,7 +231,6 @@ a:focus {
   font-weight: 400;
   display: block;
   color: #777777;
-  text-transform: capitalize;
 }
 
 #sidebar ul li a i {
