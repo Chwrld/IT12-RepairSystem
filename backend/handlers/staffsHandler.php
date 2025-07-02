@@ -49,11 +49,7 @@ class StaffsHandler {
         $stmt->execute();
 
         $result = $stmt->get_result();
-        $staff = $result->fetch_assoc();
-
-        if($staff) {
-            $staff['Last_Login'] = $this->formatTime($staff['Last_Login']);
-        }
+       
         return $result->fetch_assoc();
     }
 
