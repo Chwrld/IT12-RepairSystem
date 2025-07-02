@@ -39,6 +39,26 @@
             from { transform: translateX(100%); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
         }
+
+        /* Password Validation Styles */
+        .password-field {
+        transition: border 0.3s ease;
+        }
+
+        .password-field.success {
+        border: 2px solid #4CAF50 !important;
+        }
+
+        .password-field.error {
+        border: 2px solid #f44336 !important;
+        }
+
+        .password-error-message {
+        color: #f44336;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: none;
+        }
 </style>
 
 <body>
@@ -158,11 +178,12 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Password</label>
-                                    <input type="password" name="password" class="form-control" required>
+                                    <input type="password" name="password1" id="passwordInput" class="form-control password-field" required>
                                 </div>
                                 <div class="form-group">
                                     <label>Confirm Password</label>
-                                    <input type="password" name="confirm_password" class="form-control" required>
+                                    <input type="password" name="password" id="confirmPasswordInput" class="form-control password-field" required>
+                                    <div id="passwordError" class="password-error-message">Password do not match!</div>
                                 </div>
                                 <div class="form-group">
                                     <label>Role</label>
@@ -214,6 +235,26 @@
                                     <label>Email</label>
                                     <input type="email" name="email" id="edit_email" class="form-control" required>
                                 </div>
+
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="changePasswordCheckbox" class="form-check">
+                                        <label for="changePasswordCheckbox" class="form-check-label">Change Password</label>
+                                    </div>
+                                </div>
+                                <div class="form-group" id="passwordFieldGroup" style="display: none;">
+                                    <div class="form-group">
+                                        <label>New Password</label>
+                                        <input type="password" name="password1" id="edit_password1"class="form-control">
+                                        <small class="text-muted">Leave blank to keep current password.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Confirm New Password</label>
+                                        <input type="password" name="password" id="edit_password" class="form-control">
+                                        <div id="editPasswordError" class="password-error-message">Password do not match!</div>
+                                    </div>  
+                                </div>
+
                                 <div class="form-group">
                                     <label>Role</label>
                                     <select name="role" id="edit_role" class="form-control" required>
@@ -253,7 +294,6 @@
                             <div class="modal-body">
                                 <input type="hidden" name="staff_id" id="delete_staff_id">
                                 <p>Are you sure you want to delete this staff member?</p>
-                                <p class="text-warning"><small>This action cannot be undone.</small></p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -279,6 +319,163 @@
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
+
+    <!--validate password-->
+    <script>
+        const PasswordValidator = {
+            init(formSelector, options = {}) {
+                this.form = document.querySelector(formSelector);
+                if(!this.form) return;
+
+                const defaults = {
+                    passwordField: 'input[name="password1"]',
+                    confirmField: 'input[name="password"]',
+                    errorElementId: 'passwordError',
+                    isOptional: false,
+                    checkboxSelector: null
+                };
+
+                this.config = {...defaults, ...options};
+
+                this.passwordInput = this.form.querySelector(this.config.passwordField);
+                this.confirmPasswordInput = this.form.querySelector(this.config.confirmField);
+                this.errorElement = document.getElementById(this.config.errorElementId);
+
+                if(this.config.checkboxSelector) {
+                    this.checkbox = document.querySelector(this.config.checkboxSelector);
+                    this.passwordFieldGroup = document.querySelector('#passwordFieldGroup');
+                    
+                    this.checkbox.addEventListener('change', () => {
+                        this.togglePasswordFields();
+                    });
+                }
+
+                this.setupEvents();
+            },
+
+            setupEvents() {
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if(input) {
+                        input.addEventListener('input', () => this.checkLiveMatch());
+                    }
+                });
+
+                this.form.addEventListener('submit', (e) => {
+                    if(!this.validate()) {
+                        e.preventDefault();
+                        this.showError();
+                    }
+                });
+
+            },
+
+            togglePasswordFields() {
+                const isChecked = this.checkbox.checked;
+                this.passwordFieldGroup.style.display = isChecked ? 'block' : 'none';
+
+                if(this.passwordInput) this.passwordInput.required = isChecked;
+                if(this.confirmPasswordInput) this.confirmPasswordInput.required = isChecked;
+
+                if(!isChecked) {
+                    if(this.passwordInput) this.passwordInput.value = '';
+                    if(this.confirmPasswordInput) this.confirmPasswordInput = '';
+
+                    this.resetValidationState();
+                }
+            },
+
+            validate() {
+                if(this.config.isOptional && this.checkbox && !this.checkbox.checked) {
+                    return true;
+                }
+
+                if(!this.passwordInput || !this.confirmPasswordInput) {
+                    return true;
+                }
+
+                if(this.config.isOptional && this.passwordInput.value === '' && this.confirmPasswordInput.value === '') {
+                    return true;
+                }    
+
+               const isValid = this.passwordInput.value === this.confirmPasswordInput.value;
+               this.setValidState(isValid);
+               return isValid;
+
+            },
+
+            checkLiveMatch() {
+                if(!this.passwordInput || !this.confirmPasswordInput || (this.config.isOptional && this.checkbox && !this.checkbox.checked)) {
+                    return;
+                }
+
+                const password1 = this.passwordInput.value;
+                const password2 = this.confirmPasswordInput.value;
+
+                if(this.config.isOptional && password1 === '' && password2 === '') {
+                    this.errorElement.style.display = 'none';
+                    this.setValidState(true);
+                    return;
+                }
+
+                const isValid = password1 === password2;
+                this.setValidState(isValid);
+                if(this.errorElement) {
+                    this.errorElement.style.display = isValid ? 'none' : 'block';
+                }
+            },
+
+            showError() {
+                if(this.errorElement) {
+                    this.errorElement.style.display = 'block';
+                }
+                this.setValidState(false);
+            },
+
+            setValidState(isValid) {
+              [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                if(input) {
+                    input.classList.toggle('error', !isValid);
+                    input.classList.toggle('success', isValid);
+                }
+              });
+            },
+
+            resetValidationState() {
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if(input) {
+                        input.classList.remove('error', 'success');
+                    }
+                });
+                if(this.errorElement) {
+                    this.errorElement.style.display = 'none';
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            PasswordValidator.init('#addStaffForm', {
+                passwordField: '#addStaffForm input[name="password1"]',
+                confirmField: '#addStaffForm input[name="password"]',
+                errorElementId: 'passwordError',
+                isOptional: false
+            });
+
+            PasswordValidator.init('#editStaffForm', {
+                passwordField: '#editStaffForm input[name="password1"]',
+                confirmField: '#editStaffForm input[name="password"]',
+                errorElementId: 'editPasswordError',
+                isOptional: true,
+                checkboxSelector: '#changePasswordCheckbox'
+            });
+
+            $('#editStaffModal').on('show.bs.modal', function() {
+                $('#changePasswordCheckbox').prop('checked', false);
+                $('#passwordFieldGroup').hide();
+                $('#edit_password1, #edit_password').val('').removeClass('error success');
+                $('#editPasswordError').hide();
+            });
+        });
+    </script>
 
     <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/staff_api.php';
@@ -310,6 +507,16 @@
             
             $(".xp-menubar,.body-overlay").on('click',function(){
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+
+            //checkbox change password
+            $('#changePasswordCheckbox').change(function() {
+                $('#passwordFieldGroup').toggle(this.checked);
+            });
+
+            $('#editStaffModal').on('show.bs.modal', function() {
+                $('#changePasswordCheckbox').prop('checked', false);
+                $('#passwordFieldGroup').hide();
             });
 
 
@@ -484,8 +691,26 @@
             $('#editStaffForm').submit(function(e) {
                 e.preventDefault();
 
+                if($('#changePasswordCheckbox').is(':checked')) {
+                    const password1 = $('#edit_password1').val();
+                    const password2 = $('#edit_password').val();
+
+                    if(password1 !== password2) {
+                        $('#editPasswordError').show();
+                        $('#edit_password1, #edit_password').addClass('error').removeClass('success');
+                        
+                        return;
+                    }
+                }
+
                 const formData = $(this).serializeArray().reduce((obj, item) => {
-                    obj[item.name] = item.value;
+                    if(item.name === 'password1' || item.name === 'password') {
+                        if($('#changePasswordCheckbox').is(':checked') && item.value.trim() !== '') {
+                            obj[item.name] = item.value;
+                        }
+                    } else {
+                        obj[item.name] = item.value;
+                    }
                     return obj;
                 }, {});
 

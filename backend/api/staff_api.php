@@ -59,8 +59,12 @@ try {
 
         case 'addStaff':
             $required = [
-                'fullname', 'username', 'email', 'role', 'status'
+                'fullname', 'username', 'email', 'password1', 'password', 'role', 'status'
             ];
+
+            if($input['password1'] !== $input['password']) {
+                sendResponse(false, null, "Passwords do not match!", 400);
+            }
 
             foreach($required as $field) {
                 if(empty($input[$field])) {
@@ -72,6 +76,7 @@ try {
                 $input['fullname'],
                 $input['username'],
                 $input['email'],
+                $input['password'],
                 $input['role'],
                 $input['status']
             );
@@ -86,17 +91,23 @@ try {
             $required = [
                 'staff_id', 'fullname', 'username', 'email', 'role', 'status'
             ];
+
             foreach($required as $field) {
                 if(empty($input[$field])) {
                     sendResponse(false, null, "Missing required field: $field", 400);
                 }
             }
 
+            $password = isset($input['password']) && !empty($input['password'])
+            ? $input['password']
+            : null;
+
             $result = $staffHandler->updateStaffs(
                 $input['staff_id'],
                 $input['fullname'],
                 $input['username'],
                 $input['email'],
+                $password,
                 $input['role'],
                 $input['status']
             );

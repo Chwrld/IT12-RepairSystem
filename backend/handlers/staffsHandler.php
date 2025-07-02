@@ -45,12 +45,14 @@ class StaffsHandler {
         return $result->fetch_assoc();
     }
 
-    public function addStaffs($fullname, $username, $email, $role, $status) {
+    public function addStaffs($fullname, $username, $email, $password, $role, $status) {
+        $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
+
         $query = "INSERT INTO " . $this->table_name . " 
-                    (Fullname, Username, Email, Role, Status) VALUES (?, ?, ?, ?, ?)";
+                    (Fullname, Username, Email, Password, Role, Status) VALUES (?, ?, ?, ?, ?, ?)";
                     
         $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('sssss', $fullname, $username, $email, $role, $status);
+        $stmt->bind_param('ssssss', $fullname, $username, $email, $hashedpassword, $role, $status);
 
         if($stmt->execute()) {
             return $stmt->insert_id;
@@ -58,13 +60,21 @@ class StaffsHandler {
         return false;
     }
 
-    public function updateStaffs($id, $fullname, $username, $email, $role, $status) {
-        $query = "UPDATE " . $this->table_name . "
-                    SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
-                    WHERE StaffID = ?";
+    public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status) {
+       if($password !== null) {
+        $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
-        $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
+        $query = "UPDATE " . $this->table_name . "  SET Fullname = ?, Username = ?, Email = ?, Password = ?, Role = ?, Status = ?
+                    WHERE StaffID = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
+       } else {
+            $query = "UPDATE " . $this->table_name . "
+                SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
+                WHERE StaffID = ?";
+            $stmt = $this->conn->prepare($query);
+             $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
+       }
         return $stmt->execute();
     }
 

@@ -1,47 +1,4 @@
-<?php
-session_start();
-if (!isset($_SESSION['user'])) {
-    header('Location: ../index.php');
-    exit();
-}
-require_once '../handlers/transaction_handler.php';
-require_once '../handlers/service_report_handler.php';
 
-$transaction_handler = new TransactionHandler();
-$service_report_handler = new ServiceReportHandler();
-
-// Get transactions
-$transactions = $transaction_handler->getAllTransactions();
-$pending_transactions = $transaction_handler->getPendingTransactions();
-
-// Calculate totals
-$total_earnings = 0;
-$pending_amount = 0;
-$completed_repairs = 0;
-$pending_repairs = 0;
-
-if ($transactions->num_rows > 0) {
-    while($row = $transactions->fetch_assoc()) {
-        if ($row['Payment_Status'] == 'Paid') {
-            $total_earnings += $row['Total_Amount'];
-        } else {
-            $pending_amount += $row['Total_Amount'];
-        }
-    }
-}
-
-// Get service reports for counts
-$service_reports = $service_report_handler->getAllServiceReports();
-if ($service_reports->num_rows > 0) {
-    while($row = $service_reports->fetch_assoc()) {
-        if ($row['Status'] == 'Completed') {
-            $completed_repairs++;
-        } else if ($row['Status'] == 'Pending') {
-            $pending_repairs++;
-        }
-    }
-}
-?>
 <!doctype html>
 <html lang="en">
     <head>
