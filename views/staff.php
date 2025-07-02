@@ -636,7 +636,6 @@
                         } else {
                             statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
                         }
-                        // Show username and email as-is, no auto uppercase/formatting
                         return `
                             <tr>
                                 <td>${staff.StaffID || ''}</td>
