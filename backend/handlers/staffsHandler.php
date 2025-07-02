@@ -12,6 +12,12 @@ class StaffsHandler {
         ];
     }
 
+    private function formatTime($datetime) {
+        if(empty($datetime)) return '';
+        $timestamp = strtotime($datetime);
+        return date('Y-m-d g:ia', $timestamp);
+    }
+
     public function __construct($db) {
         $this->conn = $db;
     }
@@ -24,6 +30,7 @@ class StaffsHandler {
 
             $staffs = [];
             while($row = $result->fetch_assoc()) {
+                $row['Last_Login'] =$this->formatTime($row['Last_Login']);
                 $staffs[] = $row;
             }
 
@@ -42,6 +49,11 @@ class StaffsHandler {
         $stmt->execute();
 
         $result = $stmt->get_result();
+        $staff = $result->fetch_assoc();
+
+        if($staff) {
+            $staff['Last_Login'] = $this->formatTime($staff['Last_Login']);
+        }
         return $result->fetch_assoc();
     }
 

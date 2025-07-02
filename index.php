@@ -17,11 +17,19 @@
                         <div class="text-center mb-4">
                             <img src="img/Repair.png" alt="Repair Service Logo" width="60" class="mb-2">
                             <h3 class="mb-1" style="font-family: 'Poppins', sans-serif; font-weight: 600;">Repair Service</h3>
+                            
                             <div class="text-muted">Staff Login</div>
 
                             <?php if (isset($_GET['error'])): ?>
-                                <div class="alert alert-danger mt-3">Invalid username or password</div>
+                                <div class="alert alert-danger mt-3"><?php
+                                    if($_GET['error'] == 1) {
+                                        echo "Invalid username or password";
+                                    } elseif ($_GET['error'] == 2) {
+                                        echo "Database error occured. Please try again later.";
+                                    }
+                                    ?></div>
                             <?php endif; ?>
+
                         </div>
 
                         <form action="authentication/auth.php" method="POST" autocomplete="off">
