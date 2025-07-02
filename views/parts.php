@@ -241,12 +241,7 @@
     <script src="../js/bootstrap.min.js"></script>
 
 
-    <script type="text/javascript">
-        let currentPartContext = {
-            id: null,
-            name: null
-        };
-
+    <script type="text/javascript">     
         const API_BASE_URL = '../../RepairSystem/backend/api/parts_api.php';
 
         function showAlert(type, message) {
@@ -502,41 +497,5 @@
         });
     </script>
 
-    <script type="text/javascript">
-        $(document).ready(function(){
-
-            $(".xp-menubar").on('click',function(){
-                $('#sidebar').toggleClass('active');
-                $('#content').toggleClass('active');
-            });
-            
-            $(".xp-menubar,.body-overlay").on('click',function(){
-                $('#sidebar,.body-overlay').toggleClass('show-nav');
-            });
-
-            // Set data for edit part modal (example lang poo)
-            $('.edit-part').click(function(){
-                const partId = $(this).data('id');
-                $('#edit_part_id').val(partId);
-                // Example static data for demonstration
-                if(partId == 1) {
-                    $('#edit_part_no').val('PN-001');
-                    $('#edit_description').val('Compressor');
-                    $('#edit_price').val('1500.00');
-                    $('#edit_qty').val('5');
-                } else if(partId == 2) {
-                    $('#edit_part_no').val('PN-002');
-                    $('#edit_description').val('Thermostat');
-                    $('#edit_price').val('350.00');
-                    $('#edit_qty').val('10');
-                }
-            });
-
-            // Set data for delete part modal
-            $('.delete-part').click(function(){
-                $('#delete_part_id').val($(this).data('id'));
-            });
-        });
-    </script>
 </body>
 </html>

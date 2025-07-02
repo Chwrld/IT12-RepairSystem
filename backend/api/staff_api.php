@@ -1,0 +1,137 @@
+<?php
+
+require __DIR__.'/../../backend/handlers/staffsHandler.php';
+require __DIR__.'/../../backend/handlers/Database.php';
+
+header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Header: Content-Type, Authorization");
+
+function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
+    http_response_code($httpCode);
+    echo json_encode([
+        'success' => $success,
+        'data' => $data, 
+        'message' => $message,
+        'error' => $success ? null : ($message ?: 'An error occured')
+    ]);
+    exit;
+}
+
+$database = new Database();
+$db = $database->getConnection();
+
+$staffHandler = new StaffsHandler($db);
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+$input = json_decode(file_get_contents('php://input'), true);
+$action = $_GET['action'] ?? '';
+
+try {
+    switch($action) {
+
+        case 'getAllStaffs':
+            try {
+                $result = $staffHandler->getAllStaffs();
+                if($result === false) {
+                    sendResponse(false, null, 'Failed to retrieve the staffs', 500);
+                }
+                sendResponse(true, $result, count($result). 'staffs found');
+            } catch (Exception $e) {
+                sendResponse(false, null, $e->getMessage(), 400);
+            }
+            break;
+
+        case 'getStaffsById':
+            $id = $_GET['id'] ?? null;
+            if(!$id) {
+                sendResponse(false, null, 'Staff ID is required', 400);
+            }
+
+            $result = $staffHandler->getStaffsById($id);
+            if(!$result) {
+                sendResponse(false, null, 'Staff not found', 400);
+            }
+            sendResponse(true, $result, 'Staff retrieved successfully');
+            break;
+
+        case 'addStaff':
+            $required = [
+                'fullname', 'username', 'email', 'password1', 'password', 'role', 'status'
+            ];
+
+            if($input['password1'] !== $input['password']) {
+                sendResponse(false, null, "Passwords do not match!", 400);
+            }
+
+            foreach($required as $field) {
+                if(empty($input[$field])) {
+                    sendResponse(false, null,"Missing required field: $field", 400);
+                }
+            }
+
+            $result = $staffHandler->addStaffs(
+                $input['fullname'],
+                $input['username'],
+                $input['email'],
+                $input['password'],
+                $input['role'],
+                $input['status']
+            );
+
+            if($result == false) {
+                sendResponse(false, null, 'Failed to add staff', 500);
+            }
+            sendResponse(true, ['id' => $result], 'Staff added successfully', 201);
+            break;
+
+        case 'updateStaff':
+            $required = [
+                'staff_id', 'fullname', 'username', 'email', 'role', 'status'
+            ];
+
+            foreach($required as $field) {
+                if(empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $password = isset($input['password']) && !empty($input['password'])
+            ? $input['password']
+            : null;
+
+            $result = $staffHandler->updateStaffs(
+                $input['staff_id'],
+                $input['fullname'],
+                $input['username'],
+                $input['email'],
+                $password,
+                $input['role'],
+                $input['status']
+            );
+
+            if($result === false) {
+                sendResponse(false, null, 'Failed to update', 500);
+            }
+            sendResponse(true, null, 'Staff updated successfully');
+            break;
+
+        case 'deleteStaff':
+            $id = $_GET['id'] ?? null;
+            if(!$id) {
+                sendResponse(false, null, 'Staff ID required', 400);
+            }
+
+            $result = $staffHandler->deleteStaffs($id);
+            if($result === false) {
+                sendResponse(false, null, 'Failed to delete staff', 500);
+            }
+            sendResponse(true, null, 'Staff is added successfully');
+            break;
+
+    }
+} catch (Exception $e) {
+    sendResponse(false, null, $e->getMessage(), 400);
+}

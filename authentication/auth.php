@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 require_once '../database/database.php';
 
@@ -8,20 +9,25 @@ $password = $_POST['password'] ?? '';
 $config = include('../database/database.php');
 
 try {
-    $pdo = new PDO(
-        "mysql:host={$config['host']};dbname={$config['dbname']}",
-        $config['username'],
-        $config['password']
+    $pdo = new PDO("mysql:host={$config['host']};dbname={$config['dbname']}", 
+    $config['username'],
+    $config['password']
     );
+
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $stmt = $pdo->prepare("SELECT * FROM login_users WHERE username = ?");
+    $stmt = $pdo->prepare("SELECT * FROM staff WHERE Username = ?");
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password'])) {
+    //The [Password] & [Username] is a column from the table staff
+    if($user && password_verify($password, $user['Password'])) {
+
+        $updatestmt = $pdo->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
+        $updatestmt->execute([$user['StaffID']]);
+
         $_SESSION['user'] = [
-            'username' => $user['username'],
+            'username' => $user['Username'],
             'login_time' => time()
         ];
         header('Location: ../views/home.php');

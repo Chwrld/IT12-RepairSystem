@@ -117,6 +117,7 @@ try{
             }
             sendResponse(true, null, 'Part is added successfully');
             break;
+            
     }
 } catch (Exception $e) {
     sendResponse(false, null, $e->getMessage(), 400);
