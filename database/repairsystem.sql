@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 02, 2025 at 11:22 AM
+-- Generation Time: Jul 02, 2025 at 08:26 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -190,7 +190,7 @@ CREATE TABLE `staff` (
   `Password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Date_Created` date DEFAULT NULL,
+  `Date_Created` datetime DEFAULT CURRENT_TIMESTAMP,
   `Last_Login` datetime DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -199,13 +199,8 @@ CREATE TABLE `staff` (
 --
 
 INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
-(4, 'okokoeoeoke', 'rennotoke', 'renindino02@gmail.com', '$2y$10$a.7dqBk.cl9FK0tN8yqpJ.QpMhLr1B3wqEx3JNy0WqA.bn0yowjDm', 'Technician', 'Active', NULL, NULL),
-(5, 'okokoeoeoke', 'renzzz', 'oke@email.com', '$2y$10$Suz/hjXawnH8x0GSuzG6Iu.PoNJzuDS1nj9ThvlojfbRLW65BoF62', 'Cashier', 'Active', NULL, NULL),
-(6, 'okokoeoeoke', 'rennotoke', 'oke@email.com', '$2y$10$2YklJySh6WYOvjZSQ4uuS.D3rA.3ZIZPz1NNy2WWdbNHfZHhU.qMi', 'Technician', 'Active', NULL, NULL),
-(7, 'okokoeoeoke', 'renzzz', 'oke@email.com', '$2y$10$5ud5LEV.jnk5n4fYG6SQMON.qAKRWMAmZbiEYLqa6kV34Dm0gfCLW', 'Technician', 'Active', NULL, NULL),
-(8, 'oko', 'deleoke', 'oke@email.com', '$2y$10$6hViRnKgUwxiNfFfBaLKzOVqWsQMULvG4x0bMUxVkFU4IGREmFArq', 'Technician', 'Active', NULL, NULL),
-(9, 'lj henson', 'hensoni', 'lj@email.com', '$2y$10$ejQt.V8dUYaSMCmjLr4ez.bVheWJPMHiABGu3ZPD8/igtsE8N2YRa', 'Cashier', 'Active', '2025-07-02', '2025-07-02 15:25:17'),
-(10, 'Ren', 'AdminRen', 'oke@email.com', '$2y$10$G842MN0HXkhShs3XQDtrtu4z7hBMA2GprK/dgpCA2B4pGMiPtPUTK', 'Technician', 'Active', '2025-07-02', '2025-07-02 19:22:02');
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-03 04:22:23'),
+(16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52');
 
 -- --------------------------------------------------------
 
@@ -341,7 +336,7 @@ ALTER TABLE `servicereport`
 -- AUTO_INCREMENT for table `staff`
 --
 ALTER TABLE `staff`
-  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `transaction`

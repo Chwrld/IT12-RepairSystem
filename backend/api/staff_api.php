@@ -38,7 +38,7 @@ try {
                 if($result === false) {
                     sendResponse(false, null, 'Failed to retrieve the staffs', 500);
                 }
-                sendResponse(true, $result, count($result). 'staffs found');
+                sendResponse(true, $result, count($result) . 'staffs found');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }
@@ -98,9 +98,24 @@ try {
                 }
             }
 
-            $password = isset($input['password']) && !empty($input['password'])
-            ? $input['password']
-            : null;
+            //handle password change if requested
+            if(!empty($input['currentPassword']) && !empty($input['password'])) {
+                //verify current password
+                $verify = $staffHandler->verifyCurrentPassword(
+                    $input['staff_id'],
+                    $input['currentPassword']
+                );
+
+                if(!$verify['verified']) {
+                    sendResponse(false, null, 'Current password is incorrect', 401);
+                }
+
+                //if verified use the new password
+                $password = $input['password'];
+            } else {
+                //no password change
+                $password = null;
+            }
 
             $result = $staffHandler->updateStaffs(
                 $input['staff_id'],
@@ -118,6 +133,28 @@ try {
             sendResponse(true, null, 'Staff updated successfully');
             break;
 
+        case 'verifyCurrentPassword':
+            if(empty($input['staff_id']) || empty($input['currentPassword'])) {
+                sendResponse(false, null, 'Staff ID and current password are required', 400);
+            }
+
+            try {
+                $result = $staffHandler->verifyCurrentPassword(
+                    $input['staff_id'],
+                    $input['currentPassword']
+                );
+                
+                if($result['success'] && $result['verified']) {
+                    sendResponse(true, null, $result['message']);
+                } else {
+                    sendResponse(false, null, $result['message'], 401);
+                }
+            } catch (Exception $e) {
+                sendResponse(false, null, $e->getMessage(), 400);
+            }
+
+            break;
+
         case 'deleteStaff':
             $id = $_GET['id'] ?? null;
             if(!$id) {
@@ -128,7 +165,7 @@ try {
             if($result === false) {
                 sendResponse(false, null, 'Failed to delete staff', 500);
             }
-            sendResponse(true, null, 'Staff is added successfully');
+            sendResponse(true, null, 'Staff is deleted successfully');
             break;
 
     }

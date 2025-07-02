@@ -18,6 +18,12 @@ class StaffsHandler {
         return date('Y-m-d g:ia', $timestamp);
     }
 
+    private function formatDate($datetime) {
+        if(empty($datetime)) return '';
+        $datestamp = strtotime($datetime);
+        return date("Y-m-d", $datestamp);
+    }
+
     public function __construct($db) {
         $this->conn = $db;
     }
@@ -30,7 +36,8 @@ class StaffsHandler {
 
             $staffs = [];
             while($row = $result->fetch_assoc()) {
-                $row['Last_Login'] =$this->formatTime($row['Last_Login']);
+                $row['Last_Login'] = $this->formatTime($row['Last_Login']);
+                $row['Date_Created'] = $this->formatDate($row['Date_Created']); 
                 $staffs[] = $row;
             }
 
@@ -84,6 +91,42 @@ class StaffsHandler {
              $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
        }
         return $stmt->execute();
+    }
+
+    public function verifyCurrentPassword($staffId, $currentPassword) {
+       try {
+        $query = "SELECT Password FROM " . $this->table_name . " WHERE StaffID = ?";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bind_param('i', $staffId);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $staff = $result->fetch_assoc();
+
+        if(!$staff) {
+            return [
+                'success' => false,
+                'verified' => false,
+                'message' => 'Staff not found'
+            ];
+        }
+
+        $isValid = password_verify($currentPassword, $staff['Password']);
+        
+        return [
+            'success' => true,
+            'verified' => $isValid,
+            'message' => $isValid ? 'Password verified' : 'Incorrect password'
+        ];
+
+       } catch (Exception $e) {
+            return [
+                'success' => false,
+                'verified' => false,
+                'message' => 'Verification error: ' . $e->getMessage()
+            ];
+       }
     }
 
     public function deleteStaffs($id) {
