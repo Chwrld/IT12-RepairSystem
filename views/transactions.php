@@ -1,32 +1,3 @@
-<?php
-require_once '../handlers/transaction_handler.php';
-require_once '../handlers/customer_handler.php';
-require_once '../handlers/staff_handler.php';
-
-$transaction_handler = new TransactionHandler();
-$customer_handler = new CustomerHandler();
-$staff_handler = new StaffHandler();
-
-// Process payment update
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_payment'])) {
-    if($transaction_handler->updatePaymentStatus(
-        $_POST['transaction_id'],
-        $_POST['payment_status'],
-        $_POST['received_by']
-    )) {
-        echo "<script>alert('Payment status updated successfully');</script>";
-    } else {
-        echo "<script>alert('Error updating payment status');</script>";
-    }
-}
-
-// Get all transactions
-$transactions = $transaction_handler->getAllTransactions();
-
-// Get all staff for dropdown
-$staff = $staff_handler->getAllStaff();
-?>
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -120,56 +91,75 @@ $staff = $staff_handler->getAllStaff();
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php
-                                            if ($transactions->num_rows > 0) {
-                                                while($row = $transactions->fetch_assoc()) {
-                                                    echo "<tr>";
-                                                    echo "<td>" . $row["TransactionID"] . "</td>";
-                                                    echo "<td>" . $row["CustomerName"] . "</td>";
-                                                    echo "<td>" . $row["ApplianceName"] . "</td>";
-                                                    echo "<td>₱" . number_format($row["Parts_Total"], 2) . "</td>";
-                                                    echo "<td>₱" . number_format($row["Labor_Total"], 2) . "</td>";
-                                                    echo "<td>₱" . number_format($row["Total_Amount"], 2) . "</td>";
-                                                    echo "<td>" . $row["Payment_Status"] . "</td>";
-                                                    echo "<td>" . ($row["Payment_Date"] ? $row["Payment_Date"] : "-") . "</td>";
-                                                    echo "<td>" . ($row["StaffName"] ? $row["StaffName"] : "-") . "</td>";
-                                                    echo "<td>";
-                                                    if($row["Payment_Status"] == "Pending") {
-                                                        echo "<a href='#' class='update-payment' 
-                                                            data-id='" . $row["TransactionID"] . "'
-                                                            data-toggle='modal' 
-                                                            data-target='#updatePaymentModal'>
-                                                            <i class='material-icons' data-toggle='tooltip' 
-                                                            title='Update Payment'>payment</i>
-                                                        </a> ";
-                                                    }
-                                                    // Edit icon
-                                                    echo "<a href='#' class='edit-transaction' data-id='" . $row["TransactionID"] . "'>
-                                                        <i class='material-icons' data-toggle='tooltip' title='Edit'>edit</i>
-                                                    </a> ";
-                                                    // Delete icon
-                                                    echo "<a href='#' class='delete-transaction' data-id='" . $row["TransactionID"] . "'>
-                                                        <i class='material-icons' data-toggle='tooltip' title='Delete'>delete</i>
-                                                    </a> ";
-                                                    echo "</td>";
-                                                    echo "</tr>";
-                                                }
-                                            } else {
-                                                // Show sample data row only if there are no real transactions
-                                                echo '<tr>';
-                                                echo '<td>1</td>';
-                                                echo '<td>Jun Antoni Reus Indino</td>';
-                                                echo '<td>Sample Appliance</td>';
-                                                echo '<td>₱1000.00</td>';
-                                                echo '<td>₱500.00</td>';
-                                                echo '<td>₱1500.00</td>';
-                                                echo '<td>Paid</td>';
-                                                echo '<td>2024-06-21</td>';
-                                                echo '<td>Sample Staff</td>';
-                                                echo '<td>-</td>';
-                                                echo '</tr>';
-                                            }
-                                            ?>
+                                            <!-- Sample Data Row 1 -->
+                                            <tr>
+                                                <td>2001</td>
+                                                <td>Jun Antoni Reus Indino</td>
+                                                <td>Samsung Washing Machine</td>
+                                                <td>₱1,200.00</td>
+                                                <td>₱800.00</td>
+                                                <td>₱2,000.00</td>
+                                                <td>Paid</td>
+                                                <td>2024-07-01</td>
+                                                <td>Ren Indino</td>
+                                                <td>
+                                                    <a href="#" class="update-payment" data-id="2001" data-toggle="modal" data-target="#updatePaymentModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
+                                                    </a>
+                                                    <a href="#" class="view-transaction" data-id="2001">
+                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
+                                                    </a>
+                                                    <a href="#" class="print-transaction" data-id="2001">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Print">print</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <!-- Sample Data Row 2 -->
+                                            <tr>
+                                                <td>2002</td>
+                                                <td>Louise Juliet Henson</td>
+                                                <td>LG Refrigerator</td>
+                                                <td>₱2,500.00</td>
+                                                <td>₱1,000.00</td>
+                                                <td>₱3,500.00</td>
+                                                <td>Pending</td>
+                                                <td>-</td>
+                                                <td>Era Dumangcas</td>
+                                                <td>
+                                                    <a href="#" class="update-payment" data-id="2002" data-toggle="modal" data-target="#updatePaymentModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
+                                                    </a>
+                                                    <a href="#" class="view-transaction" data-id="2002">
+                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
+                                                    </a>
+                                                    <a href="#" class="print-transaction" data-id="2002">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Print">print</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <!-- Sample Data Row 3 -->
+                                            <tr>
+                                                <td>2003</td>
+                                                <td>Ren ren Indino</td>
+                                                <td>Panasonic Air Conditioner</td>
+                                                <td>₱1,800.00</td>
+                                                <td>₱900.00</td>
+                                                <td>₱2,700.00</td>
+                                                <td>Paid</td>
+                                                <td>2024-07-02</td>
+                                                <td>Ren Indino</td>
+                                                <td>
+                                                    <a href="#" class="update-payment" data-id="2003" data-toggle="modal" data-target="#updatePaymentModal">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
+                                                    </a>
+                                                    <a href="#" class="view-transaction" data-id="2003">
+                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
+                                                    </a>
+                                                    <a href="#" class="print-transaction" data-id="2003">
+                                                        <i class="material-icons" data-toggle="tooltip" title="Print">print</i>
+                                                    </a>
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -183,7 +173,7 @@ $staff = $staff_handler->getAllStaff();
             <div class="modal fade" id="updatePaymentModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+                        <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Update Payment Status</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -201,20 +191,14 @@ $staff = $staff_handler->getAllStaff();
                                     <label>Received By</label>
                                     <select name="received_by" class="form-control" required>
                                         <option value="">Select Staff</option>
-                                        <?php
-                                        if ($staff->num_rows > 0) {
-                                            while($row = $staff->fetch_assoc()) {
-                                                echo "<option value='" . $row['StaffID'] . "'>" . 
-                                                    $row['FullName'] . "</option>";
-                                            }
-                                        }
-                                        ?>
+                                        <option value="1">Era Dumangcas</option>
+                                        <option value="2">Ren Indino</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="update_payment" class="btn btn-primary">Update</button>
+                                <button type="submit" class="btn btn-primary">Update</button>
                             </div>
                         </form>
                     </div>
@@ -253,7 +237,13 @@ $staff = $staff_handler->getAllStaff();
             $('.update-payment').click(function(){
                 $('#update_transaction_id').val($(this).data('id'));
             });
+
+            // Show 'No Transaction Found' if table is empty
+            var tbody = $(".table tbody");
+            if (tbody.children('tr').length === 0) {
+                tbody.append('<tr><td colspan="10" class="text-center">No Transaction Found</td></tr>');
+            }
         });
     </script>
 </body>
-</html> 
+</html>
