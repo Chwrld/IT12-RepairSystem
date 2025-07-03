@@ -247,6 +247,7 @@
                                                 <div class="form-group">
                                                     <label>Current Password</label>
                                                     <input type="password" name="current_password" id="edit_current_password" class="form-control password-field">
+                                                    <div id="editCurrentPasswordError" class="password-error-message" style="display:none;"></div>
                                                 </div>
                                                 <div class="form-group">
                                                     <label>New Password</label>
@@ -695,9 +696,15 @@
             $('#editStaffForm').submit(function(e) {
                 e.preventDefault();
 
+                // Reset error states
+                $('#edit_current_password').removeClass('error');
+                $('#editCurrentPasswordError').hide();
+                $('#editPasswordError').hide();
+
                 if($('#changePasswordCheckbox').is(':checked')) {
                     const newPassword1 = $('#edit_password1').val();
                     const newPassword2 = $('#edit_password').val();
+                    const currentPassword = $('#edit_current_password').val();
 
                     //verify current password via API
                     $.ajax({
@@ -705,26 +712,28 @@
                         type: 'POST',
                         data: JSON.stringify({
                             staff_id: $('#edit_staff_id').val(),
-                            currentPassword: $('#edit_current_password').val()
+                            currentPassword: currentPassword
                         }),
                         contentType: 'application/json',
                         success: function(response) {
                             if(response && response.success) {
-                                //current password is correct now check new password match
                                 if(newPassword1 !== newPassword2) {
-                                    $('#editPasswordError').show();
+                                    $('#editPasswordError').text('Passwords do not match!').show();
                                     $('#edit_password1, #edit_password').addClass('error').removeClass('success');
                                     return;
                                 }
-
                                 submitStaffUpdate();
                             } else {
-                                $('#editPasswordError').text(response.message || 'Current password is incorrect').show();
                                 $('#edit_current_password').addClass('error').removeClass('success');
+                                $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                                $('#editPasswordError').hide();
+                                $('#edit_current_password').focus();
                             }
                         },
                         error: function(xhr) {
-                            alert('Error: ' + xhr.responseText);
+                            $('#edit_current_password').addClass('error').removeClass('success');
+                            $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                            $('#editPasswordError').hide();
                         }
                     });
                 } else {
