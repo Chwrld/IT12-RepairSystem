@@ -103,13 +103,33 @@ $staff = $staff_handler->getAllStaff();
                                                             data-target='#updatePaymentModal'>
                                                             <i class='material-icons' data-toggle='tooltip' 
                                                             title='Update Payment'>payment</i>
-                                                        </a>";
+                                                        </a> ";
                                                     }
+                                                    // Edit icon
+                                                    echo "<a href='#' class='edit-transaction' data-id='" . $row["TransactionID"] . "'>
+                                                        <i class='material-icons' data-toggle='tooltip' title='Edit'>edit</i>
+                                                    </a> ";
+                                                    // Delete icon
+                                                    echo "<a href='#' class='delete-transaction' data-id='" . $row["TransactionID"] . "'>
+                                                        <i class='material-icons' data-toggle='tooltip' title='Delete'>delete</i>
+                                                    </a> ";
                                                     echo "</td>";
                                                     echo "</tr>";
                                                 }
                                             } else {
-                                                echo "<tr><td colspan='10'>No transactions found</td></tr>";
+                                                // Show sample data row only if there are no real transactions
+                                                echo '<tr>';
+                                                echo '<td>1</td>';
+                                                echo '<td>Jun Antoni Reus Indino</td>';
+                                                echo '<td>Sample Appliance</td>';
+                                                echo '<td>₱1000.00</td>';
+                                                echo '<td>₱500.00</td>';
+                                                echo '<td>₱1500.00</td>';
+                                                echo '<td>Paid</td>';
+                                                echo '<td>2024-06-21</td>';
+                                                echo '<td>Sample Staff</td>';
+                                                echo '<td>-</td>';
+                                                echo '</tr>';
                                             }
                                             ?>
                                         </tbody>
