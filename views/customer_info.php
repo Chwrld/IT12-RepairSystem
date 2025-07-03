@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     <style>
         .actions-col {
-            min-width: 180px; /* Adjust as needed */
+            min-width: 180px; 
         }
         .actions-col a {
             display: inline-block;
