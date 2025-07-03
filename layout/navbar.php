@@ -19,7 +19,7 @@
                 </div>
             </div>
             <div class="col-auto ml-auto order-1 order-md-3 pr-4">
-                <a href="/authentication/logout.php" class="btn btn-outline-light btn-sm" title="Logout">
+                <a href="../authentication/logout.php" class="btn btn-outline-light btn-sm" title="Logout">
                     <span class="material-icons align-middle" style="vertical-align: middle;">logout</span>
                     <span class="d-none d-md-inline align-middle">Logout</span>
                 </a>

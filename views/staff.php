@@ -215,19 +215,19 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Full Name</label>
-                                                <input type="text" name="fullname" id="edit_full_name" class="form-control" required>
+                                                <input type="text" name="fullname" id="edit_full_name" class="form-control">
                                             </div>
                                             <div class="form-group">
                                                 <label>Username</label>
-                                                <input type="text" name="username" id="edit_username" class="form-control" required>
+                                                <input type="text" name="username" id="edit_username" class="form-control">
                                             </div>
                                             <div class="form-group">
                                                 <label>Email</label>
-                                                <input type="email" name="email" id="edit_email" class="form-control" required>
+                                                <input type="email" name="email" id="edit_email" class="form-control">
                                             </div>
                                             <div class="form-group">
                                                 <label>Role</label>
-                                                <select name="role" id="edit_role" class="form-control" required>
+                                                <select name="role" id="edit_role" class="form-control">
                                                     <option value="">Select Role</option>
                                                     <option value="Technician">Technician</option>
                                                     <option value="Cashier">Cashier</option>
@@ -246,21 +246,22 @@
                                             <div class="form-group" id="passwordFieldGroup" style="display: none;">
                                                 <div class="form-group">
                                                     <label>Current Password</label>
-                                                    <input type="password" name="current_password" id="edit_current_password" class="form-control password-field" required>
+                                                    <input type="password" name="current_password" id="edit_current_password" class="form-control password-field">
+                                                    <div id="editCurrentPasswordError" class="password-error-message" style="display:none;"></div>
                                                 </div>
                                                 <div class="form-group">
                                                     <label>New Password</label>
-                                                    <input type="password" name="password1" id="edit_password1" class="form-control password-field" required>
+                                                    <input type="password" name="password1" id="edit_password1" class="form-control password-field">
                                                 </div>
                                                 <div class="form-group">
                                                     <label>Confirm New Password</label>
-                                                    <input type="password" name="password" id="edit_password" class="form-control password-field" required>
+                                                    <input type="password" name="password" id="edit_password" class="form-control password-field">
                                                     <div id="editPasswordError" class="password-error-message">Password do not match!</div>
                                                 </div>  
                                             </div>
                                             <div class="form-group">
                                                 <label>Status</label>
-                                                <select name="status" id="edit_status" class="form-control" required>
+                                                <select name="status" id="edit_status" class="form-control">
                                                     <option value="Active">Active</option>
                                                     <option value="Inactive">Inactive</option>
                                                 </select>
@@ -695,49 +696,90 @@
             $('#editStaffForm').submit(function(e) {
                 e.preventDefault();
 
+                // Reset error states
+                $('#edit_current_password').removeClass('error');
+                $('#editCurrentPasswordError').hide();
+                $('#editPasswordError').hide();
+
                 if($('#changePasswordCheckbox').is(':checked')) {
-                    const password1 = $('#edit_password1').val();
-                    const password2 = $('#edit_password').val();
+                    const newPassword1 = $('#edit_password1').val();
+                    const newPassword2 = $('#edit_password').val();
+                    const currentPassword = $('#edit_current_password').val();
 
-                    if(password1 !== password2) {
-                        $('#editPasswordError').show();
-                        $('#edit_password1, #edit_password').addClass('error').removeClass('success');
-                        
-                        return;
-                    }
-                }
-
-                const formData = $(this).serializeArray().reduce((obj, item) => {
-                    if(item.name === 'password1' || item.name === 'password') {
-                        if($('#changePasswordCheckbox').is(':checked') && item.value.trim() !== '') {
-                            obj[item.name] = item.value;
+                    //verify current password via API
+                    $.ajax({
+                        url: API_BASE_URL + '?action=verifyCurrentPassword',
+                        type: 'POST',
+                        data: JSON.stringify({
+                            staff_id: $('#edit_staff_id').val(),
+                            currentPassword: currentPassword
+                        }),
+                        contentType: 'application/json',
+                        success: function(response) {
+                            if(response && response.success) {
+                                if(newPassword1 !== newPassword2) {
+                                    $('#editPasswordError').text('Passwords do not match!').show();
+                                    $('#edit_password1, #edit_password').addClass('error').removeClass('success');
+                                    return;
+                                }
+                                submitStaffUpdate();
+                            } else {
+                                $('#edit_current_password').addClass('error').removeClass('success');
+                                $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                                $('#editPasswordError').hide();
+                                $('#edit_current_password').focus();
+                            }
+                        },
+                        error: function(xhr) {
+                            $('#edit_current_password').addClass('error').removeClass('success');
+                            $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                            $('#editPasswordError').hide();
                         }
-                    } else {
-                        obj[item.name] = item.value;
-                    }
-                    return obj;
-                }, {});
+                    });
+                } else {
+                    //no password change requested proceed with update
+                    submitStaffUpdate();
+                }
+            });
+
+            function submitStaffUpdate() {
+                let formData = {};
+
+                formData.staff_id = $('#edit_staff_id').val();
+                formData.fullname = $('#edit_full_name').val();
+                formData.username = $('#edit_username').val();
+                formData.email = $('#edit_email').val();
+                formData.role = $('#edit_role').val();
+                formData.status = $('#edit_status').val();
+
+                //add password data if checkbox is checked
+                if($('#changePasswordCheckbox').is(':checked')) {
+                    formData.currentPassword = $('#edit_current_password').val();
+                    formData.password = $('#edit_password').val(); //this becomes the new password
+                }
 
                 $.ajax({
                     url: API_BASE_URL + '?action=updateStaff',
-                    type: 'POST', 
+                    type: 'POST',
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
                         if(response && response.success) {
                             $('#editStaffModal').modal('hide');
                             $('#editStaffForm')[0].reset();
+                            $('#changePasswordCheckbox').prop('checked', false);
+                            $('#passwordFieldGroup').hide();
                             loadStaffs();
                             showAlert('success', 'Staff updated successfully');
                         } else {
-                            alert('Error: ' + response.message);
+                            alert('Error: ' + (response.message) || 'Unkown error');
                         }
                     },
                     error: function(xhr) {
                         alert('Error: ' + xhr.responseText);
                     }
                 });
-            });
+            }
 
             //delete staff
             $('#deleteStaffForm').submit(function(e) {
