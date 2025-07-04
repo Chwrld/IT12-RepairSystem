@@ -400,11 +400,9 @@
                         </div>
                     </div>
                 </div>
-                <!-- End Service Report List Modal -->
-
-                <!-- Footer -->
-                <?php include __DIR__ . '/../layout/footer.php'; ?>
             </div>
+            <!-- Footer -->
+            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 

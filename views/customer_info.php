@@ -1,25 +1,28 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Customers</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     <style>
         .actions-col {
-            min-width: 180px; /* Adjust as needed */
+            min-width: 180px;
         }
+
         .actions-col a {
             display: inline-block;
             margin-right: 8px;
             vertical-align: middle;
         }
+
         .actions-col a:last-child {
             margin-right: 0;
         }
@@ -34,11 +37,19 @@
         }
 
         @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <div class="wrapper">
@@ -49,10 +60,10 @@
 
         <div id="content">
             <!-- Top Navbar -->
-            <?php 
-                $pageTitle = 'Customers';
-                $breadcrumb = 'Customers';
-                include __DIR__ . '/../layout/navbar.php'; 
+            <?php
+            $pageTitle = 'Customers';
+            $breadcrumb = 'Customers';
+            include __DIR__ . '/../layout/navbar.php';
             ?>
 
             <!-- Main Content -->
@@ -79,7 +90,7 @@
                                             </tr>
                                         </thead>
                                         <tbody id="customersTableBody">
-                                           <!--data will be populate by javascript-->
+                                            <!--data will be populate by javascript-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -88,7 +99,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Add Customer Modal -->
             <div class="modal fade" id="addCustomerModal">
                 <div class="modal-dialog" style="max-width: 1200px; width: 90%;">
@@ -439,13 +450,13 @@
                         </form>
                     </div>
                 </div>
-            </div>
 
+            </div>
             <!-- Footer -->
             <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
-    
+
     <!-- Scripts -->
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
@@ -456,32 +467,32 @@
             id: null,
             name: null
         };
-        
+
         //API Base URL
         const API_BASE_URL = '../../RepairSystem/backend/api/customer&appliance_api.php';
 
         //notification/alert helper function
-            function showAlert(type, message) {
-                // Remove any existing alerts first
-                $('.alert-notification').remove();
-                
-                // Create alert HTML based on type (success, error, etc.)
-                const alertHtml = `
+        function showAlert(type, message) {
+            // Remove any existing alerts first
+            $('.alert-notification').remove();
+
+            // Create alert HTML based on type (success, error, etc.)
+            const alertHtml = `
                     <div class="alert-notification alert alert-${type} alert-dismissible fade show">
                         ${message}
                         <button type="button" class="close" data-dismiss="alert">&times;</button>
                     </div>
                 `;
-                
-                // Add to page (you can adjust the position as needed)
-                $('body').prepend(alertHtml);
-                
-                // Auto-dismiss after 5 seconds
-                setTimeout(() => {
-                    $('.alert-notification').alert('close');
-                }, 5000);
-            }
-            
+
+            // Add to page (you can adjust the position as needed)
+            $('body').prepend(alertHtml);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                $('.alert-notification').alert('close');
+            }, 5000);
+        }
+
         $(document).ready(function() {
             loadCustomers();
 
@@ -490,7 +501,7 @@
                 $('#content').toggleClass('active');
             });
 
-            $(".xp-menubar,.body-overlay").on('click',function(){
+            $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
@@ -539,8 +550,8 @@
                                     type: 'POST',
                                     data: JSON.stringify(applianceData),
                                     contentType: 'application/json',
-                                    success: function (applianceResponse) {
-                                        
+                                    success: function(applianceResponse) {
+
                                         $('#addCustomerModal').modal('hide');
                                         $('#addCustomerForm')[0].reset();
 
@@ -583,37 +594,35 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                      console.log("Full API Response:", response);
+                        console.log("Full API Response:", response);
 
-                      let customers = [];
-                      let message = 'No customers found';
+                        let customers = [];
+                        let message = 'No customers found';
 
-                      if (response && response.success) {
-                        if (response.data && response.data.success && Array.isArray(response.data.data)) {
-                            customers = response.data.data;
-                            message = response.data.message || 'Customers loaded successfully';
-                        }
+                        if (response && response.success) {
+                            if (response.data && response.data.success && Array.isArray(response.data.data)) {
+                                customers = response.data.data;
+                                message = response.data.message || 'Customers loaded successfully';
+                            } else if (Array.isArray(response.data)) {
+                                customers = response.data;
+                                message = response.message || 'Customers loaded successfully';
+                            } else {
+                                console.warn("Unexpected response format:", response);
+                                message = 'Unexpected data format received';
+                            }
 
-                        else if (Array.isArray(response.data)) {
-                            customers = response.data;
-                            message = response.message || 'Customers loaded successfully';
+                            if (customers.length === 0) {
+                                console.warn(message);
+                            }
+                            renderCustomers(customers);
+
                         } else {
-                            console.warn("Unexpected response format:", response);
-                            message = 'Unexpected data format received';
-                        }
-                        
-                        if (customers.length === 0) {
-                            console.warn(message);
-                        }
-                        renderCustomers(customers);
-
-                      } else {
-                        const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
+                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
                             console.error("API Error:", errorMsg);
                             $('#customersTableBody').html(
                                 '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
                             );
-                      }
+                        }
                     },
                     error: function(xhr, status, error) {
                         console.error("AJAX Error:", status, error);
@@ -645,16 +654,16 @@
 
             function loadAppliances(customerId) {
                 $('#appliancesTableBody').html('<tr><td colspan="7" class="text-center">Loading appliances...</td></tr>')
-                
+
                 $.ajax({
                     url: API_BASE_URL + '?action=getAppliancesByCustomerId&customerId=' + customerId,
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             renderAppliances(response.data);
                         } else {
-                             renderAppliances([]);
+                            renderAppliances([]);
                         }
                     },
                     error: function() {
@@ -667,9 +676,9 @@
             function renderCustomers(customers) {
                 console.log("Rendering customers:", customers);
 
-               const $tableBody = $('#customersTableBody');
-               $tableBody.empty();
-               
+                const $tableBody = $('#customersTableBody');
+                $tableBody.empty();
+
                 if (!Array.isArray(customers)) {
                     console.error("Invalid customers data - expected array:", customers);
                     $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
@@ -680,7 +689,7 @@
                     $tableBody.html('<tr><td colspan="5" class="text-center">No customers found</td></tr>');
                     return;
                 }
-                    
+
                 try {
                     const html = customers.map(customer => {
                         return `<tr>
@@ -704,16 +713,16 @@
                                 </tr>`;
                     }).join('');
 
-                        $('#customersTableBody').html(html);
-                        bindCustomerEvents();
-                } catch (error){
+                    $('#customersTableBody').html(html);
+                    bindCustomerEvents();
+                } catch (error) {
                     console.error("Error rendering customers:", error);
                     $tableBody.html('<tr><td colspan="5">Error displaying customer data</td></tr>');
                 }
-                
+
             }
 
-            function renderAppliances(appliances) { 
+            function renderAppliances(appliances) {
                 const $tbody = $('#appliancesTableBody');
 
                 if (!appliances || appliances.length === 0) {
@@ -785,7 +794,7 @@
                     const customerId = $(this).data('id');
 
                     $.ajax({
-                        url: API_BASE_URL + '?action=getCustomerById&id=' + customerId, 
+                        url: API_BASE_URL + '?action=getCustomerById&id=' + customerId,
                         type: 'GET',
                         dataType: 'json',
                         success: function(response) {
@@ -809,18 +818,18 @@
             function bindApplianceEvents() {
                 //edit appliance button
                 $('.edit-appliance-btn').click(function() {
-                   const $btn = $(this);
+                    const $btn = $(this);
 
-                   $('#edit_appliance_id').val($btn.data('id'));
-                   $('#edit_brand').val($btn.data('brand'));
-                   $('#edit_product').val($btn.data('product'));
-                   $('#edit_model_no').val($btn.data('model_no'));
-                   $('#edit_serial_no').val($btn.data('serial_no'));
-                   $('#edit_date_in').val($btn.data('date_in'));
-                   $('#edit_warranty_end').val($btn.data('warranty_end'));
-                   $('#edit_category').val($btn.data('category'));
-                   $('#edit_status').val($btn.data('status'));
-                    
+                    $('#edit_appliance_id').val($btn.data('id'));
+                    $('#edit_brand').val($btn.data('brand'));
+                    $('#edit_product').val($btn.data('product'));
+                    $('#edit_model_no').val($btn.data('model_no'));
+                    $('#edit_serial_no').val($btn.data('serial_no'));
+                    $('#edit_date_in').val($btn.data('date_in'));
+                    $('#edit_warranty_end').val($btn.data('warranty_end'));
+                    $('#edit_category').val($btn.data('category'));
+                    $('#edit_status').val($btn.data('status'));
+
                     $('#editApplianceModal').modal('show');
                 });
 
@@ -841,7 +850,7 @@
                 return obj;
             }
 
-            
+
 
             //edit customer form submission
             $('#editCustomerForm').submit(function(e) {
@@ -853,7 +862,7 @@
 
                 $.ajax({
                     url: API_BASE_URL + '?action=updateCustomer',
-                    type: 'POST', 
+                    type: 'POST',
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
@@ -881,14 +890,14 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                       if (response && response.success) {
+                        if (response && response.success) {
                             $('#deleteCustomerModal').modal('hide');
                             loadCustomers();
                             showAlert('success', 'Customer deleted successfully');
-                       } else {
+                        } else {
                             alert('Error: ' + response.message);
-                       }
-                    } ,
+                        }
+                    },
                     error: function(xhr) {
                         alert('Error: ' + xhr.responseText);
                     }
@@ -898,33 +907,33 @@
             //add appliance form submission
             $('#addApplianceForm').submit(function(e) {
                 e.preventDefault();
-               
+
                 const formData = $(this).serializeObject();
                 formData.customer_id = currentCustomerContext.id;
                 formData.status = 'Active';
 
-                    $.ajax({
-                        url: API_BASE_URL + '?action=addAppliance',
-                        type: 'POST',
-                        data: JSON.stringify(formData),
-                        contentType: 'application/json',
-                        success: function(response) {
-                            if (response && response.success) {
-                                $('#addApplianceModal').modal('hide');
-                                loadAppliances(currentCustomerContext.id);
-                                showAlert('success', 'Appliance added successfully');
-                            }
-                        },
-                        error: function(xhr) {
-                            alert('Error: ' + xhr.responseText);
+                $.ajax({
+                    url: API_BASE_URL + '?action=addAppliance',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#addApplianceModal').modal('hide');
+                            loadAppliances(currentCustomerContext.id);
+                            showAlert('success', 'Appliance added successfully');
                         }
-                    });             
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
             });
 
             //edit appliance form handler
             $('#editApplianceForm').submit(function(e) {
                 e.preventDefault();
-                
+
                 const formData = $(this).serializeObject();
 
                 $.ajax({
@@ -939,7 +948,7 @@
                             loadAppliances(currentCustomerContext.id);
                             showAlert('success', 'Appliance updated successfully');
                         }
-                    }, 
+                    },
                     error: function(xhr) {
                         alert('Error: ' + xhr.responseText);
                     }
@@ -949,7 +958,7 @@
             //delete appliance form handler
             $('#deleteApplianceForm').submit(function(e) {
                 e.preventDefault();
-                
+
                 const applianceId = $('#delete_appliance_id').val();
 
                 $.ajax({
@@ -970,4 +979,5 @@
         });
     </script>
 </body>
+
 </html>
