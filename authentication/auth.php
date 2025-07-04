@@ -8,7 +8,7 @@ $username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
 //basic validation
-if(empty($username) || empty($password)) {
+if (empty($username) || empty($password)) {
     header('Location: ../index.php?error=auth');
     exit();
 }
@@ -28,17 +28,17 @@ try {
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    if($user) {
+    if ($user) {
         //check if acount is active or inactive
-        if($user['Status'] !== 'Active') {
-            $_SESSION['login_error'] = "Your account is inactive. Please contact the manager.";
+        if ($user['Status'] !== 'Active') {
+            $_SESSION['login_error'] = "Your account is inactive.<br>Please contact the manager.";
             $_SESSION['attempted_username'] = $username;
             header('Location: ../index.php');
             exit();
         }
 
         //verify password
-        if(password_verify($password, $user['Password'])) {
+        if (password_verify($password, $user['Password'])) {
             //regenerate session ID to prevent fixation
             session_regenerate_id(true);
 
@@ -68,7 +68,6 @@ try {
     //sleep(min(3, $_SESSION['login_attempts'])); 
     header('Location: ../index.php');
     exit();
-
 } catch (PDOException $e) {
     error_log("Database error: " . $e->getMessage());
     header('Location: ../index.php?error=db_error');

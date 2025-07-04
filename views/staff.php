@@ -167,8 +167,8 @@
                                             <div class="form-group">
                                                 <label>Username</label>
                                                 <input type="text" name="username" class="form-control" required>
-                                                    <div id="usernameError" class="invalid-feedback" style="display:none;"></div>
-                                                    <small class="form-text text-muted">Must be unique and at least 4 characters</small>
+                                                <div id="usernameError" class="invalid-feedback" style="display:none;"></div>
+                                                <small class="form-text text-muted">Must be unique and at least 4 characters</small>
                                             </div>
                                             <div class="form-group">
                                                 <label>Email</label>
@@ -462,22 +462,22 @@
             }
         };
 
-         const usernameValidator = {
-                init() {
-                    this.errorElement = $('#usernameError');
-                    $('input[name="username"]').on('input', this.validate.bind(this));
-                },
+        const usernameValidator = {
+            init() {
+                this.errorElement = $('#usernameError');
+                $('input[name="username"]').on('input', this.validate.bind(this));
+            },
 
-                validate() {
-                    const username = $('input[name="username"]').val();
-                    if(username.length < 4) {
-                        this.errorElement.text('Username must be at least 4 characters').show();
-                        return false;
-                    }
-                    this.errorElement.hide();
-                    return true;
+            validate() {
+                const username = $('input[name="username"]').val();
+                if (username.length < 4) {
+                    this.errorElement.text('Username must be at least 4 characters').show();
+                    return false;
                 }
-            };
+                this.errorElement.hide();
+                return true;
+            }
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
             const addStaffValidator = Object.create(PasswordValidator);
@@ -698,10 +698,10 @@
             //username validate
             $('input[name="username"]').on('blur', function() {
                 const username = $(this).val();
-                if(username.length < 3) return;
+                if (username.length < 3) return;
 
                 $.get(API_BASE_URL + '?action=checkUsername&username=' + encodeURIComponent(username)).done(function(response) {
-                    if(response.exists) {
+                    if (response.exists) {
                         $('#usernameError').text('Username already taken').show();
                         $(this).addClass('is-invalid');
                     } else {
@@ -731,12 +731,21 @@
                             $('#addStaffForm')[0].reset();
                             loadStaffs();
                             showAlert('success', 'Staff added successfully');
+                        } else if (response && response.message && response.message.toLowerCase().includes('username')) {
+                            $('#usernameError').text('That username is already taken. Please choose another.').show();
+                            $('input[name="username"]').addClass('is-invalid');
                         } else {
-                            alert('Error adding parts: ' + (response?.message) || 'Unknown error');
+                            alert('Error adding staff: ' + (response?.message || 'Unknown error'));
                         }
                     },
                     error: function(xhr) {
-                        alert('Error: ' + xhr.responseText);
+                        let msg = 'Error: ' + xhr.responseText;
+                        if (xhr.responseText && xhr.responseText.includes('Username')) {
+                            $('#usernameError').text('That username is already taken. Please choose another.').show();
+                            $('input[name="username"]').addClass('is-invalid');
+                        } else {
+                            alert(msg);
+                        }
                     }
                 });
             });

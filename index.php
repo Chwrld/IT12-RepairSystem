@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -8,8 +9,9 @@
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
+
 <body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
-    <?php session_start();?>
+    <?php session_start(); ?>
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-5">
@@ -18,13 +20,13 @@
                         <div class="text-center mb-4">
                             <img src="img/Repair.png" alt="Repair Service Logo" width="60" class="mb-2">
                             <h3 class="mb-1" style="font-family: 'Poppins', sans-serif; font-weight: 600;">Repair Service</h3>
-                            
+
                             <div class="text-muted">Staff Login</div>
 
                             <?php if (isset($_SESSION['login_error'])): ?>
                                 <div class="alert alert-danger mt-3">
                                     <?php
-                                    echo htmlspecialchars($_SESSION['login_error']);
+                                    echo $_SESSION['login_error']; // allow HTML for line breaks
                                     unset($_SESSION['login_error']);
                                     ?>
                                 </div>
@@ -36,14 +38,14 @@
                             <div class="form-group">
                                 <label for="username">Username</label>
                                 <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required
-                                value="<?php 
-                                $username = '';
-                                if(isset($_SESSION['attempted_username'])) {
-                                    $username = htmlspecialchars($_SESSION['attempted_username']);
-                                    unset($_SESSION['attempted_username']);
-                                }
-                                echo $username;
-                                ?>">
+                                    value="<?php
+                                            $username = '';
+                                            if (isset($_SESSION['attempted_username'])) {
+                                                $username = htmlspecialchars($_SESSION['attempted_username']);
+                                                unset($_SESSION['attempted_username']);
+                                            }
+                                            echo $username;
+                                            ?>">
                             </div>
                             <div class="form-group">
                                 <label for="password">Password</label>
@@ -59,4 +61,5 @@
     <script src="js/jquery-3.3.1.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
 </body>
-</html> 
+
+</html>
