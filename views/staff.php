@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Staff Management</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
 </head>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -19,7 +21,7 @@
         <!-- Sidebar -->
         <nav id="sidebar">
             <div class="sidebar-header">
-                <h3><img src="../img/Repair.png" class="img-fluid"/><span>Repair Service</span></h3>
+                <h3><img src="../img/Repair.png" class="img-fluid" /><span>Repair Service</span></h3>
             </div>
             <ul class="list-unstyled components">
                 <li><a href="home.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
@@ -94,7 +96,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            
+
                                             <tr>
                                                 <td>1</td>
                                                 <td>Era Dumangcas</td>
@@ -145,7 +147,7 @@
             <div class="modal fade" id="addStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        
+
                         <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Staff Member</h4>
@@ -194,7 +196,7 @@
             <div class="modal fade" id="editStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        
+
                         <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Staff Member</h4>
@@ -244,7 +246,7 @@
             <div class="modal fade" id="deleteStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        
+
                         <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Staff Member</h4>
@@ -281,17 +283,17 @@
     <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
-        $(document).ready(function(){
-            $(".xp-menubar").on('click',function(){
+        $(document).ready(function() {
+            $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
             });
-            
-            $(".xp-menubar,.body-overlay").on('click',function(){
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            $('.edit-staff').click(function(){
+            $('.edit-staff').click(function() {
                 // Sample static data for demonstration
                 const sampleStaff = {
                     staff_id: 1,
@@ -310,10 +312,11 @@
             });
 
             // Set data for delete staff modal
-            $('.delete-staff').click(function(){
+            $('.delete-staff').click(function() {
                 $('#delete_staff_id').val($(this).data('id'));
             });
         });
     </script>
 </body>
-</html> 
+
+</html>

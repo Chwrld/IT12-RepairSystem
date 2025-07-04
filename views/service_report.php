@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Service Report</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -18,72 +19,44 @@
             border-radius: 8px;
             transition: background 0.2s, border 0.2s, box-shadow 0.2s;
         }
-        .icon-btn:hover, .icon-btn:focus {
+
+        .icon-btn:hover,
+        .icon-btn:focus {
             background: #f8f9fa;
             border-color: #bdbdbd;
-            box-shadow: 0 2px 8px rgba(53,59,72,0.10);
+            box-shadow: 0 2px 8px rgba(53, 59, 72, 0.10);
         }
+
         .blink-badge {
             animation: blink-badge 1.2s infinite alternate;
         }
+
         @keyframes blink-badge {
-            0% { opacity: 1; }
-            100% { opacity: 0.5; }
+            0% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
 
         <!-- Sidebar -->
-        <nav id="sidebar">
-            <div class="sidebar-header">
-                <h3><img src="../img/Repair.png" class="img-fluid"/><span>Repair Service</span></h3>
-            </div>
-            <ul class="list-unstyled components">
-                <li><a href="home.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
-                <li><a href="customer_info.php"><i class="material-icons">people</i><span>Customer Info</span></a></li>
-                <li class="active"><a href="service_report.php"><i class="material-icons">description</i><span>Service report</span></a></li>
-                <li><a href="parts.php"><i class="material-icons">build</i><span>Parts</span></a></li>
-                <li><a href="transactions.php"><i class="material-icons">payment</i><span>Transactions</span></a></li>
-                <li><a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a></li>
-            </ul>
-        </nav>
+        <?php include __DIR__ . '/../layout/sidebar.php'; ?>
 
         <div id="content">
             <!-- Top Navbar -->
-            <div class="top-navbar">
-                <div class="xp-topbar">
-                    <div class="row"> 
-                        <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
-                            <div class="xp-menubar">
-                                <span class="material-icons text-white">signal_cellular_alt</span>
-                            </div>
-                        </div>
-                        <div class="col-md-5 col-lg-3 order-3 order-md-2">
-                            <div class="xp-searchbar">
-                                <form>
-                                    <div class="input-group">
-                                        <input type="search" class="form-control" placeholder="Search">
-                                        <div class="input-group-append">
-                                            <button class="btn" type="submit" id="button-addon2">GO</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="xp-breadcrumbbar text-center">
-                    <h4 class="page-title">Service Report</h4>
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Service</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Service Report</li>
-                    </ol>
-                </div>
-            </div>
+            <?php
+            $pageTitle = 'Service Report';
+            $breadcrumb = 'Service Report';
+            include __DIR__ . '/../layout/navbar.php';
+            ?>
 
             <!-- Main Content -->
             <div class="main-content">
@@ -430,13 +403,7 @@
                 <!-- End Service Report List Modal -->
 
                 <!-- Footer -->
-                <footer class="footer">
-                    <div class="container-fluid">
-                        <div class="footer-in">
-                            <p class="mb-0">2025 Repair Service - Ranes, Angelo C., Palen, Andrew E., Omega, Angel Andrea B.</p>
-                        </div>
-                    </div>
-                </footer>
+                <?php include __DIR__ . '/../layout/footer.php'; ?>
             </div>
         </div>
     </div>
@@ -449,7 +416,7 @@
     <script type="text/javascript">
         $(document).ready(function() {
             // Toggle Sidebar
-            $(".xp-menubar").on('click',function() {
+            $(".xp-menubar").on('click', function() {
                 $("#sidebar").toggleClass('active');
                 $("#content").toggleClass('active');
             });
@@ -472,7 +439,7 @@
                 updateRemoveButtons();
             });
             $(document).on('click', '.remove-part', function() {
-                if($('.parts-row').length > 1) {
+                if ($('.parts-row').length > 1) {
                     $(this).closest('.parts-row').remove();
                     updateRemoveButtons();
                 }
@@ -490,4 +457,5 @@
         });
     </script>
 </body>
+
 </html>
