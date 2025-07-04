@@ -81,6 +81,10 @@ try {
                 $input['status']
             );
 
+            if($result['success'] === false) {
+                sendResponse(false, null, $result['message'], 409);
+            }
+
             if($result == false) {
                 sendResponse(false, null, 'Failed to add staff', 500);
             }
@@ -127,10 +131,34 @@ try {
                 $input['status']
             );
 
-            if($result === false) {
-                sendResponse(false, null, 'Failed to update', 500);
+            // Check if result is an array with success key (from formatResponse)
+            if(is_array($result) && isset($result['success'])) {
+                if($result['success'] === false) {
+                    sendResponse(false, null, $result['message'], 409);
+                } else {
+                    sendResponse(true, null, $result['message']);
+                }
+            } else {
+                // Handle boolean return (legacy)
+                if($result === false) {
+                    sendResponse(false, null, 'Failed to update', 500);
+                } else {
+                    sendResponse(true, null, 'Staff updated successfully');
+                }
+            }          
+            break;
+
+        case 'deleteStaff':
+            $id = $_GET['id'] ?? null;
+            if(!$id) {
+                sendResponse(false, null, 'Staff ID required', 400);
             }
-            sendResponse(true, null, 'Staff updated successfully');
+
+            $result = $staffHandler->deleteStaffs($id);
+            if($result === false) {
+                sendResponse(false, null, 'Failed to delete staff', 500);
+            }
+            sendResponse(true, null, 'Staff is deleted successfully');
             break;
 
         case 'verifyCurrentPassword':
@@ -155,17 +183,22 @@ try {
 
             break;
 
-        case 'deleteStaff':
-            $id = $_GET['id'] ?? null;
-            if(!$id) {
-                sendResponse(false, null, 'Staff ID required', 400);
+        case 'checkUsername':
+            $username = $_GET['username'] ?? '';
+
+            if(empty($username)) {
+                sendResponse(false, null, 'Username required', 400);
             }
 
-            $result = $staffHandler->deleteStaffs($id);
-            if($result === false) {
-                sendResponse(false, null, 'Failed to delete staff', 500);
-            }
-            sendResponse(true, null, 'Staff is deleted successfully');
+            $query = "SELECT StaffID FROM staff WHERE Username = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('s', $username);
+            $stmt->execute();
+
+            sendResponse(true, [
+                'exists' => $stmt->get_result()->num_rows > 0
+            ]);
+
             break;
 
     }
