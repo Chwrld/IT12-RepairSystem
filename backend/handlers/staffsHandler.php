@@ -80,9 +80,10 @@ class StaffsHandler {
         $stmt->bind_param('ssssss', $fullname, $username, $email, $hashedpassword, $role, $status);
 
         if($stmt->execute()) {
-            return $stmt->insert_id;
+            return $this->formatResponse(true, ['id' => $stmt->insert_id], 'Staff added successfully');
         }
-        return false;
+        
+        return $this->formatResponse(false, null, 'Failed to add staff');
     }
 
     public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status) {
