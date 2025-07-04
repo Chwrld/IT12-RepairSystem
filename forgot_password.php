@@ -23,8 +23,8 @@
                         </div>
                         <form action="#" method="POST" autocomplete="off">
                             <div class="form-group">
-                                <label for="email">Email</label>
-                                <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                                <label for="email">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="e.g. email@domain.com" required>
                             </div>
                             <button type="submit" class="btn btn-block mt-3" style="background: rgb(53, 59, 72); color: #fff;">Send Reset Link</button>
                         </form>
