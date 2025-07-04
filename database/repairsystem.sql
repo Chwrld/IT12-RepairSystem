@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jun 30, 2025 at 01:12 PM
+-- Generation Time: Jul 02, 2025 at 08:26 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -51,8 +51,7 @@ INSERT INTO `appliances` (`ApplianceID`, `CustomerID`, `Brand`, `Product`, `Mode
 (10, 13, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
 (11, 5, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-07-09', '2025-06-28', 'Oven', 'Active'),
 (12, 14, 'Samsung', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Oven', 'Active'),
-(13, 15, 'OKEEEEEEEEEE', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Washing Machine', 'Active'),
-(14, 16, 'Samsung', 'Oven', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-30', '2025-07-07', 'Oven', 'Active');
+(13, 15, 'OKEEEEEEEEEE', 'Washing Machine', '0G3R5CZNA04756T', 'UN65TU7000FXZA', '2025-06-27', '2025-06-27', 'Washing Machine', 'Active');
 
 -- --------------------------------------------------------
 
@@ -81,8 +80,7 @@ INSERT INTO `customer` (`CustomerID`, `First_name`, `Last_name`, `Address`, `Pho
 (11, 'oke', 'Indin0', 'efSFW', '09690540108'),
 (13, 'Ren ren', 'Indino', 'Maya mayA', '09690540108'),
 (14, 'lj', 'indino', 'minta\'l', '1234564587869'),
-(15, 'Louise Juliet', 'henson', 'mintal hospital', '09690540108'),
-(16, 'ren', 'ren', 'ren', '1234566');
+(15, 'Louise Juliet', 'henson', 'mintal hospital', '09690540108');
 
 -- --------------------------------------------------------
 
@@ -125,7 +123,8 @@ CREATE TABLE `parts` (
 --
 
 INSERT INTO `parts` (`PartID`, `Part_No`, `Description`, `Price`, `Quantity_Stock`) VALUES
-(1, 'blah', 'very gamit kaayo', '1000.00', 13);
+(1, 'blah', 'very gamit kaayo', '1000.00', 13),
+(3, 'blahnhhh', 'sagdfsgvxcvd', '124.00', 200);
 
 -- --------------------------------------------------------
 
@@ -185,10 +184,23 @@ CREATE TABLE `servicereport` (
 
 CREATE TABLE `staff` (
   `StaffID` int NOT NULL,
-  `First_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Last_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Role` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
+  `Fullname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Username` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Email` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Date_Created` datetime DEFAULT CURRENT_TIMESTAMP,
+  `Last_Login` datetime DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `staff`
+--
+
+INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-03 04:22:23'),
+(16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52');
 
 -- --------------------------------------------------------
 
@@ -300,7 +312,7 @@ ALTER TABLE `login_users`
 -- AUTO_INCREMENT for table `parts`
 --
 ALTER TABLE `parts`
-  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `partsused`
@@ -324,7 +336,7 @@ ALTER TABLE `servicereport`
 -- AUTO_INCREMENT for table `staff`
 --
 ALTER TABLE `staff`
-  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `transaction`

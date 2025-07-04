@@ -31,53 +31,15 @@
         <div class="body-overlay"></div>
 
         <!-- Sidebar -->
-        <nav id="sidebar">
-            <div class="sidebar-header">
-                <h3><img src="../img/Repair.png" class="img-fluid" /><span>Repair Service</span></h3>
-            </div>
-            <ul class="list-unstyled components">
-                <li><a href="home.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
-                <li><a href="customer_info.php"><i class="material-icons">people</i><span>Customer Info</span></a></li>
-                <li><a href="service_report.php"><i class="material-icons">description</i><span>Service report</span></a></li>
-                <li><a href="parts.php"><i class="material-icons">build</i><span>Parts</span></a></li>
-                <li class="active"><a href="transactions.php"><i class="material-icons">payment</i><span>Transactions</span></a></li>
-                <li><a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a></li>
-            </ul>
-        </nav>
+        <?php include __DIR__ . '/../layout/sidebar.php'; ?>
 
         <div id="content">
             <!-- Top Navbar -->
-            <div class="top-navbar">
-                <div class="xp-topbar">
-                    <div class="row">
-                        <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
-                            <div class="xp-menubar">
-                                <span class="material-icons text-white">signal_cellular_alt</span>
-                            </div>
-                        </div>
-                        <div class="col-md-5 col-lg-3 order-3 order-md-2">
-                            <div class="xp-searchbar">
-                                <form>
-                                    <div class="input-group">
-                                        <input type="search" class="form-control" placeholder="Search">
-                                        <div class="input-group-append">
-                                            <button class="btn" type="submit" id="button-addon2">GO</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="xp-breadcrumbbar text-center">
-                    <h4 class="page-title">Transactions</h4>
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Service</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Transactions</li>
-                    </ol>
-                </div>
-            </div>
+            <?php
+            $pageTitle = 'Transactions';
+            $breadcrumb = 'Transactions';
+            include __DIR__ . '/../layout/navbar.php';
+            ?>
 
             <!-- Main Content -->
             <div class="main-content">
@@ -425,14 +387,214 @@
                 </div>
             </div>
 
-            <!-- Footer -->
-            <footer class="footer">
-                <div class="container-fluid">
-                    <div class="footer-in">
-                        <p class="mb-0">2025 Repair Service - Ranes, Angelo C., Palen, Andrew E., Omega, Angel Andrea B.</p>
+            <!-- Transaction Form Modal -->
+            <div class="modal fade" id="transactionFormModal" tabindex="-1" role="dialog" aria-labelledby="transactionFormModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-xxl" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header bg-light d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #ccc;">
+                            <div class="d-flex align-items-center w-100">
+                                <h5 class="modal-title mb-0" id="transactionFormModalLabel">Transaction Form</h5>
+                            </div>
+                            <button type="button" class="btn btn-light border mr-2" style="font-weight: 500;">
+                                <i class="material-icons align-middle">print</i> Print
+                            </button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form>
+                                <div class="container-fluid">
+                                    <div class="row mb-2">
+                                        <div class="col-md-3">
+                                            <label>Customer</label>
+                                            <input type="text" class="form-control" value="Jun Antoni Reus Indino" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Appliance</label>
+                                            <input type="text" class="form-control" value="Samsung Washing Machine" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Date In</label>
+                                            <input type="text" class="form-control" value="06/21/2025" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Status</label>
+                                            <input type="text" class="form-control" value="Completed" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-3">
+                                            <label>Dealer</label>
+                                            <input type="text" class="form-control" value="Imperial Appliance" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>DOP</label>
+                                            <input type="text" class="form-control" value="03/23/2022" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Date Pulled - Out</label>
+                                            <input type="text" class="form-control" value="07/01/2025" readonly>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Service Type</label>
+                                            <input type="text" class="form-control" value="Repair" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-0 align-items-end">
+                                        <div class="col-md-9">
+                                            <label>Findings</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Shop</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Field</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Out WTY</label>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <div class="col-md-9">
+                                            <input type="text" class="form-control" value="leaking water and draining problems" readonly>
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" checked disabled style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" disabled style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" disabled style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-9">
+                                            <label>Remarks</label>
+                                            <input type="text" class="form-control" value="" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-1 mt-3">
+                                        <div class="col-md-12">
+                                            <h5 class="fw-bold mb-1">Part Used</h5>
+                                        </div>
+                                    </div>
+                                    <!-- Multiple Parts Used Example -->
+                                    <div class="row mb-2 align-items-center g-2 parts-row">
+                                        <div class="col-md-3 pe-1">
+                                            <input type="text" class="form-control" value="Drain Pump hose" readonly>
+                                        </div>
+                                        <div class="col-md-2 px-1">
+                                            <input type="text" class="form-control" value="1" readonly>
+                                        </div>
+                                        <div class="col-md-2 px-1">
+                                            <input type="text" class="form-control" value="1200" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center g-2 parts-row">
+                                        <div class="col-md-3 pe-1">
+                                            <input type="text" class="form-control" value="Water Inlet Valve" readonly>
+                                        </div>
+                                        <div class="col-md-2 px-1">
+                                            <input type="text" class="form-control" value="2" readonly>
+                                        </div>
+                                        <div class="col-md-2 px-1">
+                                            <input type="text" class="form-control" value="500" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <div class="d-flex flex-row" style="gap: 2rem;">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="installation" disabled>
+                                                    <label class="form-check-label" for="installation">Installation</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="repair" checked disabled>
+                                                    <label class="form-check-label" for="repair">Repair</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="cleaning" disabled>
+                                                    <label class="form-check-label" for="cleaning">Cleaning</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="checkup" disabled>
+                                                    <label class="form-check-label" for="checkup">Check-Up</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-8 pe-1">
+                                            <label>Total Amount</label>
+                                            <div class="input-group mb-0">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="text" class="form-control" value="2,000" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 ps-1">
+                                            <label>Date Repaired</label>
+                                            <input type="text" class="form-control" value="06/29/2025" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-8 pe-1">
+                                            <label>Complaint</label>
+                                            <input type="text" class="form-control" value="washing machine's leaking water and draining problems" readonly>
+                                        </div>
+                                        <div class="col-md-4 ps-1">
+                                            <label>Date Delivered</label>
+                                            <input type="text" class="form-control" value="07/01/2025" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3 mb-1">
+                                        <div class="col-md-12">
+                                            <h5 class="fw-bold mb-1">Charged Details</h5>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-end">
+                                        <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                            <label class="mb-1">Labor:</label>
+                                            <input type="text" class="form-control" value="800" readonly>
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <label class="mb-1">Pull-Out Delivery:</label>
+                                            <input type="text" class="form-control" value="" readonly>
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <label class="mb-1">Total:</label>
+                                            <input type="text" class="form-control" value="2,000" readonly>
+                                        </div>
+                                        <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                            <label class="mb-1">Parts Charge:</label>
+                                            <input type="text" class="form-control" value="1,200" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-4"></div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                            <input type="text" class="form-control" value="Ren Indino" readonly>
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <input type="text" class="form-control" value="Supervisor" readonly>
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <input type="text" class="form-control" value="Era Dumangcas" readonly>
+                                        </div>
+                                        <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                            <input type="text" class="form-control" value="Ren Indino" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
-            </footer>
+            </div>
+
+            <!-- Footer -->
+            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 

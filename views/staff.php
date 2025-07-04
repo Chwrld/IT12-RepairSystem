@@ -14,58 +14,100 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
 </head>
 
+<style>
+    .actions-col {
+        min-width: 180px;
+        /* Adjust as needed */
+    }
+
+    .actions-col a {
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .actions-col a:last-child {
+        margin-right: 0;
+    }
+
+    .alert-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        animation: slideIn 0.5s forwards;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    /* Password Validation Styles */
+    .password-field {
+        transition: border 0.3s ease;
+    }
+
+    .password-field.success {
+        border: 2px solid #4CAF50 !important;
+    }
+
+    .password-field.error {
+        border: 2px solid #f44336 !important;
+    }
+
+    .password-error-message {
+        color: #f44336;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+
+    /* Status badge styles */
+    .status-badge {
+        display: inline-block;
+        padding: 0.25em 1em;
+        border-radius: 999px;
+        font-size: 0.95em;
+        font-weight: 500;
+        color: #fff;
+        background: #888;
+        min-width: 70px;
+        text-align: center;
+        letter-spacing: 1px;
+    }
+
+    .status-active {
+        background: #28a745 !important;
+    }
+
+    .status-inactive {
+        background: #dc3545 !important;
+    }
+</style>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
 
         <!-- Sidebar -->
-        <nav id="sidebar">
-            <div class="sidebar-header">
-                <h3><img src="../img/Repair.png" class="img-fluid" /><span>Repair Service</span></h3>
-            </div>
-            <ul class="list-unstyled components">
-                <li><a href="home.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
-                <li><a href="customer_info.php"><i class="material-icons">people</i><span>Customer Info</span></a></li>
-                <li><a href="service_report.php"><i class="material-icons">description</i><span>Service report</span></a></li>
-                <li><a href="parts.php"><i class="material-icons">build</i><span>Parts</span></a></li>
-                <li><a href="transactions.php"><i class="material-icons">payment</i><span>Transactions</span></a></li>
-                <li class="active"><a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a></li>
-            </ul>
-        </nav>
+        <?php include __DIR__ . '/../layout/sidebar.php'; ?>
 
         <div id="content">
             <!-- Top Navbar -->
-            <div class="top-navbar">
-                <div class="xp-topbar">
-                    <div class="row">
-                        <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
-                            <div class="xp-menubar">
-                                <span class="material-icons text-white">signal_cellular_alt</span>
-                            </div>
-                        </div>
-                        <div class="col-md-5 col-lg-3 order-3 order-md-2">
-                            <div class="xp-searchbar">
-                                <form>
-                                    <div class="input-group">
-                                        <input type="search" class="form-control" placeholder="Search">
-                                        <div class="input-group-append">
-                                            <button class="btn" type="submit" id="button-addon2">GO</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="xp-breadcrumbbar text-center">
-                    <h4 class="page-title">Staff Management</h4>
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Service</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Staff</li>
-                    </ol>
-                </div>
-            </div>
+            <?php
+            $pageTitle = 'Staff Management';
+            $breadcrumb = 'Staff';
+            include __DIR__ . '/../layout/navbar.php';
+            ?>
 
             <!-- Main Content -->
             <div class="main-content">
@@ -74,9 +116,8 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title">Manage Staff</h5>
-                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addStaffModal" style="gap: 6px; font-weight: 500; font-size: 1rem; padding: 8px 18px; border-radius: 6px;">
-                                    <span class="material-icons mr-1" style="font-size: 1.3em;">person_add</span>
-                                    <span>Add New Staff</span>
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addStaffModal">
+                                    <span class="material-icons mr-2">person_add</span> Add New Staff
                                 </button>
                             </div>
                             <div class="card-body">
@@ -95,44 +136,7 @@
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-
-                                            <tr>
-                                                <td>1</td>
-                                                <td>Era Dumangcas</td>
-                                                <td>eradumangcas</td>
-                                                <td>era.dumangcas@email.com</td>
-                                                <td>Technician</td>
-                                                <td><span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span></td>
-                                                <td>2025-06-01</td>
-                                                <td>2025-06-30 09:15</td>
-                                                <td>
-                                                    <a href="#" class="edit-staff" data-id="1" data-toggle="modal" data-target="#editStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-staff" data-id="1" data-toggle="modal" data-target="#deleteStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>Ren Indino</td>
-                                                <td>renindino</td>
-                                                <td>ren.indino@email.com</td>
-                                                <td>Cashier</td>
-                                                <td><span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span></td>
-                                                <td>2025-05-15</td>
-                                                <td>2025-06-20 14:30</td>
-                                                <td>
-                                                    <a href="#" class="edit-staff" data-id="2" data-toggle="modal" data-target="#editStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#" class="delete-staff" data-id="2" data-toggle="modal" data-target="#deleteStaffModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
+                                        <tbody id="staffsTableBody">
 
                                         </tbody>
                                     </table>
@@ -145,42 +149,58 @@
 
             <!-- Add Staff Modal -->
             <div class="modal fade" id="addStaffModal">
-                <div class="modal-dialog">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
-
-                        <form>
+                        <form method="post" id="addStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <div class="form-group">
-                                    <label>Full Name</label>
-                                    <input type="text" name="full_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Username</label>
-                                    <input type="text" name="username" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" name="email" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Role</label>
-                                    <select name="role" class="form-control" required>
-                                        <option value="">Select Role</option>
-                                        <option value="Technician">Technician</option>
-                                        <option value="Cashier">Cashier</option>
-                                        <option value="Manager">Manager</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Status</label>
-                                    <select name="status" class="form-control" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                    </select>
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Full Name</label>
+                                                <input type="text" name="fullname" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Username</label>
+                                                <input type="text" name="username" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Email</label>
+                                                <input type="email" name="email" class="form-control" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Role</label>
+                                                <select name="role" class="form-control" required>
+                                                    <option value="">Select Role</option>
+                                                    <option value="Technician">Technician</option>
+                                                    <option value="Cashier">Cashier</option>
+                                                    <option value="Manager">Manager</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Password</label>
+                                                <input type="password" name="password1" id="passwordInput" class="form-control password-field" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Confirm Password</label>
+                                                <input type="password" name="password" id="confirmPasswordInput" class="form-control password-field" required>
+                                                <div id="passwordError" class="password-error-message">Password do not match!</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" class="form-control" required>
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -194,43 +214,73 @@
 
             <!-- Edit Staff Modal -->
             <div class="modal fade" id="editStaffModal">
-                <div class="modal-dialog">
+                <div class="modal-dialog" style="max-width: 900px; width: 90%;">
                     <div class="modal-content">
-
-                        <form>
+                        <form method="post" id="editStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Edit Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="staff_id" id="edit_staff_id">
-                                <div class="form-group">
-                                    <label>Full Name</label>
-                                    <input type="text" name="full_name" id="edit_full_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Username</label>
-                                    <input type="text" name="username" id="edit_username" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" name="email" id="edit_email" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Role</label>
-                                    <select name="role" id="edit_role" class="form-control" required>
-                                        <option value="">Select Role</option>
-                                        <option value="Technician">Technician</option>
-                                        <option value="Cashier">Cashier</option>
-                                        <option value="Manager">Manager</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Status</label>
-                                    <select name="status" id="edit_status" class="form-control" required>
-                                        <option value="Active">Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                    </select>
+                                <div class="container-fluid">
+                                    <input type="hidden" name="staff_id" id="edit_staff_id">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Full Name</label>
+                                                <input type="text" name="fullname" id="edit_full_name" class="form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Username</label>
+                                                <input type="text" name="username" id="edit_username" class="form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Email</label>
+                                                <input type="email" name="email" id="edit_email" class="form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Role</label>
+                                                <select name="role" id="edit_role" class="form-control">
+                                                    <option value="">Select Role</option>
+                                                    <option value="Technician">Technician</option>
+                                                    <option value="Cashier">Cashier</option>
+                                                    <option value="Manager">Manager</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 d-flex flex-column justify-content-start">
+                                            <div style="height: 34px;"></div>
+                                            <div class="form-group">
+                                                <div class="form-check d-flex align-items-center" style="min-height: 40px;">
+                                                    <input type="checkbox" id="changePasswordCheckbox" class="form-check-input" style="margin-bottom:0; margin-right:10px;">
+                                                    <label for="changePasswordCheckbox" class="form-check-label mb-0" style="min-width: 120px;">Change Password</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group" id="passwordFieldGroup" style="display: none;">
+                                                <div class="form-group">
+                                                    <label>Current Password</label>
+                                                    <input type="password" name="current_password" id="edit_current_password" class="form-control password-field">
+                                                    <div id="editCurrentPasswordError" class="password-error-message" style="display:none;"></div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>New Password</label>
+                                                    <input type="password" name="password1" id="edit_password1" class="form-control password-field">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Confirm New Password</label>
+                                                    <input type="password" name="password" id="edit_password" class="form-control password-field">
+                                                    <div id="editPasswordError" class="password-error-message">Password do not match!</div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Status</label>
+                                                <select name="status" id="edit_status" class="form-control">
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -247,7 +297,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
 
-                        <form>
+                        <form method="post" id="deleteStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Staff Member</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -255,7 +305,6 @@
                             <div class="modal-body">
                                 <input type="hidden" name="staff_id" id="delete_staff_id">
                                 <p>Are you sure you want to delete this staff member?</p>
-                                <p class="text-warning"><small>This action cannot be undone.</small></p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -267,13 +316,7 @@
             </div>
 
             <!-- Footer -->
-            <footer class="footer">
-                <div class="container-fluid">
-                    <div class="footer-in">
-                        <p class="mb-0">2025 Repair Service - Ranes, Angelo C., Palen, Andrew E., Omega, Angel Andrea B.</p>
-                    </div>
-                </div>
-            </footer>
+            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 
@@ -282,8 +325,192 @@
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
 
+    <!--validate password-->
+    <script>
+        const PasswordValidator = {
+            init(formSelector, options = {}) {
+                this.form = document.querySelector(formSelector);
+                if (!this.form) return;
+
+                const defaults = {
+                    passwordField: 'input[name="password1"]',
+                    confirmField: 'input[name="password"]',
+                    errorElementId: 'passwordError',
+                    isOptional: false,
+                    checkboxSelector: null
+                };
+
+                this.config = {
+                    ...defaults,
+                    ...options
+                };
+
+                this.passwordInput = this.form.querySelector(this.config.passwordField);
+                this.confirmPasswordInput = this.form.querySelector(this.config.confirmField);
+                this.errorElement = document.getElementById(this.config.errorElementId);
+
+                if (this.config.checkboxSelector) {
+                    this.checkbox = document.querySelector(this.config.checkboxSelector);
+                    this.passwordFieldGroup = document.querySelector('#passwordFieldGroup');
+
+                    this.checkbox.addEventListener('change', () => {
+                        this.togglePasswordFields();
+                    });
+                }
+
+                this.setupEvents();
+            },
+
+            setupEvents() {
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if (input) {
+                        input.addEventListener('input', () => this.checkLiveMatch());
+                    }
+                });
+
+                this.form.addEventListener('submit', (e) => {
+                    if (!this.validate()) {
+                        e.preventDefault();
+                        this.showError();
+                    }
+                });
+
+            },
+
+            togglePasswordFields() {
+                const isChecked = this.checkbox.checked;
+                this.passwordFieldGroup.style.display = isChecked ? 'block' : 'none';
+
+                if (this.passwordInput) this.passwordInput.required = isChecked;
+                if (this.confirmPasswordInput) this.confirmPasswordInput.required = isChecked;
+
+                if (!isChecked) {
+                    if (this.passwordInput) this.passwordInput.value = '';
+                    if (this.confirmPasswordInput) this.confirmPasswordInput = '';
+
+                    this.resetValidationState();
+                }
+            },
+
+            validate() {
+                if (this.config.isOptional && this.checkbox && !this.checkbox.checked) {
+                    return true;
+                }
+
+                if (!this.passwordInput || !this.confirmPasswordInput) {
+                    return true;
+                }
+
+                if (this.config.isOptional && this.passwordInput.value === '' && this.confirmPasswordInput.value === '') {
+                    return true;
+                }
+
+                const isValid = this.passwordInput.value === this.confirmPasswordInput.value;
+                this.setValidState(isValid);
+                return isValid;
+
+            },
+
+            checkLiveMatch() {
+                if (!this.passwordInput || !this.confirmPasswordInput || (this.config.isOptional && this.checkbox && !this.checkbox.checked)) {
+                    return;
+                }
+
+                const password1 = this.passwordInput.value;
+                const password2 = this.confirmPasswordInput.value;
+
+                if (this.config.isOptional && password1 === '' && password2 === '') {
+                    this.errorElement.style.display = 'none';
+                    this.setValidState(true);
+                    return;
+                }
+
+                const isValid = password1 === password2;
+                this.setValidState(isValid);
+                if (this.errorElement) {
+                    this.errorElement.style.display = isValid ? 'none' : 'block';
+                }
+            },
+
+            showError() {
+                if (this.errorElement) {
+                    this.errorElement.style.display = 'block';
+                }
+                this.setValidState(false);
+            },
+
+            setValidState(isValid) {
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if (input) {
+                        input.classList.toggle('error', !isValid);
+                        input.classList.toggle('success', isValid);
+                    }
+                });
+            },
+
+            resetValidationState() {
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if (input) {
+                        input.classList.remove('error', 'success');
+                    }
+                });
+                if (this.errorElement) {
+                    this.errorElement.style.display = 'none';
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const addStaffValidator = Object.create(PasswordValidator);
+            const editStaffValidator = Object.create(PasswordValidator);
+
+            addStaffValidator.init('#addStaffForm', {
+                passwordField: '#addStaffForm input[name="password1"]',
+                confirmField: '#addStaffForm input[name="password"]',
+                errorElementId: 'passwordError',
+                isOptional: false
+            });
+
+            editStaffValidator.init('#editStaffForm', {
+                passwordField: '#editStaffForm input[name="password1"]',
+                confirmField: '#editStaffForm input[name="password"]',
+                errorElementId: 'editPasswordError',
+                isOptional: true,
+                checkboxSelector: '#changePasswordCheckbox'
+            });
+
+            $('#editStaffModal').on('show.bs.modal', function() {
+                $('#changePasswordCheckbox').prop('checked', false);
+                $('#passwordFieldGroup').hide();
+                $('#edit_password1, #edit_password').val('').removeClass('error success');
+                $('#editPasswordError').hide();
+            });
+        });
+    </script>
+
     <script type="text/javascript">
+        const API_BASE_URL = '../../RepairSystem/backend/api/staff_api.php';
+
+        function showAlert(type, message) {
+            $('.alert-notification').remove();
+
+            const alertHtml = `
+                <div class="alert-notification alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            `;
+
+            $('body').prepend(alertHtml);
+
+            setTimeout(() => {
+                $('.alert-notification').alert('close');
+            }, 5000);
+        }
+
         $(document).ready(function() {
+            loadStaffs();
+
             $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
@@ -293,30 +520,309 @@
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
-            $('.edit-staff').click(function() {
-                // Sample static data for demonstration
-                const sampleStaff = {
-                    staff_id: 1,
-                    full_name: 'Era Dumangcas',
-                    username: 'eradumangcas',
-                    email: 'era.dumangcas@email.com',
-                    role: 'Technician',
-                    status: 'Active'
-                };
-                $('#edit_staff_id').val(sampleStaff.staff_id);
-                $('#edit_full_name').val(sampleStaff.full_name);
-                $('#edit_username').val(sampleStaff.username);
-                $('#edit_email').val(sampleStaff.email);
-                $('#edit_role').val(sampleStaff.role);
-                $('#edit_status').val(sampleStaff.status);
+            //checkbox change password
+            $('#changePasswordCheckbox').change(function() {
+                $('#passwordFieldGroup').toggle(this.checked);
             });
 
-            // Set data for delete staff modal
-            $('.delete-staff').click(function() {
-                $('#delete_staff_id').val($(this).data('id'));
+            $('#editStaffModal').on('show.bs.modal', function() {
+                $('#changePasswordCheckbox').prop('checked', false);
+                $('#passwordFieldGroup').hide();
+            });
+
+
+            function loadStaffs() {
+                console.log("Attempting to load staffs from:", API_BASE_URL);
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=getAllStaffs',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log("Full API Response:", response);
+
+                        let staffs = [];
+                        let message = 'No staffs found';
+
+                        if (response && response.success) {
+                            if (response.data && response.data.success && Array.isArray(response.data.data)) {
+                                staffs = response.data.data;
+                                message = response.data.message || 'Staffs loaded successfully';
+                            } else if (Array.isArray(response.data)) {
+                                staffs = response.data;
+                                message = response.message || 'Staffs loaded successfully';
+                            } else {
+                                console.warn("Unexpected response format:", response);
+                                message = 'Unexpected data format received';
+                            }
+
+                            if (staffs.length === 0) {
+                                console.warn(message);
+                            }
+                            renderStaffs(staffs);
+                        } else {
+                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
+
+                            console.error("API Error:", errorMsg);
+                            $('#staffsTableBody').html(
+                                '<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>'
+                            );
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.erroor("AJAX Error:", status, error);
+                        $('#staffsTableBody').html(
+                            '<tr><td colspan="10">Failed to load data. Check console.</td></tr>'
+                        );
+                    }
+                });
+            }
+
+            function renderStaffs(staffs) {
+                console.log("Rendering staffs:", staffs);
+
+                const $tableBody = $('#staffsTableBody');
+                $tableBody.empty();
+
+                if (!Array.isArray(staffs)) {
+                    console.error("Invalid staff data - expected array:", staffs);
+                    $tableBody.html('<tr><td colspan="10">Error: Invalid data format</td></tr>');
+                    return;
+                }
+
+                if (staffs.length === 0) {
+                    $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
+                    return;
+                }
+
+                try {
+                    const html = staffs.map(staff => {
+                        let statusText = staff.Status || '';
+                        let statusSpan = '';
+                        if (statusText.toLowerCase() === 'active') {
+                            statusSpan = '<span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span>';
+                        } else if (statusText.toLowerCase() === 'inactive') {
+                            statusSpan = '<span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span>';
+                        } else {
+                            statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
+                        }
+                        return `
+                            <tr>
+                                <td>${staff.StaffID || ''}</td>
+                                <td>${staff.Fullname || ''}</td>
+                                <td>${staff.Username || ''}</td>
+                                <td>${staff.Email || ''}</td>
+                                <td>${staff.Role || ''}</td>
+                                <td>${statusSpan}</td>
+                                <td>${staff.Date_Created || ''}</td>
+                                <td>${staff.Last_Login || ''}</td>
+                                <td>
+                                    <span>
+                                        <a href="#" class="edit-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#editStaffModal">
+                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                        </a>
+                                        <a href="#" class="delete-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#deleteStaffModal">
+                                            <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
+                                        </a>
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    $('#staffsTableBody').html(html);
+                    bindStaffsEvents();
+                } catch (error) {
+                    console.error("Error rendering staffs:", error);
+                    $tableBody.html('<tr><td colspan="10">Error displaying staff data</td></tr>');
+                }
+            }
+
+            function bindStaffsEvents() {
+                //edit staffs
+                $('.edit-staff').click(function() {
+                    const staffId = $(this).data('id');
+
+                    $.ajax({
+                        url: API_BASE_URL + '?action=getStaffsById&id=' + staffId,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response && response.success) {
+                                $('#edit_staff_id').val(response.data.StaffID);
+                                $('#edit_full_name').val(response.data.Fullname);
+                                $('#edit_username').val(response.data.Username);
+                                $('#edit_email').val(response.data.Email);
+                                $('#edit_role').val(response.data.Role);
+                                $('#edit_status').val(response.data.Status);
+                            }
+                        }
+                    });
+                });
+
+                //delete staff
+                $('.delete-staff').click(function() {
+                    $('#delete_staff_id').val($(this).data('id'));
+                    $('#deleteStaffModal').modal('show');
+                });
+            }
+
+            $.fn.serializeObject = function() {
+                const arr = $(this).serializeArray();
+                const obj = {};
+                for (let item of arr) {
+                    obj[item.name] = item.value;
+                }
+                return obj;
+            }
+
+            //add staff
+            $('#addStaffForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = $(this).serializeArray().reduce((obj, item) => {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=addStaff',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#addStaffModal').modal('hide');
+                            $('#addStaffForm')[0].reset();
+                            loadStaffs();
+                            showAlert('success', 'Staffs added successfully');
+                        } else {
+                            alert('Error adding parts: ' + (response?.message) || 'Unknown error');
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            //edit staff
+            $('#editStaffForm').submit(function(e) {
+                e.preventDefault();
+
+                // Reset error states
+                $('#edit_current_password').removeClass('error');
+                $('#editCurrentPasswordError').hide();
+                $('#editPasswordError').hide();
+
+                if ($('#changePasswordCheckbox').is(':checked')) {
+                    const newPassword1 = $('#edit_password1').val();
+                    const newPassword2 = $('#edit_password').val();
+                    const currentPassword = $('#edit_current_password').val();
+
+                    //verify current password via API
+                    $.ajax({
+                        url: API_BASE_URL + '?action=verifyCurrentPassword',
+                        type: 'POST',
+                        data: JSON.stringify({
+                            staff_id: $('#edit_staff_id').val(),
+                            currentPassword: currentPassword
+                        }),
+                        contentType: 'application/json',
+                        success: function(response) {
+                            if (response && response.success) {
+                                if (newPassword1 !== newPassword2) {
+                                    $('#editPasswordError').text('Passwords do not match!').show();
+                                    $('#edit_password1, #edit_password').addClass('error').removeClass('success');
+                                    return;
+                                }
+                                submitStaffUpdate();
+                            } else {
+                                $('#edit_current_password').addClass('error').removeClass('success');
+                                $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                                $('#editPasswordError').hide();
+                                $('#edit_current_password').focus();
+                            }
+                        },
+                        error: function(xhr) {
+                            $('#edit_current_password').addClass('error').removeClass('success');
+                            $('#editCurrentPasswordError').text('Current password is incorrect').show();
+                            $('#editPasswordError').hide();
+                        }
+                    });
+                } else {
+                    //no password change requested proceed with update
+                    submitStaffUpdate();
+                }
+            });
+
+            function submitStaffUpdate() {
+                let formData = {};
+
+                formData.staff_id = $('#edit_staff_id').val();
+                formData.fullname = $('#edit_full_name').val();
+                formData.username = $('#edit_username').val();
+                formData.email = $('#edit_email').val();
+                formData.role = $('#edit_role').val();
+                formData.status = $('#edit_status').val();
+
+                //add password data if checkbox is checked
+                if ($('#changePasswordCheckbox').is(':checked')) {
+                    formData.currentPassword = $('#edit_current_password').val();
+                    formData.password = $('#edit_password').val(); //this becomes the new password
+                }
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updateStaff',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#editStaffModal').modal('hide');
+                            $('#editStaffForm')[0].reset();
+                            $('#changePasswordCheckbox').prop('checked', false);
+                            $('#passwordFieldGroup').hide();
+                            loadStaffs();
+                            showAlert('success', 'Staff updated successfully');
+                        } else {
+                            alert('Error: ' + (response.message) || 'Unkown error');
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            }
+
+            //delete staff
+            $('#deleteStaffForm').submit(function(e) {
+                e.preventDefault();
+                const staffId = $('#delete_staff_id').val();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=deleteStaff&id=' + staffId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#deleteStaffModal').modal('hide');
+                            $('#deleteStaffForm')[0].reset();
+                            loadStaffs();
+                            showAlert('success', 'Staff deleted successfully');
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
             });
         });
     </script>
+
+
 </body>
 
 </html>
