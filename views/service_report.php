@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Service Report</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -18,20 +19,30 @@
             border-radius: 8px;
             transition: background 0.2s, border 0.2s, box-shadow 0.2s;
         }
-        .icon-btn:hover, .icon-btn:focus {
+
+        .icon-btn:hover,
+        .icon-btn:focus {
             background: #f8f9fa;
             border-color: #bdbdbd;
-            box-shadow: 0 2px 8px rgba(53,59,72,0.10);
+            box-shadow: 0 2px 8px rgba(53, 59, 72, 0.10);
         }
+
         .blink-badge {
             animation: blink-badge 1.2s infinite alternate;
         }
+
         @keyframes blink-badge {
-            0% { opacity: 1; }
-            100% { opacity: 0.5; }
+            0% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -41,10 +52,10 @@
 
         <div id="content">
             <!-- Top Navbar -->
-            <?php 
-                $pageTitle = 'Service Report';
-                $breadcrumb = 'Service Report';
-                include __DIR__ . '/../layout/navbar.php'; 
+            <?php
+            $pageTitle = 'Service Report';
+            $breadcrumb = 'Service Report';
+            include __DIR__ . '/../layout/navbar.php';
             ?>
 
             <!-- Main Content -->
@@ -405,7 +416,7 @@
     <script type="text/javascript">
         $(document).ready(function() {
             // Toggle Sidebar
-            $(".xp-menubar").on('click',function() {
+            $(".xp-menubar").on('click', function() {
                 $("#sidebar").toggleClass('active');
                 $("#content").toggleClass('active');
             });
@@ -428,7 +439,7 @@
                 updateRemoveButtons();
             });
             $(document).on('click', '.remove-part', function() {
-                if($('.parts-row').length > 1) {
+                if ($('.parts-row').length > 1) {
                     $(this).closest('.parts-row').remove();
                     updateRemoveButtons();
                 }
@@ -446,4 +457,5 @@
         });
     </script>
 </body>
+
 </html>

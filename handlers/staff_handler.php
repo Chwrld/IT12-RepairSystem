@@ -11,23 +11,23 @@ class StaffHandler {
     }
 
     public function getAllStaff() {
-        $query = "SELECT StaffID, CONCAT(First_name, ' ', Last_name) as FullName, First_name, Last_name, Role FROM " . $this->table_name;
+        $query = "SELECT StaffID, Fullname, Role FROM " . $this->table_name;
         $result = $this->conn->query($query);
         return $result;
     }
 
     public function getTechnicians() {
-        $query = "SELECT StaffID, CONCAT(First_name, ' ', Last_name) as FullName 
+        $query = "SELECT StaffID, Fullname 
                 FROM " . $this->table_name . " 
                 WHERE Role = 'Technician'";
         $result = $this->conn->query($query);
         return $result;
     }
 
-    public function addStaff($first_name, $last_name, $role) {
-        $query = "INSERT INTO " . $this->table_name . " (First_name, Last_name, Role) VALUES (?, ?, ?)";
+    public function addStaff($fullname, $role) {
+        $query = "INSERT INTO " . $this->table_name . " (Fullname, Role) VALUES (?, ?)";
         $stmt = $this->conn->prepare($query);
-        $stmt->bind_param("sss", $first_name, $last_name, $role);
+        $stmt->bind_param("ss", $fullname, $role);
         
         if($stmt->execute()) {
             return $this->conn->insert_id;
@@ -35,10 +35,10 @@ class StaffHandler {
         return false;
     }
 
-    public function updateStaff($id, $first_name, $last_name, $role) {
-        $query = "UPDATE " . $this->table_name . " SET First_name=?, Last_name=?, Role=? WHERE StaffID=?";
+    public function updateStaff($id, $fullname, $role) {
+        $query = "UPDATE " . $this->table_name . " SET Fullname=?, Role=? WHERE StaffID=?";
         $stmt = $this->conn->prepare($query);
-        $stmt->bind_param("sssi", $first_name, $last_name, $role, $id);
+        $stmt->bind_param("ssi", $fullname, $role, $id);
         
         if($stmt->execute()) {
             return true;

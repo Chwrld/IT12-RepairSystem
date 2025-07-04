@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Staff Management</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -15,70 +16,82 @@
 
 <style>
     .actions-col {
-            min-width: 180px; /* Adjust as needed */
-        }
-        .actions-col a {
-            display: inline-block;
-            margin-right: 8px;
-            vertical-align: middle;
-        }
-        .actions-col a:last-child {
-            margin-right: 0;
+        min-width: 180px;
+        /* Adjust as needed */
+    }
+
+    .actions-col a {
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .actions-col a:last-child {
+        margin-right: 0;
+    }
+
+    .alert-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        animation: slideIn 0.5s forwards;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
         }
 
-        .alert-notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            min-width: 300px;
-            animation: slideIn 0.5s forwards;
+        to {
+            transform: translateX(0);
+            opacity: 1;
         }
+    }
 
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        /* Password Validation Styles */
-        .password-field {
+    /* Password Validation Styles */
+    .password-field {
         transition: border 0.3s ease;
-        }
+    }
 
-        .password-field.success {
+    .password-field.success {
         border: 2px solid #4CAF50 !important;
-        }
+    }
 
-        .password-field.error {
+    .password-field.error {
         border: 2px solid #f44336 !important;
-        }
+    }
 
-        .password-error-message {
+    .password-error-message {
         color: #f44336;
         font-size: 0.85rem;
         margin-top: 0.25rem;
         display: none;
-        }
+    }
 
-        /* Status badge styles */
-        .status-badge {
-            display: inline-block;
-            padding: 0.25em 1em;
-            border-radius: 999px;
-            font-size: 0.95em;
-            font-weight: 500;
-            color: #fff;
-            background: #888;
-            min-width: 70px;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-        .status-active {
-            background: #28a745 !important;
-        }
-        .status-inactive {
-            background: #dc3545 !important;
-        }
+    /* Status badge styles */
+    .status-badge {
+        display: inline-block;
+        padding: 0.25em 1em;
+        border-radius: 999px;
+        font-size: 0.95em;
+        font-weight: 500;
+        color: #fff;
+        background: #888;
+        min-width: 70px;
+        text-align: center;
+        letter-spacing: 1px;
+    }
+
+    .status-active {
+        background: #28a745 !important;
+    }
+
+    .status-inactive {
+        background: #dc3545 !important;
+    }
 </style>
 
 <body>
@@ -90,10 +103,10 @@
 
         <div id="content">
             <!-- Top Navbar -->
-            <?php 
-                $pageTitle = 'Staff Management';
-                $breadcrumb = 'Staff';
-                include __DIR__ . '/../layout/navbar.php'; 
+            <?php
+            $pageTitle = 'Staff Management';
+            $breadcrumb = 'Staff';
+            include __DIR__ . '/../layout/navbar.php';
             ?>
 
             <!-- Main Content -->
@@ -124,7 +137,7 @@
                                             </tr>
                                         </thead>
                                         <tbody id="staffsTableBody">
-                                          
+
                                         </tbody>
                                     </table>
                                 </div>
@@ -257,7 +270,7 @@
                                                     <label>Confirm New Password</label>
                                                     <input type="password" name="password" id="edit_password" class="form-control password-field">
                                                     <div id="editPasswordError" class="password-error-message">Password do not match!</div>
-                                                </div>  
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label>Status</label>
@@ -283,7 +296,7 @@
             <div class="modal fade" id="deleteStaffModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        
+
                         <form method="post" id="deleteStaffForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Delete Staff Member</h4>
@@ -317,7 +330,7 @@
         const PasswordValidator = {
             init(formSelector, options = {}) {
                 this.form = document.querySelector(formSelector);
-                if(!this.form) return;
+                if (!this.form) return;
 
                 const defaults = {
                     passwordField: 'input[name="password1"]',
@@ -327,16 +340,19 @@
                     checkboxSelector: null
                 };
 
-                this.config = {...defaults, ...options};
+                this.config = {
+                    ...defaults,
+                    ...options
+                };
 
                 this.passwordInput = this.form.querySelector(this.config.passwordField);
                 this.confirmPasswordInput = this.form.querySelector(this.config.confirmField);
                 this.errorElement = document.getElementById(this.config.errorElementId);
 
-                if(this.config.checkboxSelector) {
+                if (this.config.checkboxSelector) {
                     this.checkbox = document.querySelector(this.config.checkboxSelector);
                     this.passwordFieldGroup = document.querySelector('#passwordFieldGroup');
-                    
+
                     this.checkbox.addEventListener('change', () => {
                         this.togglePasswordFields();
                     });
@@ -347,13 +363,13 @@
 
             setupEvents() {
                 [this.passwordInput, this.confirmPasswordInput].forEach(input => {
-                    if(input) {
+                    if (input) {
                         input.addEventListener('input', () => this.checkLiveMatch());
                     }
                 });
 
                 this.form.addEventListener('submit', (e) => {
-                    if(!this.validate()) {
+                    if (!this.validate()) {
                         e.preventDefault();
                         this.showError();
                     }
@@ -365,45 +381,45 @@
                 const isChecked = this.checkbox.checked;
                 this.passwordFieldGroup.style.display = isChecked ? 'block' : 'none';
 
-                if(this.passwordInput) this.passwordInput.required = isChecked;
-                if(this.confirmPasswordInput) this.confirmPasswordInput.required = isChecked;
+                if (this.passwordInput) this.passwordInput.required = isChecked;
+                if (this.confirmPasswordInput) this.confirmPasswordInput.required = isChecked;
 
-                if(!isChecked) {
-                    if(this.passwordInput) this.passwordInput.value = '';
-                    if(this.confirmPasswordInput) this.confirmPasswordInput = '';
+                if (!isChecked) {
+                    if (this.passwordInput) this.passwordInput.value = '';
+                    if (this.confirmPasswordInput) this.confirmPasswordInput = '';
 
                     this.resetValidationState();
                 }
             },
 
             validate() {
-                if(this.config.isOptional && this.checkbox && !this.checkbox.checked) {
+                if (this.config.isOptional && this.checkbox && !this.checkbox.checked) {
                     return true;
                 }
 
-                if(!this.passwordInput || !this.confirmPasswordInput) {
+                if (!this.passwordInput || !this.confirmPasswordInput) {
                     return true;
                 }
 
-                if(this.config.isOptional && this.passwordInput.value === '' && this.confirmPasswordInput.value === '') {
+                if (this.config.isOptional && this.passwordInput.value === '' && this.confirmPasswordInput.value === '') {
                     return true;
-                }    
+                }
 
-               const isValid = this.passwordInput.value === this.confirmPasswordInput.value;
-               this.setValidState(isValid);
-               return isValid;
+                const isValid = this.passwordInput.value === this.confirmPasswordInput.value;
+                this.setValidState(isValid);
+                return isValid;
 
             },
 
             checkLiveMatch() {
-                if(!this.passwordInput || !this.confirmPasswordInput || (this.config.isOptional && this.checkbox && !this.checkbox.checked)) {
+                if (!this.passwordInput || !this.confirmPasswordInput || (this.config.isOptional && this.checkbox && !this.checkbox.checked)) {
                     return;
                 }
 
                 const password1 = this.passwordInput.value;
                 const password2 = this.confirmPasswordInput.value;
 
-                if(this.config.isOptional && password1 === '' && password2 === '') {
+                if (this.config.isOptional && password1 === '' && password2 === '') {
                     this.errorElement.style.display = 'none';
                     this.setValidState(true);
                     return;
@@ -411,34 +427,34 @@
 
                 const isValid = password1 === password2;
                 this.setValidState(isValid);
-                if(this.errorElement) {
+                if (this.errorElement) {
                     this.errorElement.style.display = isValid ? 'none' : 'block';
                 }
             },
 
             showError() {
-                if(this.errorElement) {
+                if (this.errorElement) {
                     this.errorElement.style.display = 'block';
                 }
                 this.setValidState(false);
             },
 
             setValidState(isValid) {
-              [this.passwordInput, this.confirmPasswordInput].forEach(input => {
-                if(input) {
-                    input.classList.toggle('error', !isValid);
-                    input.classList.toggle('success', isValid);
-                }
-              });
+                [this.passwordInput, this.confirmPasswordInput].forEach(input => {
+                    if (input) {
+                        input.classList.toggle('error', !isValid);
+                        input.classList.toggle('success', isValid);
+                    }
+                });
             },
 
             resetValidationState() {
                 [this.passwordInput, this.confirmPasswordInput].forEach(input => {
-                    if(input) {
+                    if (input) {
                         input.classList.remove('error', 'success');
                     }
                 });
-                if(this.errorElement) {
+                if (this.errorElement) {
                     this.errorElement.style.display = 'none';
                 }
             }
@@ -495,12 +511,12 @@
         $(document).ready(function() {
             loadStaffs();
 
-            $(".xp-menubar").on('click',function(){
+            $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
             });
-            
-            $(".xp-menubar,.body-overlay").on('click',function(){
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
@@ -528,13 +544,11 @@
                         let staffs = [];
                         let message = 'No staffs found';
 
-                        if(response && response.success) {
-                            if(response.data && response.data.success && Array.isArray(response.data.data)) {
+                        if (response && response.success) {
+                            if (response.data && response.data.success && Array.isArray(response.data.data)) {
                                 staffs = response.data.data;
                                 message = response.data.message || 'Staffs loaded successfully';
-                            }
-
-                            else if(Array.isArray(response.data)) {
+                            } else if (Array.isArray(response.data)) {
                                 staffs = response.data;
                                 message = response.message || 'Staffs loaded successfully';
                             } else {
@@ -542,13 +556,13 @@
                                 message = 'Unexpected data format received';
                             }
 
-                            if(staffs.length === 0) {
+                            if (staffs.length === 0) {
                                 console.warn(message);
                             }
                             renderStaffs(staffs);
                         } else {
                             const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
-                        
+
                             console.error("API Error:", errorMsg);
                             $('#staffsTableBody').html(
                                 '<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>'
@@ -570,13 +584,13 @@
                 const $tableBody = $('#staffsTableBody');
                 $tableBody.empty();
 
-                if(!Array.isArray(staffs)) {
+                if (!Array.isArray(staffs)) {
                     console.error("Invalid staff data - expected array:", staffs);
                     $tableBody.html('<tr><td colspan="10">Error: Invalid data format</td></tr>');
                     return;
                 }
 
-                if(staffs.length === 0) {
+                if (staffs.length === 0) {
                     $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
                     return;
                 }
@@ -634,7 +648,7 @@
                         type: 'GET',
                         dataType: 'json',
                         success: function(response) {
-                            if(response && response.success) {
+                            if (response && response.success) {
                                 $('#edit_staff_id').val(response.data.StaffID);
                                 $('#edit_full_name').val(response.data.Fullname);
                                 $('#edit_username').val(response.data.Username);
@@ -656,7 +670,7 @@
             $.fn.serializeObject = function() {
                 const arr = $(this).serializeArray();
                 const obj = {};
-                for(let item of arr) {
+                for (let item of arr) {
                     obj[item.name] = item.value;
                 }
                 return obj;
@@ -677,7 +691,7 @@
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#addStaffModal').modal('hide');
                             $('#addStaffForm')[0].reset();
                             loadStaffs();
@@ -701,7 +715,7 @@
                 $('#editCurrentPasswordError').hide();
                 $('#editPasswordError').hide();
 
-                if($('#changePasswordCheckbox').is(':checked')) {
+                if ($('#changePasswordCheckbox').is(':checked')) {
                     const newPassword1 = $('#edit_password1').val();
                     const newPassword2 = $('#edit_password').val();
                     const currentPassword = $('#edit_current_password').val();
@@ -716,8 +730,8 @@
                         }),
                         contentType: 'application/json',
                         success: function(response) {
-                            if(response && response.success) {
-                                if(newPassword1 !== newPassword2) {
+                            if (response && response.success) {
+                                if (newPassword1 !== newPassword2) {
                                     $('#editPasswordError').text('Passwords do not match!').show();
                                     $('#edit_password1, #edit_password').addClass('error').removeClass('success');
                                     return;
@@ -753,7 +767,7 @@
                 formData.status = $('#edit_status').val();
 
                 //add password data if checkbox is checked
-                if($('#changePasswordCheckbox').is(':checked')) {
+                if ($('#changePasswordCheckbox').is(':checked')) {
                     formData.currentPassword = $('#edit_current_password').val();
                     formData.password = $('#edit_password').val(); //this becomes the new password
                 }
@@ -764,7 +778,7 @@
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#editStaffModal').modal('hide');
                             $('#editStaffForm')[0].reset();
                             $('#changePasswordCheckbox').prop('checked', false);
@@ -791,13 +805,13 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#deleteStaffModal').modal('hide');
                             $('#deleteStaffForm')[0].reset();
                             loadStaffs();
                             showAlert('success', 'Staff deleted successfully');
                         } else {
-                            alert('Error: '+ response.message);
+                            alert('Error: ' + response.message);
                         }
                     },
                     error: function(xhr) {
@@ -806,9 +820,9 @@
                 });
             });
         });
-
     </script>
 
-    
+
 </body>
-</html> 
+
+</html>
