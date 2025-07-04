@@ -8,6 +8,7 @@
     <link rel="shortcut Icon" href="img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
 <body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
@@ -47,9 +48,13 @@
                                             echo $username;
                                             ?>">
                             </div>
-                            <div class="form-group">
+                            <div class="form-group position-relative">
                                 <label for="password">Password</label>
                                 <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                                <span class="material-icons position-absolute" id="togglePassword" style="top: 38px; right: 16px; cursor: pointer; user-select: none; color: #888;">visibility_off</span>
+                            </div>
+                            <div class="d-flex justify-content-end mb-2">
+                                <a href="forgot_password.php" class="text-muted small" style="text-decoration: underline;">Forgot password?</a>
                             </div>
                             <button type="submit" class="btn btn-block mt-3" style="background: rgb(53, 59, 72); color: #fff;">Login</button>
                         </form>
@@ -60,6 +65,19 @@
     </div>
     <script src="js/jquery-3.3.1.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password');
+            const togglePassword = document.getElementById('togglePassword');
+            if (passwordInput && togglePassword) {
+                togglePassword.addEventListener('click', function() {
+                    const type = passwordInput.type === 'password' ? 'text' : 'password';
+                    passwordInput.type = type;
+                    this.textContent = type === 'password' ? 'visibility_off' : 'visibility';
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>
