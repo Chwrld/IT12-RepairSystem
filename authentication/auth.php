@@ -3,41 +3,67 @@
 session_start();
 require_once '../database/database.php';
 
-$username = $_POST['username'] ?? '';
+//input sanitization
+$username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
+
+//basic validation
+if(empty($username) || empty($password)) {
+    header('Location: ../index.php?error=auth');
+    exit();
+}
 
 $config = include('../database/database.php');
 
 try {
-    $pdo = new PDO("mysql:host={$config['host']};dbname={$config['dbname']}", 
-    $config['username'],
-    $config['password']
+    $pdo = new PDO(
+        "mysql:host={$config['host']};dbname={$config['dbname']}",
+        $config['username'],
+        $config['password']
     );
-
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+    //fetch staff including the status
     $stmt = $pdo->prepare("SELECT * FROM staff WHERE Username = ?");
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    //The [Password] & [Username] is a column from the table staff
-    if($user && password_verify($password, $user['Password'])) {
+    if($user) {
+        //check if acount is active or inactive
+        if($user['Status'] !== 'Active') {
+            header('Location: ../index.php?error=inactive');
+            exit();
+        }
 
-        $updatestmt = $pdo->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
-        $updatestmt->execute([$user['StaffID']]);
+        //verify password
+        if(password_verify($password, $user['Password'])) {
+            //regenerate session ID to prevent fixation
+            session_regenerate_id(true);
 
-        $_SESSION['user'] = [
-            'username' => $user['Username'],
-            'login_time' => time()
-        ];
-        header('Location: ../views/home.php');
-        exit();
-    } else {
-        header('Location: ../index.php?error=1');
-        exit();
+            //update last login date and time
+            $updateStmt = $pdo->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
+            $updateStmt->execute([$user['StaffID']]);
+
+            //store minimal user data in session
+            $_SESSION['user'] = [
+                'id' => $user['StaffID'],
+                'username' => $user['Username'],
+                'role' => $user['Role'],
+                'status' => $user['Status'], //track status in session
+                'login_time' => time()
+            ];
+
+            header('Location: ../views/home.php');
+            exit();
+        }
     }
+
+    //generic error dont reveal if account exists
+    header('Location: ../index.php?error=auth');
+    exit();
+
 } catch (PDOException $e) {
     error_log("Database error: " . $e->getMessage());
-    header('Location: ../index.php?error=2');
+    header('Location: ../index.php?error=db_error');
     exit();
 }

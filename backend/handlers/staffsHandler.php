@@ -61,6 +61,16 @@ class StaffsHandler {
     }
 
     public function addStaffs($fullname, $username, $email, $password, $role, $status) {
+        //check first if username exists
+        $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ?";
+        $checkStmt = $this->conn->prepare($checkQuery);
+        $checkStmt->bind_param('s', $username);
+        $checkStmt->execute();
+
+        if($checkStmt->get_result()->num_rows > 0) {
+            return $this->formatResponse(false, null, 'Username already exists.');
+        }
+
         $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
         $query = "INSERT INTO " . $this->table_name . " 
@@ -76,21 +86,41 @@ class StaffsHandler {
     }
 
     public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status) {
-       if($password !== null) {
-        $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
+       try {
+            //check if new username conflicts with others
+            $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ? AND StaffID != ?";
+            $checkStmt = $this->conn->prepare($checkQuery);
+            $checkStmt->bind_param('si', $username, $id);
+            $checkStmt->execute();
 
-        $query = "UPDATE " . $this->table_name . "  SET Fullname = ?, Username = ?, Email = ?, Password = ?, Role = ?, Status = ?
-                    WHERE StaffID = ?";
-            $stmt = $this->conn->prepare($query);
-            $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
-       } else {
-            $query = "UPDATE " . $this->table_name . "
-                SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
-                WHERE StaffID = ?";
-            $stmt = $this->conn->prepare($query);
-             $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
+            if($checkStmt->get_result()->num_rows > 0) {
+                return $this->formatResponse(false, null, 'Username already taken by another staff');
+            }
+        
+                if($password !== null) {
+                $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
+
+                $query = "UPDATE " . $this->table_name . "  SET Fullname = ?, Username = ?, Email = ?, Password = ?, Role = ?, Status = ?
+                            WHERE StaffID = ?";
+                    $stmt = $this->conn->prepare($query);
+                    $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
+            } else {
+                    $query = "UPDATE " . $this->table_name . "
+                        SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
+                        WHERE StaffID = ?";
+                    $stmt = $this->conn->prepare($query);
+                    $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
+            }
+
+            if($stmt->execute()) {
+                return $this->formatResponse(true, null, 'Staff updated successfully');
+            } else {
+                return $this->formatResponse(false, null, 'Failed to update staff');
+            }
+
+       } catch(Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
        }
-        return $stmt->execute();
     }
 
     public function verifyCurrentPassword($staffId, $currentPassword) {
