@@ -730,7 +730,7 @@
                             $('#addStaffModal').modal('hide');
                             $('#addStaffForm')[0].reset();
                             loadStaffs();
-                            showAlert('success', 'Staffs added successfully');
+                            showAlert('success', 'Staff added successfully');
                         } else {
                             alert('Error adding parts: ' + (response?.message) || 'Unknown error');
                         }

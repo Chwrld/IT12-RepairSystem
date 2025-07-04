@@ -31,7 +31,9 @@ try {
     if($user) {
         //check if acount is active or inactive
         if($user['Status'] !== 'Active') {
-            header('Location: ../index.php?error=inactive');
+            $_SESSION['login_error'] = "Your account is inactive. Please contact the manager.";
+            $_SESSION['attempted_username'] = $username;
+            header('Location: ../index.php');
             exit();
         }
 
@@ -59,7 +61,12 @@ try {
     }
 
     //generic error dont reveal if account exists
-    header('Location: ../index.php?error=auth');
+    //failed attempts with password
+    //$_SESSION['login_attempts']++;
+    $_SESSION['login_error'] = "Invalid username or password";
+    $_SESSION['attempted_username'] = $username;
+    //sleep(min(3, $_SESSION['login_attempts'])); 
+    header('Location: ../index.php');
     exit();
 
 } catch (PDOException $e) {

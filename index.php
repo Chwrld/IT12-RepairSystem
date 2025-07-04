@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
+    <?php session_start();?>
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-5">
@@ -20,14 +21,13 @@
                             
                             <div class="text-muted">Staff Login</div>
 
-                            <?php if (isset($_GET['error'])): ?>
-                                <div class="alert alert-danger mt-3"><?php
-                                    if($_GET['error'] == 1) {
-                                        echo "Invalid username or password";
-                                    } elseif ($_GET['error'] == 2) {
-                                        echo "Database error occured. Please try again later.";
-                                    }
-                                    ?></div>
+                            <?php if (isset($_SESSION['login_error'])): ?>
+                                <div class="alert alert-danger mt-3">
+                                    <?php
+                                    echo htmlspecialchars($_SESSION['login_error']);
+                                    unset($_SESSION['login_error']);
+                                    ?>
+                                </div>
                             <?php endif; ?>
 
                         </div>
@@ -35,7 +35,15 @@
                         <form action="authentication/auth.php" method="POST" autocomplete="off">
                             <div class="form-group">
                                 <label for="username">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required
+                                value="<?php 
+                                $username = '';
+                                if(isset($_SESSION['attempted_username'])) {
+                                    $username = htmlspecialchars($_SESSION['attempted_username']);
+                                    unset($_SESSION['attempted_username']);
+                                }
+                                echo $username;
+                                ?>">
                             </div>
                             <div class="form-group">
                                 <label for="password">Password</label>

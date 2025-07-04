@@ -88,7 +88,7 @@ try {
             if($result == false) {
                 sendResponse(false, null, 'Failed to add staff', 500);
             }
-            sendResponse(true, ['id' => $result], 'Staff added successfully', 201);
+            sendResponse($result['success'], $result['data'], $result['message'], $result['success'] ? 201 : 400);
             break;
 
         case 'updateStaff':
