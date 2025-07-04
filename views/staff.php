@@ -167,6 +167,8 @@
                                             <div class="form-group">
                                                 <label>Username</label>
                                                 <input type="text" name="username" class="form-control" required>
+                                                    <div id="usernameError" class="invalid-feedback" style="display:none;"></div>
+                                                    <small class="form-text text-muted">Must be unique and at least 4 characters</small>
                                             </div>
                                             <div class="form-group">
                                                 <label>Email</label>
@@ -460,6 +462,23 @@
             }
         };
 
+         const usernameValidator = {
+                init() {
+                    this.errorElement = $('#usernameError');
+                    $('input[name="username"]').on('input', this.validate.bind(this));
+                },
+
+                validate() {
+                    const username = $('input[name="username"]').val();
+                    if(username.length < 4) {
+                        this.errorElement.text('Username must be at least 4 characters').show();
+                        return false;
+                    }
+                    this.errorElement.hide();
+                    return true;
+                }
+            };
+
         document.addEventListener('DOMContentLoaded', () => {
             const addStaffValidator = Object.create(PasswordValidator);
             const editStaffValidator = Object.create(PasswordValidator);
@@ -675,6 +694,22 @@
                 }
                 return obj;
             }
+
+            //username validate
+            $('input[name="username"]').on('blur', function() {
+                const username = $(this).val();
+                if(username.length < 3) return;
+
+                $.get(API_BASE_URL + '?action=checkUsername&username=' + encodeURIComponent(username)).done(function(response) {
+                    if(response.exists) {
+                        $('#usernameError').text('Username already taken').show();
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $('#usernameError').hide();
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+            });
 
             //add staff
             $('#addStaffForm').submit(function(e) {
