@@ -7,6 +7,18 @@ class ApplianceHandler {
         $this->conn = $db;
     }
 
+    public function getAllAppliances() {
+        $query = "SELECT * FROM " . $this->table_name;
+        $result = $this->conn->query($query);
+
+        $appliances = [];
+        while($row = $result->fetch_assoc()) {
+            $appliances[] = $row;
+        }
+
+        return $appliances;
+    }
+
     public function getAppliancesByCustomerId($customerId) {
         $query = "SELECT * FROM " . $this->table_name . " WHERE CustomerID = ?";
         $stmt = $this->conn->prepare($query);

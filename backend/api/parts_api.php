@@ -38,7 +38,7 @@ try{
                 if ($result === false) {
                     sendResponse(false, null, 'Failed to retrieve the parts', 500);
                 }
-                sendResponse(true, $result, count($result). 'parts found');
+                sendResponse(true, $result, count($result). ' parts found');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }

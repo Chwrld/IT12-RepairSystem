@@ -6,7 +6,7 @@ require __DIR__.'/../../backend/handlers/Database.php';
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Header: Content-Type, Authorization");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
 function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
     http_response_code($httpCode);
@@ -38,7 +38,7 @@ try {
                 if($result === false) {
                     sendResponse(false, null, 'Failed to retrieve the staffs', 500);
                 }
-                sendResponse(true, $result, count($result) . 'staffs found');
+                sendResponse(true, $result, count($result) . ' staffs found');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }

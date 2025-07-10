@@ -46,7 +46,6 @@ class StaffsHandler {
             return $this->formatResponse(false, null, $e->getMessage());
         }
 
-        return $staffs;
     }
 
     public function getStaffsById($id) {
