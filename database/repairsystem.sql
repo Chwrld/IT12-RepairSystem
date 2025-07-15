@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 10, 2025 at 03:47 PM
+-- Generation Time: Jul 12, 2025 at 04:57 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -170,11 +170,13 @@ CREATE TABLE `servicereport` (
   `Location` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Service_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Dealer` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Complaint` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `Total_Cost` decimal(10,2) DEFAULT NULL,
   `Date_Repaired` datetime DEFAULT CURRENT_TIMESTAMP,
   `Date_Delivered` datetime DEFAULT CURRENT_TIMESTAMP,
-  `Date_Payment` datetime DEFAULT CURRENT_TIMESTAMP
+  `Date_Payment` datetime DEFAULT CURRENT_TIMESTAMP,
+  `Findings` varchar(150) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -200,7 +202,7 @@ CREATE TABLE `staff` (
 --
 
 INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
-(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-10 23:39:59'),
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-12 23:10:37'),
 (16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52'),
 (17, 'Admin Active', 'adminactivee', 'admin@email.com', '$2y$10$nANVu5BnGPM0v4eTHgE3rucUDe8uKLdhskZswutDdjSouwKf/IL1K', 'Cashier', 'Inactive', '2025-07-04 00:42:27', '2025-07-04 00:42:37'),
 (18, 'admin', 'renadmin', 'admin@email.com', '$2y$10$akx4372XiPsoB320taPKCeRUoCEnCW0EI4UzqHs2e8ui2M20vJNWS', 'Cashier', 'Active', '2025-07-04 12:20:52', '2025-07-04 12:20:52'),

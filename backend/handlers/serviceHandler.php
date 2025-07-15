@@ -17,7 +17,7 @@ class ServiceHandler {
         return [
             'success' => $success,
             'data' => $data,
-            'message' => $message ?: ($success ? 'Operation successful' : 'Operation failed') 
+            'message' => $message ?: ($success ? 'Operation successful' : 'Operation failed')
         ];
     }
 
@@ -58,23 +58,7 @@ class ServiceHandler {
         $stmt->execute();
         return $stmt->get_result()->num_rows > 0;
     }
-
-    /*private function getServiceAndApplianceDetails($reportId) {
-        $query = "SELECT sr.*,
-                    CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
-                    a.Part_No as ApplianceName,
-                    a.Category
-                    FROM " . $this->servicereport_table . " sr
-                    JOIN customer c ON sr.CustomerID = c.CustomerID
-                    JOIN appliances a ON sr.ApplianceID = a.ApplianceID 
-                    WHERE sr.ReportID = ?";
-
-        $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('i', $reportId);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        return $result->fetch_assoc();
-    }*/
+    
 
     public function getAllServices() {
         try {
@@ -94,6 +78,11 @@ class ServiceHandler {
                     ORDER BY sr.Date_In DESC"; 
 
             $result = $this->conn->query($query);
+
+            if(!$result) {
+                throw new Exception("Query failed: " . $this->conn->error);
+            }
+
             $services = [];
             while($row = $result->fetch_assoc()) {
                 $row['Date_In'] = $this->formatDate($row['Date_In'], "m/d/Y");
@@ -102,6 +91,7 @@ class ServiceHandler {
             }
             return $this->formatResponse(true, $services);
         } catch(Exception $e) {
+            error_log("getAllServices Error: " . $e->getMessage());
             return $this->formatResponse(false, null, $e->getMessage());
         }
     }
@@ -175,19 +165,17 @@ class ServiceHandler {
     public function createServiceReport($data) {
         $this->conn->begin_transaction();
         try {
-
-            //validate if customer appliance staff exists
-            if(!$this->customerExists($data['customer_id'])) {
-                throw new Exception('Customer does not exists');
+            $requiredFields =  ['customer_id', 'appliance_id', 'date_in', 'status'];
+            foreach($requiredFields as $field) {
+                if(empty($data[$field])) {
+                    throw new Exception("Missing requied field: $field");
+                }
             }
 
-            if(!$this->applianceExists($data['appliance_id'])) {
-                throw new Exception('Appliance does not exists');
-            }
-
-            if(!empty($data['staff_id']) && !$this->staffExists($data['staff_id'])) {
-                throw new Exception('Staff member does not exists');
-            } 
+            $data['date_in'] = $this->formatDate($data['date_in'] ?? '');
+            $data['date_pulled_out'] = $this->formatDate($data['date_pulled_out'] ?? '');
+            $data['date_repaired'] = $this->formatDate($data['date_repaired'] ?? '');
+            $data['date_delivered'] = $this->formatDate($data['date_delivered'] ?? '');
 
             //insert main report
             $reportQuery = "INSERT INTO " . $this->servicereport_table . 
@@ -299,14 +287,23 @@ class ServiceHandler {
             return $this->formatResponse(true, ['report_id' => $reportId], 'Service created successfully');
         } catch(Exception $e) {
             $this->conn->rollback();
-            return $this->formatResponse(false, null, $e->getMessage());
+            error_log("ServiceHandler Error: " . $e->getMessage());
+            return $this->formatResponse(false, null, 'Create Failed: ' . $e->getMessage());
         }
     }
 
 
     public function updateServiceReport($id, $data) {
+        $this->conn->begin_transaction();
+        
         try {
-            $this->conn->begin_transaction();
+            if(empty($id) || !is_numeric($id)) {
+                throw new Exception('Invalid report ID');
+            }
+
+            if(empty($data['status'])) {
+                throw new Exception('Status is required');
+            }
 
             //validate report exists
             $checkQuery = "SELECT ReportID FROM " . $this->servicereport_table . " WHERE ReportID = ?";
@@ -345,17 +342,28 @@ class ServiceHandler {
             return $this->formatResponse(true, null, 'Service report updated successfully');
         } catch(Exception $e) {
             $this->conn->rollback();
+            error_log("updateServiceReport Error: " . $e->getMessage());
             return $this->formatResponse(false, null, $e->getMessage());
         }
     }
 
 
     public function deleteServiceReport($id) {
+        $this->conn->begin_transaction();
+        
         try {
-            $this->conn->begin_transaction();
+            //verify if report exists in the database
+            $checkQuery = "SELECT ReportID FROM servicereport WHERE ReportID = ?";
+            $stmt = $this->conn->prepare($checkQuery);
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+            
+            if($stmt->get_result()->num_rows === 0) {
+                throw new Exception('Report not found');
+            }
 
             //get parts used to restore inventory
-            $partsQuery = "SELECT pu.PartId, pu.Quantity 
+            $partsQuery = "SELECT pu.PartID, pu.Quantity 
                             FROM " . $this->partsused_table . " pu 
                             JOIN " . $this->servicedetail_table . " sd  
                             ON pu.ServiceDetailID = sd.ServiceDetailID 
@@ -407,10 +415,12 @@ class ServiceHandler {
                 $this->conn->commit();
                 return $this->formatResponse(true, null, 'Service report deleted successfully');
             }
-
-            throw new Exception("Failed to delete service report: " . $deleteReportStmt->error);
+            
+            $this->conn->commit();
+            return $this->formatResponse(true, null, 'Report deleted successfully');
         } catch(Exception $e) {
             $this->conn->rollback();
+            error_log("deleteServiceReport Error: " . $e->getMessage());
             return $this->formatResponse(false, null, $e->getMessage());
         }
     }
