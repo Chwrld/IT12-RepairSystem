@@ -872,7 +872,7 @@
 
 
         function addPartRow(partData = {}) {
-            const $template = $('.parts-row').first().clone();
+            const $template = $('.parts-row').first().clone(true, true);
             $template.find('select').val('');
             $template.find('input').val('');
             $template.find('.remove-part').show();
