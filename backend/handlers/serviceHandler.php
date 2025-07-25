@@ -1,17 +1,198 @@
 <?php
 
+class Service_report {
+    public function __construct(
+        public string $customer_fullname = '',
+        public string $appliance_name = '',
+        public ?DateTime $date_in = null,
+        public string $status = '',
+        public string $dealer = '',
+        public ?DateTime $DOP = null,
+        public ?DateTime $date_pulled_out = null,
+        public string $findings = '',
+        public string $remarks = '',
+        public array $location = ['shop', 'field', 'out_wty']
+    ) {
+        $this->validate();
+    }
+
+    private function validate() {
+         if(empty($this->location)) {
+            throw new InvalidArgumentException("At least one location type must be selected");
+        }
+
+        $requiredFields = [
+            'customer_fullname' => $this->customer_fullname,
+            'appliance_name' => $this->appliance_name,
+            'date_in' => $this->date_in,
+            'status' => $this->status,
+            //'dealer' => $this->dealer,
+            'dop' => $this->DOP,
+            //'date_pulled_out' => $this->date_pulled_out,
+            //'findings' => $this->findings,
+            //'remarks' => $this->remarks
+        ];
+
+        foreach ($requiredFields as $field => $value) {
+            if(empty($value)) {
+                throw new InvalidArgumentException("Missing required fields: $field");
+            }
+        }
+
+        $this->customer_fullname = htmlspecialchars($this->customer_fullname, ENT_QUOTES, 'UTF-8');
+        $this->appliance_name = htmlspecialchars($this->appliance_name, ENT_QUOTES, 'UTF-8');
+        $this->findings = htmlspecialchars($this->findings, ENT_QUOTES, 'UTF-8');
+        $this->remarks = htmlspecialchars($this->remarks, ENT_QUOTES, 'UTF-8');
+    }
+
+    public function update($data) {
+        foreach($data as $key => $value) {
+            if(property_exists($this, $key)) {
+                $this->$key = $value;
+            }
+        }
+        $this->validate();
+    }
+}
+
+class Service_detail {
+    public function __construct(
+        public array $service_type = ['installation', 'repair', 'cleaning', 'checkup'],
+        public ?DateTime $date_repaired = null,
+        public ?DateTime $date_delivered = null,
+        public string $complaint = '',
+        public float $labor = 0.00,
+        public float $pullout_delivery = 0.00,
+        public float $parts_Totalcharge = 0.00,
+        public float $total_amount = 0.00,
+        public string $receptionist = '',
+        public string $manager = '',
+        public string $technician = '',
+        public string $released_by = '',
+        public ?DateTime $date_in = null
+    ) {
+        $this->validateBasic();
+    }
+
+    private function validateBasic() {
+        if(empty($this->service_type)) {
+            throw new InvalidArgumentException("At least one service type must be selected");
+        }
+
+        if($this->labor < 0 || $this->pullout_delivery < 0 || $this->parts_Totalcharge < 0 || $this->total_amount < 0) {
+            throw new InvalidArgumentException("Financial values cannot be negative");
+        }
+
+        $calculatedTotal = $this->labor + $this->pullout_delivery + $this->parts_Totalcharge;
+        if(abs($this->total_amount - $calculatedTotal) > 0.01) {
+            throw new InvalidArgumentException(
+                "Total amount ($this->total_amount) does not match the sum of labor ($this->labor), " .
+                "pullout delivery ($this->pullout_delivery) and total amount for parts ($this->parts_Totalcharge)"
+            );
+        }
+
+        $this->complaint = htmlspecialchars($this->complaint, ENT_QUOTES, 'UTF-8');
+        $this->receptionist = htmlspecialchars($this->receptionist, ENT_QUOTES, 'UTF-8');
+        $this->manager = htmlspecialchars($this->manager, ENT_QUOTES, 'UTF-8');
+        $this->technician = htmlspecialchars($this->technician, ENT_QUOTES, 'UTF-8');
+        $this->released_by = htmlspecialchars($this->released_by, ENT_QUOTES, 'UTF-8');
+    }
+
+    private function validate() {
+        $this->validateBasic();
+
+        if($this->date_in) {
+            if($this->date_repaired && $this->date_repaired < $this->date_in) {
+                throw new InvalidArgumentException("Date repaired must be after Date in");
+            }
+
+            if($this->date_delivered && $this->date_repaired && $this->date_delivered < $this->date_repaired) {
+                throw new InvalidArgumentException("Date delivered must be after Date repaired");
+            }
+        }
+      
+    }
+
+    public function update($data) {
+        foreach($data as $key => $value) {
+            if(property_exists($this, $key)) {
+                $this->$key = $value;
+            }
+        }
+        $this->validate();
+    } 
+}
+
+class Parts_used {
+    public function __construct(
+        public array $parts = []
+    ) {
+        $this->validate();
+    }
+
+    public function addPart(string $part_name, int $parts_quantity, float $parts_unitPrice) {
+        $this->parts[] = [
+            'part_name' => $part_name,
+            'part_quantity' => $parts_quantity,
+            'parts_unitPrice' => $parts_unitPrice,
+            'parts_total' => $parts_quantity * $parts_unitPrice
+        ];
+        $this->validate();
+    }
+
+    private function validate() {
+        foreach($this->parts as $part) {
+            if(empty($part['part_name'])) {
+                throw new InvalidArgumentException("Part name cannot be empty");
+            }
+            
+            if($part['part_quantity'] < 0) {
+                throw new InvalidArgumentException("Parts quantity cannot be negative");
+            }
+            
+            if($part['parts_unitPrice'] < 0) {
+                throw new InvalidArgumentException("Unit price cannot be negative");
+            }
+
+            if($part['parts_total'] < 0) {
+                throw new InvalidArgumentException("Total amount cannot be negative");
+            }
+
+            $calculatedTotal = $part['part_quantity'] * $part['parts_unitPrice'];
+            if (abs($part['parts_total'] - $calculatedTotal) > 0.01) {
+                throw new InvalidArgumentException(
+                    "Total amount ({$part['parts_total']}) doesn't match calculated amount ($calculatedTotal)"
+                );
+            }
+
+        }
+    }
+
+    public function update(array $data) {
+        foreach($data as $key => $value) {
+            if ($key === 'parts' && is_array($value)) {
+                $this->parts = $value;
+            }
+        }
+        $this->validate();
+    } 
+}
+
+
+
 class ServiceHandler {
     private $conn;
     private $servicereport_table = "servicereport";
     private $servicedetail_table = "servicedetail";
-    private $parts_table = "parts";
     private $partsused_table = "partsused";
-
-
+    
     public function __construct($db) {
+        if(!$db instanceof mysqli) {
+            throw new InvalidArgumentException("Invalid database connection");
+        }
         $this->conn = $db;
+        $this->conn->autocommit(false);
     }
-
 
     private function formatResponse($success, $data = null, $message = '') {
         return [
@@ -21,270 +202,23 @@ class ServiceHandler {
         ];
     }
 
+    public function createCompleteServiceReport(Service_report $report, Service_detail $detail, Parts_used $partsUsed) {
 
-    private function formatDate($date, $format = "Y-m-d") {
-        if(empty($date)) return '';
-        $datestamp = strtotime($date);
-        return date($format, $datestamp);
-    }
-
-
-    private function customerExists($customerId) {
-        $stmt = $this->conn->prepare("SELECT CustomerID FROM customer WHERE CustomerID = ?");
-        $stmt->bind_param('i', $customerId);
-        $stmt->execute();
-        return $stmt->get_result()->num_rows > 0;
-    }
-
-
-    private function applianceExists($applianceId) {
-        $stmt = $this->conn->prepare("SELECT ApplianceID FROM appliances WHERE ApplianceID = ?");
-        $stmt->bind_param('i', $applianceId);
-        $stmt->execute();
-        return $stmt->get_result()->num_rows > 0;
-    }
-
-
-    private function staffExists($staffId) {
-        $stmt = $this->conn->prepare("SELECT StaffID FROM staff WHERE StaffID = ?");
-        $stmt->bind_param('i', $staffId);
-        $stmt->execute();
-        return $stmt->get_result()->num_rows > 0;
-    }
-
-    private function partExists($partId) {
-        $stmt = $this->conn->prepare("SELECT PartID FROM parts WHERE PartID = ?");
-        $stmt->bind_param('i', $partId);
-        $stmt->execute();
-        return $stmt->get_result()->num_rows > 0;
-    }
-    
-
-    public function getAllServices() {
-        try {
-            $query = "SELECT sr.*,
-                    CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
-                    a.Part_No as ApplianceName,
-                    GROUP_CONCAT(DISTINCT sd.Service_Type) as service_types,
-                    SUM(pu.Parts_Total) as parts_total 
-                    FROM " . $this->servicereport_table . " sr 
-                    JOIN customer c ON sr.CustomerID = c.CustomerID 
-                    JOIN appliances a ON sr.ApplianceID = a.ApplianceID 
-                    LEFT JOIN " . $this->servicedetail_table . " sd 
-                    ON sr.ReportID = sd.ReportID 
-                    LEFT JOIN " . $this->partsused_table . " pu 
-                    ON sd.ServiceDetailID = pu.ServiceDetailID 
-                    GROUP BY sr.ReportID
-                    ORDER BY sr.Date_In DESC"; 
-
-            $result = $this->conn->query($query);
-
-            if(!$result) {
-                throw new Exception("Query failed: " . $this->conn->error);
-            }
-
-            $services = [];
-            while($row = $result->fetch_assoc()) {
-                $row['Date_In'] = $this->formatDate($row['Date_In'], "m/d/Y");
-                $row['Date_pulled_out'] = $this->formatDate($row['Date_pulled_out'], "m/d/Y");
-                $services[] = $row;
-            }
-            return $this->formatResponse(true, $services);
-        } catch(Exception $e) {
-            error_log("getAllServices Error: " . $e->getMessage());
-            return $this->formatResponse(false, null, $e->getMessage());
-        }
-    }
-
-    public function getServicesById($id) {
-        try {
-            //get main report info with customer and appliance details
-            $query = "SELECT sr.*,
-                        CONCAT(c.First_name, ' ', c.Last_name) as CustomerName,
-                        a.Part_No as ApplianceName,
-                        a.Category
-                        FROM " . $this->servicereport_table . " sr 
-                        JOIN customer c ON sr.CustomerID = c.CustomerID 
-                        JOIN appliances a ON sr.ApplianceID = a.ApplianceID
-                        WHERE sr.ReportID = ?";
-            
-            $stmt = $this->conn->prepare($query);
-            $stmt->bind_param('i', $id);
-            $stmt->execute();
-            $service = $stmt->get_result()->fetch_assoc();
-
-            if(!$service) {
-                return $this->formatResponse(false, null, 'Service not found');
-            }
-
-            //get service details
-            $detailQuery = "SELECT * FROM " . $this->servicedetail_table . " WHERE ReportID = ?";
-            $detailStmt = $this->conn->prepare($detailQuery);
-            $detailStmt->bind_param('i', $id);
-            $detailStmt->execute();
-            $serviceDetails = $detailStmt->get_result()->fetch_all(MYSQLI_ASSOC);
-
-            //get parts used
-            $partsQuery = "SELECT pu.*, p.Part_no FROM " . $this->partsused_table . " pu 
-                            JOIN " . $this->parts_table . " p ON pu.PartID = p.PartID 
-                            WHERE pu.ServiceDetailID IN ( 
-                            SELECT ServiceDetailID FROM " . $this->servicedetail_table . " WHERE ReportID = ?)";
-            
-            $partsStmt = $this->conn->prepare($partsQuery);
-            $partsStmt->bind_param('i', $id);
-            $partsStmt->execute();
-            $partsUsed = $partsStmt->get_result()->fetch_all(MYSQLI_ASSOC);
-
-            //check service types
-            $service['installation'] = false;
-            $service['repair'] = false;
-            $service['cleaning'] = false;
-            $service['checkup'] = false;
-
-                foreach($serviceDetails as $detail) {
-                    if($detail['Service_Type'] === 'Installation') $service['installation'] = true;
-                    if($detail['Service_Type'] === 'Repair') $service['repair'] = true;
-                    if($detail['Service_Type'] === 'Cleaning') $service['cleaning'] = true;
-                    if($detail['Service_Type'] === 'Check-Up') $service['checkup'] = true;
-                }
-
-            $service['service_details'] = $serviceDetails;
-            $service['parts_used'] = $partsUsed;
-            $service['Date_In'] = $this->formatDate($service['Date_In'], "m/d/Y");
-            $service['Date_pulled_out'] = $this->formatDate($service['Date_pulled_out'], "m/d/Y");
-            $service['Date_Repaired'] = $this->formatDate($service['Date_Repaired'], "m/d/Y");
-            $service['Date_Delivered'] = $this->formatDate($service['Date_Delivered'], "m/d/Y");
-            
-            return $this->formatResponse(true, $service);
-        } catch(Exception $e) {
-            return $this->formatResponse(false, null, $e->getMessage());
-        }
-    }
-
-
-    public function createServiceReport($data) {
         $this->conn->begin_transaction();
+
         try {
-            $requiredFields =  ['customer_id', 'appliance_id', 'date_in', 'status'];
-            foreach($requiredFields as $field) {
-                if(empty($data[$field])) {
-                    throw new Exception("Missing requied field: $field");
-                }
+            
+            $reportId = $this->createServiceReport($report);
+
+            $this->createServiceDetails($reportId, $detail);
+
+            $this->createPartsUsed($reportId, $partsUsed);
+
+            if(!$this->conn->commit()) {
+                throw new RuntimeException("Commit failed");
             }
-
-            $data['date_in'] = $this->formatDate($data['date_in'] ?? '');
-            $data['date_pulled_out'] = $this->formatDate($data['date_pulled_out'] ?? '');
-            $data['date_repaired'] = $this->formatDate($data['date_repaired'] ?? '');
-            $data['date_delivered'] = $this->formatDate($data['date_delivered'] ?? '');
-
-            //insert main report
-            $reportQuery = "INSERT INTO " . $this->servicereport_table . 
-                            "(CustomerID, ApplianceID, Date_In, Status, Dealer, Date_pulled_out, Location, Complaint, Total_Cost, Date_Repaired, Date_Delivered, Findings)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-            $reportStmt = $this->conn->prepare($reportQuery);
-            $reportStmt->bind_param(
-                'iisssssssss',
-                $data['customer_id'],
-                $data['appliance_id'],
-                $this->formatDate($data['date_in']),
-                $data['status'],
-                $data['dealer'] ?? null,
-                $this->formatDate($data['date_pulled_out'] ?? null),
-                $data['location'] ?? 'Shop',
-                $data['complaint'] ?? null,
-                $data['total_cost'] ?? 0,
-                $this->formatDate($data['date_repaired'] ?? null),
-                $this->formatDate($data['date_delivered'] ?? null),
-                $data['findings'] ?? null
-            );
-
-            if(!$reportStmt->execute()) {
-                throw new Exception("Failed to create service report: " . $reportStmt->error);
-            }
-
-            $reportId = $this->conn->insert_id;
-
-            //insert service ddetails and handle parts
-            $serviceTypes = [];
-            if(!empty($data['installation'])) $serviceTypes[] = 'Installation';
-            if(!empty($data['repair'])) $serviceTypes[] = 'Repair';
-            if(!empty($data['cleaning'])) $serviceTypes[] = 'Cleaning';
-            if(!empty($data['checkup'])) $serviceTypes[] = "Check-Up";
-
-            foreach($serviceTypes as $type) {
-                $laborCost = 1.00; //service price
-
-                $detailQuery = "INSERT INTO " . $this->servicedetail_table . " 
-                                (ReportID, StaffID, Service_Type, Labor_Cost) 
-                                VALUES (?, ?, ?, ?)";
-
-                $detailStmt = $this->conn->prepare($detailQuery);
-                $detailStmt->bind_param(
-                    'iisd',
-                    $reportId,
-                    $data['staff_id'] ?? null,
-                    $type,
-                    $laborCost
-                );
-
-                if(!$detailStmt->execute()) {
-                    throw new Exception("Failed to add service detail: " . $detailStmt->error);
-                }
-
-                 //only add parts for repair services
-                    if($type === 'Repair' && !empty($data['parts_used'])) {
-                        $serviceDetailID = $this->conn->insert_id;
-
-                        foreach($data['parts_used'] as $part) {
-                            if(!$this->partExists($part['part_id'])) {
-                                throw new Exception("Part iD {$part['part_id']} does not exists");
-                            }
-
-                            $partsTotal = $part['quantity'] * $part['price'];
-
-                            $partsQuery = "INSERT INTO " . $this->partsused_table . " 
-                                            (ServiceDetailID, PartID, Quantity, Parts_Total) 
-                                            VALUES (?, ?, ?, ?)";
-                                            
-                            $partsStmt = $this->conn->prepare($partsQuery);
-                            $partsStmt->bind_param(
-                                'iiid', 
-                                $serviceDetailID,
-                                $part['part_id'],
-                                $part['quantity'],
-                                $partsTotal
-                            );
-
-                            if(!$partsStmt->execute()) {
-                                throw new Exception("Failed to add parts used: " . $partsStmt->error);
-                            }
-
-                            $checkStock = $this->conn->prepare("SELECT Quantity_Stock FROM parts WHERE PartID = ?");
-                            $checkStock->bind_param('i', $part['part_id']);
-                            $checkStock->execute();
-                            $stock = $checkStock->get_result()->fetch_assoc();
-
-                            if($stock['Quantity_Stock'] < $part['quantity']) {
-                                throw new Exception("Insufficient stock for part ID {$part['part_id']}");
-                            }
-
-                            //update inventory
-                            $updateQuery = "UPDATE " . $this->parts_table . " 
-                                            SET  Quantity_Stock = Quantity_Stock - ? 
-                                            WHERE PartID = ?";
-
-                                $updateStmt = $this->conn->prepare($updateQuery);
-                                $updateStmt->bind_param('ii', $part['quantity'], $part['part_id']);
-
-                                if(!$updateStmt->execute()) {
-                                    throw new Exception("Failed to update parts inventory: " . $updateStmt->error);
-                                }
-                        }
-                    }
-            }
-            $this->conn->commit();
-            return $this->formatResponse(true, ['report_id' => $reportId], 'Service created successfully');
+            return $this->formatResponse(true, $reportId, 'Service report created successfully');
+                                                                            
         } catch(Exception $e) {
             $this->conn->rollback();
             error_log("ServiceHandler Error: " . $e->getMessage());
@@ -292,159 +226,359 @@ class ServiceHandler {
         }
     }
 
-
-    public function updateServiceReport($id, $data) {
-        $this->conn->begin_transaction();
-        
-        try {
-            if(empty($id) || !is_numeric($id)) {
-                throw new Exception('Invalid report ID');
+        private function createServiceReport(Service_report $report) {
+            if($report->date_pulled_out && $report->date_pulled_out < $report->date_in) {
+                throw new InvalidArgumentException("Pull out date cannot be before date in");
             }
 
-            if(empty($data['status'])) {
-                throw new Exception('Status is required');
-            }
+            $stmt = $this->conn->prepare("
+                INSERT INTO {$this->servicereport_table} 
+                (CustomerName, ApplianceName, Date_In, Status, Dealer, DOP, Date_pulled_out, Findings, Remarks, Location)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
 
-            //validate report exists
-            $checkQuery = "SELECT ReportID FROM " . $this->servicereport_table . " WHERE ReportID = ?";
-                $checkStmt = $this->conn->prepare($checkQuery);
-                $checkStmt->bind_param('i', $id);
-                $checkStmt->execute();
+            $locationJson = json_encode($report->location);
 
-                if($checkStmt->get_result()->num_rows === 0) {
-                    throw new Exception('Service report not found');
-                }
-            
-            //update main report
-            $query = "UPDATE " . $this->servicereport_table . " SET 
-                        Status = ?,
-                        Date_Repaired = ?,
-                        Date_Delivered = ?,
-                        Total_Cost = ?,
-                        Findings = ?
-                        WHERE ReportID = ?";
-
-            $stmt = $this->conn->prepare($query);
             $stmt->bind_param(
-                'ssssdi',
-                $data['status'],
-                $this->formatDate($data['date_repaired'] ?? null),
-                $this->formatDate($data['date_delivered'] ?? null),
-                $data['total_cost'] ?? 0,
-                $data['findings'] ?? null,
-                $id
+                "ssssssssss",
+                $report->customer_fullname,
+                $report->appliance_name,
+                $report->date_in ? $report->date_in->format('Y-m-d') : null,
+                $report->status,
+                $report->dealer ? $report->dealer: null,
+                $report->DOP ? $report->DOP->format('Y-m-d') : null,
+                $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null,
+                $report->findings ? $report->findings : null,
+                $report->remarks ? $report->remarks : null,
+                $locationJson
             );
 
             if(!$stmt->execute()) {
-                throw new Exception("Failed to update service report: " . $stmt->error);
+                throw new RuntimeException("Failed to create service report: " . $stmt->error);
             }
-            $this->conn->commit();
-            return $this->formatResponse(true, null, 'Service report updated successfully');
+
+            return $this->conn->insert_id;
+        }
+
+        private function createServiceDetails($reportId, Service_detail $detail) {
+            $checkStmt = $this->conn->prepare("SELECT 1 FROM {$this->servicereport_table} WHERE ReportID = ?");
+            $checkStmt->bind_param("i", $reportId);
+            $checkStmt->execute();
+            if(!$checkStmt->get_result()->fetch_assoc()) {
+                throw new RuntimeException("Report does not exists");
+            }
+
+            $report = $this->getById($reportId);
+            if(!$report['success']) {
+                throw new RuntimeException("Failed to get report for date validation");
+            }
+
+            $dateIn = DateTime::createFromFormat('Y-m-d', $report['data']['Date_In']);
+
+            $detail->date_in = $dateIn;
+
+            $stmt = $this->conn->prepare("
+                INSERT INTO {$this->servicedetail_table} 
+                (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor, PullOut_Delivery,
+                Parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            "); 
+            $serviceTypesJson = json_encode($detail->service_type);
+
+            $stmt->bind_param(
+                "issssddddssss",
+                $reportId,
+                $serviceTypesJson,
+                $detail->date_repaired ? $detail->date_repaired->format('Y-m-d') : null,
+                $detail->date_delivered ? $detail->date_delivered->format('Y-m-d') : null,
+                $detail->complaint ? $detail->complaint : null,
+                $detail->labor ? $detail->labor : null,
+                $detail->pullout_delivery ? $detail->pullout_delivery : null,
+                $detail->parts_Totalcharge ? $detail->parts_Totalcharge : null,
+                $detail->total_amount ? $detail->total_amount : null,
+                $detail->receptionist ? $detail->receptionist : null,
+                $detail->manager ? $detail->manager : null,
+                $detail->technician ? $detail->technician : null,
+                $detail->released_by ? $detail->released_by : null
+            );
+
+            if(!$stmt->execute()) {
+                throw new RuntimeException("Failed to create service detail: " . $stmt->error);
+            }
+            
+        }
+
+        private function createPartsUsed($reportId, Parts_used $partsUsed) {  
+            foreach($partsUsed->parts as $part) {
+                $stmt = $this->conn->prepare("
+                    INSERT INTO {$this->partsused_table}
+                    (ReportID, Part_Name, Quantity, Unit_Price, Parts_Total)
+                    VALUES (?, ?, ?, ?, ?)
+                ");
+
+                $stmt->bind_param(
+                    "isidd",
+                    $reportId,
+                    $part['part_name'] ? $part['part_name'] : null, 
+                    $part['part_quantity'] ? $part['part_quantity'] : null,
+                    $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null,
+                    $part['parts_total'] ?  $part['parts_total'] : null
+                );
+
+                if(!$stmt->execute()) {
+                    throw new RuntimeException("Failed to create parts used record: " . $stmt->error);
+                }
+            }  
+            
+        }
+
+
+    public function getById($id) {
+       try {
+            $stmt = $this->conn->prepare("
+                SELECT sr.*,
+                sd.Service_Types,
+                sd.Date_Repaired, sd.Date_Delivered, sd.Complaint,
+                sd.Labor, sd.PullOut_Delivery, sd.Parts_TotalCharge,
+                sd.Total_Amount, sd.Receptionist, sd.Manager, sd.Technician, sd.Released_By,
+                GROUP_CONCAT(CONCAT(pu.Part_Name, ' (', pu.Quantity, ')') SEPARATOR ', ') as parts_used
+                FROM {$this->servicereport_table} sr 
+                LEFT JOIN {$this->servicedetail_table} sd ON sr.ReportID = sd.ReportID
+                LEFT JOIN {$this->partsused_table} pu ON sr.ReportID = pu.ReportID
+                WHERE sr.ReportID = ?
+                GROUP BY sr.ReportID
+                LIMIT 1
+            ");
+
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $data = $result->fetch_assoc();
+
+            if(!$data) {
+                return $this->formatResponse(false, null, 'Report not found');
+            }
+
+            if(!empty($data['location'])) {
+                $data['location'] = json_decode($data['location'], true);
+            }
+
+            if(!empty($data['service_types'])) {
+                $data['service_types'] = json_decode($data['service_types'], true);
+            }
+
+            return $this->formatResponse(true, $data);
+       } catch(Exception $e) {
+            return $this->formatResponse(false, null, 'Failed to retrieve report: ' . $e->getMessage());
+       }
+    }
+    
+    
+    public function getAll($limit = 100, $offset = 0) {
+        try {
+            $stmt = $this->conn->prepare("
+                SELECT sr.*, 
+                sd.Service_Types, sd. Total_Amount
+                FROM {$this->servicereport_table} sr 
+                LEFT JOIN {$this->servicedetail_table} sd ON sr.ReportID = sd.ReportID
+                ORDER BY sr.Date_In DESC
+                LIMIT ? OFFSET ?
+            ");
+
+            $stmt->bind_param("ii", $limit, $offset);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $reports = [];
+            while($row = $result->fetch_assoc()) {
+                if(!empty($row['Service_Types'])) {
+                    $row['Service_Types'] = json_decode($row['Service_Types'], true);
+                }
+                $reports[] = $row;
+            }
+
+            return $this->formatResponse(true, $reports);
         } catch(Exception $e) {
-            $this->conn->rollback();
-            error_log("updateServiceReport Error: " . $e->getMessage());
-            return $this->formatResponse(false, null, $e->getMessage());
+            return $this->formatResponse(false, null, 'Failed to retrieve reports: ' . $e->getMessage());
         }
     }
 
 
-    public function deleteServiceReport($id) {
+    public function updateReport($id, Service_report $report) {
+        try {
+
+            $stmt = $this->conn->prepare("
+                UPDATE {$this->servicereport_table}
+                SET CustomerName = ?, ApplianceName = ?, Date_In = ?, Status = ?,
+                Dealer = ?, DOP = ?, Date_pulled_out = ?, Findings = ?, Remarks = ?, Location = ?
+                WHERE ReportID = ?
+            ");
+
+            $locationJson = json_encode($report->location);
+
+            $stmt->bind_param(
+                "ssssssssssi",
+                $report->customer_fullname ? $report->customer_fullname : null,
+                $report->appliance_name ? $report->appliance_name : null,
+                $report->date_in ? $report->date_in->format('Y-m-d') : null,
+                $report->status ? $report->status : null,
+                $report->dealer ? $report->dealer : null,
+                $report->DOP ? $report->DOP->format('Y-m-d') : null,
+                $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null,
+                $report->findings ? $report->findings : null,
+                $report->remarks ? $report->remarks : null,
+                $locationJson,
+                $id
+            );
+            if(!$stmt->execute()) {
+                    return $this->formatResponse(false, null, $stmt->error);
+            }
+            return $this->formatResponse(true, null, 'Report updated successfully');
+
+        } catch(Exception $e) {
+            return $this->formatResponse(false, null, 'Failed to update reports: ' . $e->getMessage());
+        }
+    
+       
+    }
+    
+
+    public function updateDetails($reportId, Service_detail $detail) {
         $this->conn->begin_transaction();
         
         try {
-            //verify if report exists in the database
-            $checkQuery = "SELECT ReportID FROM servicereport WHERE ReportID = ?";
-            $stmt = $this->conn->prepare($checkQuery);
-            $stmt->bind_param('i', $id);
-            $stmt->execute();
-            
-            if($stmt->get_result()->num_rows === 0) {
-                throw new Exception('Report not found');
+            $report = $this->getById($reportId);
+            if(!$report['success']) {
+                throw new RuntimeException("Failed to get report for date validation");
             }
 
-            //get parts used to restore inventory
-            $partsQuery = "SELECT pu.PartID, pu.Quantity 
-                            FROM " . $this->partsused_table . " pu 
-                            JOIN " . $this->servicedetail_table . " sd  
-                            ON pu.ServiceDetailID = sd.ServiceDetailID 
-                            WHERE sd.ReportID = ?";
-                            
-                $partsStmt = $this->conn->prepare($partsQuery);
-                $partsStmt->bind_param('i', $id);
-                $partsStmt->execute();
-                $partsResult = $partsStmt->get_result();
+            $dateIn = DateTime::createFromFormat('Y-m-d', $report['data']['Date_In']);
 
-            while($part = $partsResult->fetch_assoc()) {
-                $updateQuery = "UPDATE " . $this->parts_table . " 
-                            SET Quantity_Stock = Quantity_Stock + ? 
-                            WHERE PartID = ?"; 
+            $detail->date_in = $dateIn;
 
-                $updateStmt = $this->conn->prepare($updateQuery);
-                $updateStmt->bind_param('ii', $part['Quantity'], $part['PartID']);
+            //delete existing details
+            $stmt = $this->conn->prepare("
+                DELETE FROM {$this->servicedetail_table} WHERE ReportID = ? 
+            ");
+            $stmt->bind_param("i", $reportId);
+            $stmt->execute();
 
-                if(!$updateStmt->execute()) {
-                    throw new Exception("Failed to restore parts inventory");
+            //insert update details
+            $stmt = $this->conn->prepare("
+                INSERT INTO {$this->servicedetail_table} 
+                (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor,
+                PullOut_Delivery, Parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            $serviceTypesJson = json_encode($detail->service_type);
+
+            $dateRepaired = $detail->date_repaired ? $detail->date_repaired->format('Y-m-d') : null;
+            $dateDelivered = $detail->date_delivered ? $detail->date_delivered->format('Y-m-d') : null;
+
+            $stmt->bind_param(
+                "issssddddssss",
+                $reportId,
+                $serviceTypesJson,
+                $dateRepaired,
+                $dateDelivered,
+                $detail->complaint ? $detail->complaint : null,
+                $detail->labor ? $detail->labor : null,
+                $detail->pullout_delivery ? $detail->pullout_delivery : null,
+                $detail->parts_Totalcharge ? $detail->parts_Totalcharge : null,
+                $detail->total_amount ? $detail->total_amount : null,
+                $detail->receptionist ? $detail->receptionist : null,
+                $detail->manager ? $detail->manager : null,
+                $detail->technician ? $detail->technician : null,
+                $detail->released_by ? $detail->released_by : null
+            );
+            if(!$stmt->execute()) {
+                throw new RuntimeException("Failed to insert service detail: " . $stmt->error);
+            }
+            
+
+            $this->conn->commit();
+            return $this->formatResponse(true, null, "Service detail updated successfully");
+
+        } catch(Exception $e) {
+            $this->conn->rollback();
+            return $this->formatResponse(false, null, 'Failed to update details: ' . $e->getMessage());
+        } 
+    }
+
+
+    public function updatePartsUsed($reportId, Parts_used $partsUsed) {
+        $this->conn->begin_transaction();
+
+        try {
+            $stmt = $this->conn->prepare("
+                DELETE FROM {$this->partsused_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $reportId);
+            $stmt->execute();
+
+            foreach($partsUsed->parts as $part) {
+                $stmt = $this->conn->prepare("
+                    INSERT INTO {$this->partsused_table} 
+                    (ReportID, Part_Name, Quantity, Unit_Price, Parts_Total)
+                    VALUES (?, ?, ?, ?, ?)
+                ");
+
+                $stmt->bind_param(
+                    "isidd",
+                    $reportId,
+                    $part['part_name'] ? $part['part_name'] : null, 
+                    $part['part_quantity'] ? $part['part_quantity'] : null,
+                    $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null,
+                    $part['parts_total'] ?  $part['parts_total'] : null
+                );
+                
+                if(!$stmt->execute()) {
+                    throw new RuntimeException("Failed to update parts used record: " . $stmt->error);
                 }
             }
 
-            //delete parts used 
-            $deletePartsQuery = "DELETE pu FROM " . $this->partsused_table . " pu 
-                            JOIN " . $this->servicedetail_table . " sd ON pu.ServiceDetailID = sd.ServiceDetailID 
-                            WHERE sd.ReportID = ?";
-            $deletePartsStmt = $this->conn->prepare($deletePartsQuery);
-            $deletePartsStmt->bind_param('i', $id);
-
-            if(!$deletePartsStmt->execute()) {
-                throw new Exception("Failed to delete parts used records");
-            }
-
-            //delete service details
-            $deleteDetailsQuery = "DELETE FROM " . $this->servicedetail_table . " WHERE ReportID = ?";
-            $deleteDetailsStmt = $this->conn->prepare($deleteDetailsQuery);
-            $deleteDetailsStmt->bind_param('i', $id);
-            if(!$deleteDetailsStmt->execute()) {
-                throw new Exception("Failed to delete service details: " . $deleteDetailsStmt->error);
-            }
-            
-            //delete main report
-            $deleteReportQuery = "DELETE FROM " . $this->servicereport_table . " WHERE ReportID = ?";
-            $deleteReportStmt = $this->conn->prepare($deleteReportQuery);
-            $deleteReportStmt->bind_param('i', $id);
-
-            if($deleteReportStmt->execute()) {
-                $this->conn->commit();
-                return $this->formatResponse(true, null, 'Service report deleted successfully');
-            }
-            
             $this->conn->commit();
-            return $this->formatResponse(true, null, 'Report deleted successfully');
+            return $this->formatResponse(true, null, "Parts used updated successfully");
+
         } catch(Exception $e) {
             $this->conn->rollback();
-            error_log("deleteServiceReport Error: " . $e->getMessage());
-            return $this->formatResponse(false, null, $e->getMessage());
+            return $this->formatResponse(false, null, 'Failed to update details: ' . $e->getMessage());
         }
     }
 
-     public function getPartsUsedByReport($reportId) {
-            try {
-                $query = "SELECT pu.*, p.Part_No, p.Price 
-                            FROM " . $this->partsused_table . " pu 
-                            JOIN " . $this->parts_table . " p ON pu.PartID = p.PartID 
-                            JOIN " . $this->servicedetail_table . " sd ON pu.ServiceDetailID = sd.ServiceDetailID 
-                            WHERE sd.ReportID = ?";
 
-                $stmt = $this->conn->prepare($query);
-                $stmt->bind_param('i', $reportId);
-                $stmt->execute();
+    public function delete($id) {
+        $this->conn->begin_transaction();
 
-                $parts = [];
-                $result = $stmt->get_result();
-                while($row = $result->fetch_assoc()) {
-                    $parts[] = $row;
-                }
-                return $this->formatResponse(true, $parts);
-            } catch(Exception $e) {
-                return $this->formatResponse(false, null, $e->getMessage());
-            }
+        try {
+            //delete parts used first
+            $stmt =$this->conn->prepare("
+                DELETE FROM {$this->partsused_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+
+            //delete service details
+            $stmt = $this->conn->prepare("
+                DELETE FROM {$this->servicedetail_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+
+            //delete service report 
+            $stmt = $this->conn->prepare("
+                DELETE FROM {$this->servicereport_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+
+            $this->conn->commit();
+            return $this->formatResponse(true, null, 'Service Report deleted successfully');
+
+        } catch(Exception $e) {
+            $this->conn->rollback();
+            return $this->formatResponse(false, null, 'Failed to delete service report: ' . $e->getMessage());
         }
+    }
+
 }

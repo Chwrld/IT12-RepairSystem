@@ -14,20 +14,23 @@ function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
         'success' => $success,
         'data' => $data,
         'message' => $message,
-        'error' => !$success ? ($message ?: 'An error occurred') : null 
+        'error' => !$success ? ($message ?: 'An error occurred') : null
     ]);
     exit;
 }
 
 $database = new Database();
+
 $db = $database->getConnection();
+if($db->connect_error) {
+    sendResponse(false, null, 'Database connection failed: ' . $db->connect_error, 500);
+}
 $serviceHandler = new ServiceHandler($db);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-error_log("API Request: " . print_r($_REQUEST, true));
 $input = json_decode(file_get_contents('php://input'), true);
-if(json_last_error() !== JSON_ERROR_NONE) {
+if($method !== 'GET' && json_last_error() !== JSON_ERROR_NONE) {
     sendResponse(false, null, 'Invalid JSON input', 400);
 }
 
@@ -35,72 +38,190 @@ $action = $_GET['action'] ?? '';
 
 try {
     switch($action) {
-        
-        case 'getAllServiceReports':
-            $result = $serviceHandler->getAllServices();
+        case 'getAll':
+            if($method !== 'GET') {
+                sendResponse(false, null, 'Method is incorrect', 405);
+
+            }
+
+            $limit = $_GET['limit'] ?? 100;
+            $offset = $_GET['offset'] ?? 0;
+            $result = $serviceHandler->getAll($limit, $offset);
+            sendResponse($result['success'], $result['data'], $result['message']);
+
+            break;
+
+        case 'getById':
+            if($method !== 'GET') {
+                sendResponse(false, null, 'Method is incorrect', 405);
+
+            }
+            $id = $_GET['id'] ?? null;
+            if(!$id || !is_numeric($id)) {
+                sendResponse(false, null, 'Valid Report ID required', 400);
+            }
+
+            $result = $serviceHandler->getById($id);
+            sendResponse($result['success'], $result['data'], $result['message']);
+
+            break;
+
+        case 'getServiceReports':
+            $limit = $_GET['limit'] ?? 100;
+            $offset = $_GET['offset'] ?? 0;
+            $result = $serviceHandler->getAll($limit, $offset);
             sendResponse($result['success'], $result['data'], $result['message']);
             
             break;
 
-
-        case 'getServiceReport':
-            $id = $_GET['id'] ?? null;
-            if(!$id || !is_numeric($id)) {
-                sendResponse(false, null, 'Invalid report ID', 400);
-            }
-            $result = $serviceHandler->getServicesById($id);
-            sendResponse($result['success'], $result['data'], $result['message']);
-
-            break;
-
-
-        case 'createServiceReport': 
+        case 'create':
             if($method !== 'POST') {
-                sendResponse(false, null, 'Method not found', 405);
+                sendResponse(false, null, 'Method is incorrect', 405);
             }
-            $result = $serviceHandler->createServiceReport($input);
-            sendResponse($result['success'], $result['data'], $result['message'], $result['success'] ? 201 : 400);
-           
+
+            $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
+            foreach($required as $field) {
+                if(empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
+                }
+            }
+
+            $report = new Service_report(
+                $input['customer_fullname'],
+                $input['appliance_name'],
+                new DateTime($input['date_in']),
+                $input['status'],
+                $input['dealer'] ?? '',
+                new DateTime($input['DOP']),
+                !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
+                $input['findings'] ?? '',
+                $input['remarks'] ?? '',
+                $input['location'] ?? ['shop']
+            );
+
+            $detail = new Service_detail(
+                $input['service_type'] ?? ['repair'], //default to repair if nor specified
+                !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
+                !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
+                $input['complaint'] ?? '',
+                (float)($input['labor'] ?? 0),
+                (float)($input['pullout_delivery'] ?? 0),
+                (float)($input['parts_Totalcharge'] ?? 0),
+                (float)($input['total_amount'] ?? 0),
+                $input['receptionist'] ?? '',
+                $input['manager'] ?? '',
+                $input['technician'] ?? '',
+                $input['released_by'] ?? ''
+            );
+
+            $partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
+
+            $result = $serviceHandler->createCompleteServiceReport($report, $detail, $partsUsed);
+
+            if(!$report || !$detail || !$partsUsed) {
+                sendResponse(false, null, 'Failed to create service objects', 400);
+            }
+
+            sendResponse($result['success'], $result['data'], $result['message'], $result['success']  ? 201 : 400);
+
             break;
 
-        
-        case 'updateServiceReport':
-            if($method !== 'PUT') {
-                sendResponse(false, null, 'Method not allowed', 405);
-            }        
+        case 'update':
+            $this->conn->begin_transaction();
+            try {
 
-            $id = $_GET['id'] ?? null;
-            if(!$id) sendResponse(false, null, 'Report ID required', 400);
-            $result = $serviceHandler->updateServiceReport($id, $input);
-            sendResponse($result['success'], null, $result['message']);
+                if($method !== 'PUT') {
+                    sendResponse(false, null, 'Method is incorrect', 405);
+                }
+
+                $id = $_GET['id'] ?? null;
+                if(!$id) {
+                    sendResponse(false, null, 'Report ID required', 400);
+                }
+
+                $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
+                foreach($required as $field) {
+                    if(empty($input[$field])) {
+                        $db->rollback();
+                        sendResponse(false, null, "Missing required field: $field", 400);
+                    }
+                }
+
+                //update service report
+                $report = new Service_report(
+                    $input['customer_fullname'] ?? '',
+                    $input['appliance_name'] ?? '',
+                    !empty($input['date_in']) ? new DateTime($input['date_in']) : new DateTime(),
+                    $input['status'] ?? '',
+                    $input['dealer'] ?? '',
+                    !empty($input['DOP']) ? new DateTime($input['DOP']) : new DateTime(),
+                    !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
+                    $input['findings'] ?? '',
+                    $input['remarks'] ?? '',
+                    $input['location'] ?? ['shop']
+                );
+
+                $result = $serviceHandler->updateReport($id, $report);
+                if(!$result['success']) {
+                    sendResponse(false, null, $result['message'], 400);
+                }
+
+                //update service details
+                $detail = new Service_detail(
+                    $input['service_type'] ?? ['repair'],
+                    !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
+                    !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
+                    $input['complaint'] ?? '',
+                    (float)($input['labor'] ?? 0),
+                    (float)($input['pullout_delivery'] ?? 0),
+                    (float)($input['parts_Totalcharge'] ?? 0),
+                    (float)($input['total_amount'] ?? 0),
+                    $input['receptionist'] ?? '',
+                    $input['manager'] ?? '',
+                    $input['technician'] ?? '',
+                    $input['released_by'] ?? ''
+                );
+
+                $result = $serviceHandler->updateDetails($id, $detail);
+                if(!$result['success']) {
+                    sendResponse(false, null, $result['message'], 400);
+                }
+
+                $partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
+
+                $result = $serviceHandler->updatePartsUsed($id, $partsUsed);
+                if(!$result['success']) {
+                    sendResponse(false, null, $result['message'], 400);
+                }
+                
+                $this->conn->commit();
+                sendResponse(true, null, 'Service report updated successfully');
+
+            } catch(Exception $e) {
+                $this->conn->rollback();
+                sendResponse(false, null, 'Update failed: ' . $e->getMessage(), 500);
+            }
 
             break;
 
-        
-        case 'deleteServiceReport':
+        case 'delete':
             if($method !== 'DELETE') {
-                sendResponse(false, null, 'Method not allowed', 405);
+                sendResponse(false, null, 'Method is incorrect', 405);
             }
+
             $id = $_GET['id'] ?? null;
-            if(!$id) sendResponse(false, null, 'Report ID is required', 400);
-    
-            $result = $serviceHandler->deleteServiceReport($id);
+            if(!$id) {
+                sendResponse(false, null, 'Report ID required', 400);
+            }
+
+            $result = $serviceHandler->delete($id);
             sendResponse($result['success'], null, $result['message']);
-
+            
             break;
 
-
-        case 'getPartsUsed':
-            $id = $_GET['id'] ?? null;
-            if(!$id) sendResponse(false, null, 'Report ID is required', 400);
-
-            $result = $serviceHandler->getPartsUsedByReport($id);
-            sendResponse($result['success'], $result['data'], $result['message']);
-            break;
-
-
-        default:
+        default: 
             sendResponse(false, null, 'Invalid action specified', 400);
+            
             break;
     }
 
