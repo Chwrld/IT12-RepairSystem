@@ -106,7 +106,7 @@ try {
                 $input['complaint'] ?? '',
                 (float)($input['labor'] ?? 0),
                 (float)($input['pullout_delivery'] ?? 0),
-                (float)($input['parts_Totalcharge'] ?? 0),
+                (float)($input['parts_TotalCharge'] ?? 0),
                 (float)($input['total_amount'] ?? 0),
                 $input['receptionist'] ?? '',
                 $input['manager'] ?? '',
@@ -127,7 +127,7 @@ try {
             break;
 
         case 'update':
-            $this->conn->begin_transaction();
+            $this->begin_transaction();
             try {
 
                 if($method !== 'PUT') {
@@ -174,7 +174,7 @@ try {
                     $input['complaint'] ?? '',
                     (float)($input['labor'] ?? 0),
                     (float)($input['pullout_delivery'] ?? 0),
-                    (float)($input['parts_Totalcharge'] ?? 0),
+                    (float)($input['parts_TotalCharge'] ?? 0),
                     (float)($input['total_amount'] ?? 0),
                     $input['receptionist'] ?? '',
                     $input['manager'] ?? '',
@@ -194,11 +194,11 @@ try {
                     sendResponse(false, null, $result['message'], 400);
                 }
                 
-                $this->conn->commit();
+                $this->commit();
                 sendResponse(true, null, 'Service report updated successfully');
 
             } catch(Exception $e) {
-                $this->conn->rollback();
+                $this->rollback();
                 sendResponse(false, null, 'Update failed: ' . $e->getMessage(), 500);
             }
 

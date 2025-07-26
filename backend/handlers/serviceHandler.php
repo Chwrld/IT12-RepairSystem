@@ -63,7 +63,7 @@ class Service_detail {
         public string $complaint = '',
         public float $labor = 0.00,
         public float $pullout_delivery = 0.00,
-        public float $parts_Totalcharge = 0.00,
+        public float $parts_TotalCharge = 0.00,
         public float $total_amount = 0.00,
         public string $receptionist = '',
         public string $manager = '',
@@ -79,15 +79,15 @@ class Service_detail {
             throw new InvalidArgumentException("At least one service type must be selected");
         }
 
-        if($this->labor < 0 || $this->pullout_delivery < 0 || $this->parts_Totalcharge < 0 || $this->total_amount < 0) {
+        if($this->labor < 0 || $this->pullout_delivery < 0 || $this->parts_TotalCharge < 0 || $this->total_amount < 0) {
             throw new InvalidArgumentException("Financial values cannot be negative");
         }
 
-        $calculatedTotal = $this->labor + $this->pullout_delivery + $this->parts_Totalcharge;
+        $calculatedTotal = $this->labor + $this->pullout_delivery + $this->parts_TotalCharge;
         if(abs($this->total_amount - $calculatedTotal) > 0.01) {
             throw new InvalidArgumentException(
                 "Total amount ($this->total_amount) does not match the sum of labor ($this->labor), " .
-                "pullout delivery ($this->pullout_delivery) and total amount for parts ($this->parts_Totalcharge)"
+                "pullout delivery ($this->pullout_delivery) and total amount for parts ($this->parts_TotalCharge)"
             );
         }
 
@@ -280,7 +280,7 @@ class ServiceHandler {
             $stmt = $this->conn->prepare("
                 INSERT INTO {$this->servicedetail_table} 
                 (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor, PullOut_Delivery,
-                Parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
+                parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             "); 
             $serviceTypesJson = json_encode($detail->service_type);
@@ -294,7 +294,7 @@ class ServiceHandler {
                 $detail->complaint ? $detail->complaint : null,
                 $detail->labor ? $detail->labor : null,
                 $detail->pullout_delivery ? $detail->pullout_delivery : null,
-                $detail->parts_Totalcharge ? $detail->parts_Totalcharge : null,
+                $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null,
                 $detail->total_amount ? $detail->total_amount : null,
                 $detail->receptionist ? $detail->receptionist : null,
                 $detail->manager ? $detail->manager : null,
@@ -339,7 +339,7 @@ class ServiceHandler {
                 SELECT sr.*,
                 sd.Service_Types,
                 sd.Date_Repaired, sd.Date_Delivered, sd.Complaint,
-                sd.Labor, sd.PullOut_Delivery, sd.Parts_TotalCharge,
+                sd.Labor, sd.PullOut_Delivery, sd.parts_TotalCharge,
                 sd.Total_Amount, sd.Receptionist, sd.Manager, sd.Technician, sd.Released_By,
                 GROUP_CONCAT(CONCAT(pu.Part_Name, ' (', pu.Quantity, ')') SEPARATOR ', ') as parts_used
                 FROM {$this->servicereport_table} sr 
@@ -467,7 +467,7 @@ class ServiceHandler {
             $stmt = $this->conn->prepare("
                 INSERT INTO {$this->servicedetail_table} 
                 (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor,
-                PullOut_Delivery, Parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
+                PullOut_Delivery, parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $serviceTypesJson = json_encode($detail->service_type);
@@ -484,7 +484,7 @@ class ServiceHandler {
                 $detail->complaint ? $detail->complaint : null,
                 $detail->labor ? $detail->labor : null,
                 $detail->pullout_delivery ? $detail->pullout_delivery : null,
-                $detail->parts_Totalcharge ? $detail->parts_Totalcharge : null,
+                $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null,
                 $detail->total_amount ? $detail->total_amount : null,
                 $detail->receptionist ? $detail->receptionist : null,
                 $detail->manager ? $detail->manager : null,

@@ -639,7 +639,7 @@
                 labor: parseFloat($('#labor-amount').val()) || 0,
                 pullout_delivery: parseFloat($('#pullout-delivery').val()) || 0,
                 parts_TotalCharge: parseFloat($('input[name="parts_charge"]').val()) || 0,
-                total_amount: parseFloat($('#total-amount--2').val()) || 0,
+                total_amount: parseFloat($('#total-amount-2').val()) || 0,
                 receptionist: $('#receptionist-select option:selected').text(),
                 manager: $('#manager-select option:selected').text(),
                 technician: $('#technician-select option:selected').text(),
@@ -1009,10 +1009,14 @@
         
         function calculateTotals() {
             let partsTotal = 0;
-            let serviceCharge = 0;
+            //let serviceCharge = 0;
 
             $('.parts-row').each(function() {
-                const amount = parseFloat($(this).find('.amount-input').val()) || 0;
+                //const amount = parseFloat($(this).find('.amount-input').val()) || 0;
+                const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
+                const price = parseFloat($(this).find('.part-select option:selected').data('price')) || 0;
+                const amount = quantity * price;
+                $(this).find('.amount-input').val(amount.toFixed(2));
                 partsTotal += amount;
             });
 
