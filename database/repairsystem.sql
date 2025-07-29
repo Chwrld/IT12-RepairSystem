@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 25, 2025 at 06:53 PM
+-- Generation Time: Jul 29, 2025 at 07:01 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -141,8 +141,18 @@ CREATE TABLE `partsused` (
   `Part_Name` varchar(50) NOT NULL,
   `Quantity` int NOT NULL,
   `Unit_Price` decimal(10,2) NOT NULL,
-  `Parts_Total` decimal(10,2) GENERATED ALWAYS AS ((`Quantity` * `Unit_Price`)) STORED
+  `Parts_Total` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `partsused`
+--
+
+INSERT INTO `partsused` (`PartID`, `ReportID`, `Part_Name`, `Quantity`, `Unit_Price`, `Parts_Total`) VALUES
+(1, 3, 'blah', 1, '1000.00', '1000.00'),
+(2, 3, 'okokoe', 1, '50.00', '50.00'),
+(3, 4, 'blah', 1, '1000.00', '1000.00'),
+(4, 4, 'okokoe', 1, '50.00', '50.00');
 
 -- --------------------------------------------------------
 
@@ -154,6 +164,7 @@ CREATE TABLE `servicedetail` (
   `DetailID` int NOT NULL,
   `ReportID` int NOT NULL,
   `Service_Types` json NOT NULL,
+  `Service_Charge` decimal(10,2) DEFAULT '0.00',
   `Date_Repaired` date DEFAULT NULL,
   `Date_Delivered` date DEFAULT NULL,
   `Complaint` text,
@@ -166,6 +177,14 @@ CREATE TABLE `servicedetail` (
   `Technician` varchar(50) DEFAULT NULL,
   `Released_By` varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `servicedetail`
+--
+
+INSERT INTO `servicedetail` (`DetailID`, `ReportID`, `Service_Types`, `Service_Charge`, `Date_Repaired`, `Date_Delivered`, `Complaint`, `Labor`, `PullOut_Delivery`, `Parts_TotalCharge`, `Total_Amount`, `Receptionist`, `Manager`, `Technician`, `Released_By`) VALUES
+(2, 3, '[\"installation\", \"repair\"]', '800.00', '2025-07-31', '2025-08-01', 'gana nananananan', '1.00', '1.00', '1050.00', '1852.00', 'Admin Active (Cashier)', 'adminadmin (Manager)', 'blah oke (Technician)', 'lj (Cashier)'),
+(3, 4, '[\"installation\", \"repair\"]', '800.00', '2025-07-31', '2025-08-01', 'gana nananananan', '1.00', '1.00', '1050.00', '1852.00', 'Admin Active (Cashier)', 'adminadmin (Manager)', 'blah oke (Technician)', 'lj (Cashier)');
 
 -- --------------------------------------------------------
 
@@ -186,6 +205,14 @@ CREATE TABLE `servicereport` (
   `Remarks` text,
   `Location` json DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `servicereport`
+--
+
+INSERT INTO `servicereport` (`ReportID`, `CustomerName`, `ApplianceName`, `Date_In`, `Status`, `Dealer`, `DOP`, `Date_pulled_out`, `Findings`, `Remarks`, `Location`) VALUES
+(3, 'Ren ren Indino', 'OKEEEEEEEEEE (Washing Machine)', '2025-07-30', 'Completed', 'ERA', '2025-07-30', NULL, 'okay na unta ', 'huhuhu', '[\"shop\"]'),
+(4, 'Ren ren Indino', 'OKEEEEEEEEEE (Washing Machine)', '2025-07-30', 'Completed', 'ERA', '2025-07-30', NULL, 'okay na unta ', 'huhuhu', '[\"shop\"]');
 
 -- --------------------------------------------------------
 
@@ -210,7 +237,7 @@ CREATE TABLE `staff` (
 --
 
 INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
-(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-25 13:45:31'),
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-29 12:38:23'),
 (16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52'),
 (17, 'Admin Active', 'adminactivee', 'admin@email.com', '$2y$10$nANVu5BnGPM0v4eTHgE3rucUDe8uKLdhskZswutDdjSouwKf/IL1K', 'Cashier', 'Inactive', '2025-07-04 00:42:27', '2025-07-04 00:42:37'),
 (18, 'admin', 'renadmin', 'admin@email.com', '$2y$10$akx4372XiPsoB320taPKCeRUoCEnCW0EI4UzqHs2e8ui2M20vJNWS', 'Cashier', 'Active', '2025-07-04 12:20:52', '2025-07-04 12:20:52'),
@@ -330,19 +357,19 @@ ALTER TABLE `parts`
 -- AUTO_INCREMENT for table `partsused`
 --
 ALTER TABLE `partsused`
-  MODIFY `PartID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `servicedetail`
 --
 ALTER TABLE `servicedetail`
-  MODIFY `DetailID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `DetailID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `servicereport`
 --
 ALTER TABLE `servicereport`
-  MODIFY `ReportID` int NOT NULL AUTO_INCREMENT;
+  MODIFY `ReportID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `staff`

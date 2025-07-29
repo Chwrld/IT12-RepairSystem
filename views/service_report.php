@@ -259,6 +259,13 @@
                                         </div>
                                         <!-- Total Amount and Date Repaired Row -->
                                         <div class="row mb-2">
+                                             <div class="col-md-8 pe-1">
+                                                <label>Total Service Charge</label>
+                                                <div class="input-group mb-0">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="text" class="form-control" name="total_serviceCharge" id="total-serviceCharge" readonly>
+                                                </div>
+                                            </div>
                                             <div class="col-md-8 pe-1">
                                                 <label>Total Amount</label>
                                                 <div class="input-group mb-0">
@@ -275,7 +282,7 @@
                                         <div class="row mb-2">
                                             <div class="col-md-8 pe-1">
                                                 <label>Complaint</label>
-                                                <textarea class="form-control" name="complaint" rows="2"></textarea>
+                                                <textarea class="form-control" name="complaint" id="complaint" rows="2"></textarea>
                                             </div>
                                             <div class="col-md-4 ps-1">
                                                 <label>Date Delivered</label>
@@ -436,32 +443,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr>
-                                                <td>0001</td>
-                                                <td>Chow Omega</td>
-                                                <td>LG Split Type</td>
-                                                <td>Repair</td>
-                                                <td>06-16-25</td>
-                                                <td>Pending</td>
-                                                <td>₱11,000</td>
-                                                <td>
-                                                    <a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a>
-                                                    <a href="#"><i class="material-icons text-danger">delete</i></a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>0002</td>
-                                                <td>Era Dumangcas</td>
-                                                <td>Samsung Window Type</td>
-                                                <td>Installation</td>
-                                                <td>06-16-25</td>
-                                                <td>Pending</td>
-                                                <td>₱20,000</td>
-                                                <td>
-                                                    <a href="#" class="me-2"><i class="material-icons text-primary">edit</i></a>
-                                                    <a href="#"><i class="material-icons text-danger">delete</i></a>
-                                                </td>
-                                            </tr>
+                                           
                                         </tbody>
                                     </table>
                                 </div>
@@ -533,6 +515,7 @@
 
         $(document).ready(function() {
             initializeServiceReport();
+            calculateTotals();
         });
 
 
@@ -558,6 +541,7 @@
             $(document).on('click', '#add-part', function() {
                 addPartRow();
             });
+            $(document).on('click', '.remove-part', removePartRow);
 
             $(document).on('change', '.part-select', function() {
                 const partId = $(this).val();
@@ -567,14 +551,13 @@
                     return;
                 }
                 updatePartsDetails($(this).closest('.parts-row'));
+                calculateTotals();
             });
 
              $(document).on('input', '.quantity-input', function() {
                 updatePartsDetails($(this).closest('.parts-row'));
             });
-
-            $(document).on('click', '.remove-part', removePartRow);
-
+  
             $('#installation, #repair, #cleaning, #checkup').on('change', calculateTotals);
             $('#labor-amount').on('input', calculateTotals);
             $('#pullout-delivery').on('input', calculateTotals);
@@ -590,13 +573,25 @@
                 let url =  `${SERVICES_API_URL}?action=${action}`;
                 if(id) url += `&id=${id}`;
 
+                const METHOD_MAP = {
+                    'create': 'POST',
+                    'update': 'PUT',
+                    'delete': 'DELETE'
+                };
+
+                const method = METHOD_MAP[action] || 'GET';
+
                 const config = {
                     url: url,
-                    method: data ? 'POST' : 'GET',
+                    method: method,
                     dataType: 'json',
                     contentType: 'application/json',
                     data: data ? JSON.stringify(data) : null
                 };
+
+                if(data && (method === 'POST' || method === 'PUT')) {
+                    config.data = JSON.stringify(data);
+                }
 
                 const response = await $.ajax(config);
 
@@ -635,10 +630,11 @@
                 service_type: [],
                 date_repaired: formatDateForPHP($('input[name="date_repaired"]').val()),
                 date_delivered: formatDateForPHP($('input[name="date_delivered"]').val()),
-                complaint: $('textarea[name="comlaint"]').val(),
+                complaint: $('textarea[name="complaint"]').val(),
                 labor: parseFloat($('#labor-amount').val()) || 0,
                 pullout_delivery: parseFloat($('#pullout-delivery').val()) || 0,
                 parts_TotalCharge: parseFloat($('input[name="parts_charge"]').val()) || 0,
+                total_serviceCharge: parseFloat($('#total-serviceCharge').val()) || 0,
                 total_amount: parseFloat($('#total-amount-2').val()) || 0,
                 receptionist: $('#receptionist-select option:selected').text(),
                 manager: $('#manager-select option:selected').text(),
@@ -658,7 +654,8 @@
             if($('#checkup').is(':checked')) formData.service_type.push('checkup');
 
             $('.parts-row').each(function() {
-                const partName = $(this).find('.part-select option:selected').text().split(' - ')[0];
+                const partText = $(this).find('.part-select option:selected').text();
+                const partName = partText.split(' (')[0];
                 const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
                 const unitPrice = parseFloat($(this).find('.part-select option:selected').data('price')) || 0;
 
@@ -666,7 +663,7 @@
                     formData.parts.push({
                         part_name: partName,
                         part_quantity: quantity,
-                        parts_untiPrice: unitPrice,
+                        parts_unitPrice: unitPrice,
                         parts_total: quantity * unitPrice
                     });
                 }
@@ -837,6 +834,7 @@
                 //financial fields
                 $('input[name="labor"]').val(serviceDetail.Labor || '0.00');
                 $('input[name="pullout_delivery"]').val(serviceDetail.PullOut_Delivery || '0.00');
+                $('#total-serviceCharge').val(serviceDetail.Service_Charge || '0.00');
                 $('#total-amount').val(serviceDetail.Total_Amount || '0.00');
                 $('#total-amount-2').val(serviceDetail.Total_Amount || '0.00');
                 $('input[name="parts_charge"]').val(serviceDetail.Parts_TotalCharge || '0.00');
@@ -902,20 +900,20 @@
                 const $tbody = $('#serviceReportListModal tbody').empty();
 
                 response.data.forEach(report => {
-
                     let serviceTypes = 'N/A';
-                    try {
-                        if(report.Service_Types) {
-                            serviceTypes = JSON.parse(report.Service_Types).join(', ');
-                        }
-                    } catch(e) {
-                        console.error("Error parsing service types: ", e);
+
+                    if(report.Service_Types && Array.isArray(report.Service_Types)) {
+                        serviceTypes = report.Service_Types.join(', ');
+                    } else if(typeof report.Service_Types === 'string') {
+                        serviceTypes = report.Service_Types;
                     }
 
                     const dateIn = report.Date_In ? new Date(report.Date_In).toLocaleDateString() : 'N/A';
                     const statusBadge = report.Status === 'Completed' ? 
                         '<span class="badge badge-success">Completed</span>' : 
                         '<span class="badge badge-warning">Pending</span>';
+
+                    const totalAmount = parseFloat(report.Total_Amount || 0);
 
                     $tbody.append(`
                         <tr>
@@ -925,7 +923,7 @@
                             <td>${serviceTypes}</td>
                             <td>${dateIn}</td>
                             <td>${statusBadge}</td>
-                            <td>${(report.Total_Amount || 0).toFixed(2)}</td>
+                            <td>${totalAmount.toFixed(2)}</td>
                             <td class="actions-col">
                                 <a href="#" class="edit-report" data-id="${report.ReportID}">
                                     <i class="material-icons text-primary">edit</i>
@@ -1007,9 +1005,9 @@
         }
 
         
-        function calculateTotals() {
+        /*function calculateTotals() {
             let partsTotal = 0;
-            //let serviceCharge = 0;
+            let serviceCharge = 0;
 
             $('.parts-row').each(function() {
                 //const amount = parseFloat($(this).find('.amount-input').val()) || 0;
@@ -1032,6 +1030,8 @@
             if($('#cleaning').is(':checked')) serviceCharge += servicePrices.cleaning;
             if($('#checkup').is(':checked')) serviceCharge += servicePrices.checkup;
 
+            const total_serviceCharge = serviceCharge;
+
             const laborInput= $('#labor-amount');
             let laborValue = parseFloat(laborInput.val()) || 0;
             laborInput.val(laborValue.toFixed(2));
@@ -1042,10 +1042,65 @@
             deliveryInput.val(deliveryValue.toFixed(2));
             const deliveryCharge = parseFloat(deliveryInput.val());
 
-            const grandTotal = partsTotal + serviceCharge + laborCharge + deliveryCharge;
+            const grandTotal = partsTotal + total_serviceCharge + laborCharge + deliveryCharge;
 
             $('input[name="parts_charge"]').val(partsTotal.toFixed(2));
+            $('#total-serviceCharge').val(total_serviceCharge.toFixed(2));
             $('#total-amount, #total-amount-2').val(grandTotal.toFixed(2));
+        }*/
+
+        function calculateTotals() {
+            const laborCharge = parseFloat($('#labor-amount').val()) || 0;
+            const deliveryCharge = parseFloat($('#pullout-delivery').val()) || 0;
+            const serviceCharge = calculateServiceCharge();
+            const partsTotal = calculatePartsTotal();
+
+            const grandTotal = (
+                parseFloat(laborCharge.toFixed(2)) + 
+                parseFloat(deliveryCharge.toFixed(2)) +
+                parseFloat(serviceCharge.toFixed(2)) +
+                parseFloat(partsTotal.toFixed(2))
+            ).toFixed(2);
+
+            $('input[name="parts_charge"]').val(partsTotal.toFixed(2));
+            $('#total-serviceCharge').val(serviceCharge.toFixed(2));
+            $('#total-amount').val(grandTotal);
+            $('#total-amount-2').val(grandTotal);
+        }
+
+
+        function calculateServiceCharge() {
+            const servicePrices = {
+                installation: 500,
+                repair: 300,
+                cleaning: 200,
+                checkup: 150
+            };
+
+            let total = 0;
+
+            if($('#installation').is(':checked')) total += servicePrices.installation;
+            if($('#repair').is(':checked')) total += servicePrices.repair;
+            if($('#cleaning').is(':checked'))total+= servicePrices.cleaning;
+            if($('#checkup').is(':checked')) total += servicePrices.checkup;
+
+            return parseFloat(total.toFixed(2));
+        }
+
+
+        function calculatePartsTotal() {
+            let total = 0;
+
+            $('.parts-row').each(function() {
+                const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
+                const price = parseFloat($(this).find('.part-select option:selected').data('price')) || 0;
+                const amount = quantity * price;
+
+                $(this).find('.amount-input').val(amount.toFixed(2));
+                total += amount;
+            });
+
+            return parseFloat(total.toFixed(2));
         }
 
 

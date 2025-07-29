@@ -58,6 +58,7 @@ class Service_report {
 class Service_detail {
     public function __construct(
         public array $service_type = ['installation', 'repair', 'cleaning', 'checkup'],
+        public float $total_serviceCharge = 0.00,
         public ?DateTime $date_repaired = null,
         public ?DateTime $date_delivered = null,
         public string $complaint = '',
@@ -83,12 +84,19 @@ class Service_detail {
             throw new InvalidArgumentException("Financial values cannot be negative");
         }
 
-        $calculatedTotal = $this->labor + $this->pullout_delivery + $this->parts_TotalCharge;
-        if(abs($this->total_amount - $calculatedTotal) > 0.01) {
+        $calculatedTotal = $this->labor + $this->pullout_delivery + $this->total_serviceCharge + $this->parts_TotalCharge;
+        $diff = abs(round($this->total_amount, 2) - round($calculatedTotal, 2)); 
+
+        if($diff > 0.01) {
             throw new InvalidArgumentException(
-                "Total amount ($this->total_amount) does not match the sum of labor ($this->labor), " .
-                "pullout delivery ($this->pullout_delivery) and total amount for parts ($this->parts_TotalCharge)"
+                "Total amount mismatch. Expected: ".round($calculatedTotal, 2).
+                " | Actual: ".round($this->total_amount, 2).
+                " | Components: labor (".$this->labor."), ".
+                "pullout deliery (".$this->pullout_delivery."), ".
+                "service_charge (".$this->total_serviceCharge."), ".
+                "parts (".$this->parts_TotalCharge.")" 
             );
+            return $diff;
         }
 
         $this->complaint = htmlspecialchars($this->complaint, ENT_QUOTES, 'UTF-8');
@@ -132,8 +140,8 @@ class Parts_used {
 
     public function addPart(string $part_name, int $parts_quantity, float $parts_unitPrice) {
         $this->parts[] = [
-            'part_name' => $part_name,
-            'part_quantity' => $parts_quantity,
+            'parts_name' => htmlspecialchars($part_name, ENT_QUOTES, 'UTF-8'),
+            'parts_quantity' => $parts_quantity,
             'parts_unitPrice' => $parts_unitPrice,
             'parts_total' => $parts_quantity * $parts_unitPrice
         ];
@@ -142,11 +150,11 @@ class Parts_used {
 
     private function validate() {
         foreach($this->parts as $part) {
-            if(empty($part['part_name'])) {
+            if(empty($part['parts_name'])) {
                 throw new InvalidArgumentException("Part name cannot be empty");
             }
             
-            if($part['part_quantity'] < 0) {
+            if($part['parts_quantity'] < 0) {
                 throw new InvalidArgumentException("Parts quantity cannot be negative");
             }
             
@@ -158,7 +166,7 @@ class Parts_used {
                 throw new InvalidArgumentException("Total amount cannot be negative");
             }
 
-            $calculatedTotal = $part['part_quantity'] * $part['parts_unitPrice'];
+            $calculatedTotal = $part['parts_quantity'] * $part['parts_unitPrice'];
             if (abs($part['parts_total'] - $calculatedTotal) > 0.01) {
                 throw new InvalidArgumentException(
                     "Total amount ({$part['parts_total']}) doesn't match calculated amount ($calculatedTotal)"
@@ -207,12 +215,16 @@ class ServiceHandler {
         $this->conn->begin_transaction();
 
         try {
+            error_log("Starting service report creation...");
             
             $reportId = $this->createServiceReport($report);
+            error_log("Service report created with ID: " . $reportId);
 
             $this->createServiceDetails($reportId, $detail);
+            error_log("Service details created");
 
             $this->createPartsUsed($reportId, $partsUsed);
+            error_log("Service partss created");
 
             if(!$this->conn->commit()) {
                 throw new RuntimeException("Commit failed");
@@ -222,6 +234,7 @@ class ServiceHandler {
         } catch(Exception $e) {
             $this->conn->rollback();
             error_log("ServiceHandler Error: " . $e->getMessage());
+            error_log("Stack trace: " . $e->getTraceAsString());
             return $this->formatResponse(false, null, 'Create Failed: ' . $e->getMessage());
         }
     }
@@ -237,19 +250,28 @@ class ServiceHandler {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
 
+            $customer_fullname = $report->customer_fullname;
+            $appliance_name = $report->appliance_name;
+            $dateIn = $report->date_in ? $report->date_in->format('Y-m-d') : null;
+            $status = $report->status;
+            $dealer = $report->dealer ? $report->dealer : null;
+            $dop = $report->DOP ? $report->DOP->format('Y-m-d') : null;
+            $datePullOut = $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null;
+            $findings = $report->findings ? $report->findings : null;
+            $remarks = $report->remarks ? $report->remarks : null;
             $locationJson = json_encode($report->location);
 
             $stmt->bind_param(
                 "ssssssssss",
-                $report->customer_fullname,
-                $report->appliance_name,
-                $report->date_in ? $report->date_in->format('Y-m-d') : null,
-                $report->status,
-                $report->dealer ? $report->dealer: null,
-                $report->DOP ? $report->DOP->format('Y-m-d') : null,
-                $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null,
-                $report->findings ? $report->findings : null,
-                $report->remarks ? $report->remarks : null,
+                $customer_fullname,
+                $appliance_name,
+                $dateIn,
+                $status,
+                $dealer,
+                $dop,
+                $datePullOut,
+                $findings,
+                $remarks,
                 $locationJson
             );
 
@@ -261,7 +283,7 @@ class ServiceHandler {
         }
 
         private function createServiceDetails($reportId, Service_detail $detail) {
-            $checkStmt = $this->conn->prepare("SELECT 1 FROM {$this->servicereport_table} WHERE ReportID = ?");
+            /*$checkStmt = $this->conn->prepare("SELECT 1 FROM {$this->servicereport_table} WHERE ReportID = ?");
             $checkStmt->bind_param("i", $reportId);
             $checkStmt->execute();
             if(!$checkStmt->get_result()->fetch_assoc()) {
@@ -275,31 +297,45 @@ class ServiceHandler {
 
             $dateIn = DateTime::createFromFormat('Y-m-d', $report['data']['Date_In']);
 
-            $detail->date_in = $dateIn;
+            $detail->date_in = $dateIn;*/
 
             $stmt = $this->conn->prepare("
                 INSERT INTO {$this->servicedetail_table} 
-                (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor, PullOut_Delivery,
+                (ReportID, Service_Types, Service_Charge, Date_Repaired, Date_Delivered, Complaint, Labor, PullOut_Delivery,
                 parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             "); 
+
             $serviceTypesJson = json_encode($detail->service_type);
+            $total_serviceCharge = $detail->total_serviceCharge ? $detail->total_serviceCharge : null;
+            $dateRepaired = $detail->date_repaired ? $detail->date_repaired->format('Y-m-d') : null;
+            $dateDelivered = $detail->date_delivered ? $detail->date_delivered->format('Y-m-d') : null;
+            $complaint = $detail->complaint ? $detail->complaint : null;
+            $labor = $detail->labor ? $detail->labor : null;
+            $pullout_delivery = $detail->pullout_delivery ? $detail->pullout_delivery : null;
+            $parts_TotalCharge = $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null;
+            $total_amount = $detail->total_amount ? $detail->total_amount : null;
+            $receptionist = $detail->receptionist ? $detail->receptionist : null;
+            $manager = $detail->manager ? $detail->manager : null;
+            $technician = $detail->technician ? $detail->technician : null;
+            $released_by = $detail->released_by ? $detail->released_by : null;
 
             $stmt->bind_param(
-                "issssddddssss",
+                "isdsssddddssss",
                 $reportId,
                 $serviceTypesJson,
-                $detail->date_repaired ? $detail->date_repaired->format('Y-m-d') : null,
-                $detail->date_delivered ? $detail->date_delivered->format('Y-m-d') : null,
-                $detail->complaint ? $detail->complaint : null,
-                $detail->labor ? $detail->labor : null,
-                $detail->pullout_delivery ? $detail->pullout_delivery : null,
-                $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null,
-                $detail->total_amount ? $detail->total_amount : null,
-                $detail->receptionist ? $detail->receptionist : null,
-                $detail->manager ? $detail->manager : null,
-                $detail->technician ? $detail->technician : null,
-                $detail->released_by ? $detail->released_by : null
+                $total_serviceCharge,
+                $dateRepaired,
+                $dateDelivered,
+                $complaint,
+                $labor,
+                $pullout_delivery,
+                $parts_TotalCharge,
+                $total_amount,
+                $receptionist,
+                $manager,
+                $technician,
+                $released_by
             );
 
             if(!$stmt->execute()) {
@@ -316,13 +352,18 @@ class ServiceHandler {
                     VALUES (?, ?, ?, ?, ?)
                 ");
 
+                $parts_name = $part['parts_name'] ? $part['parts_name'] : null;
+                $parts_quantity = $part['parts_quantity'] ? $part['parts_quantity'] : null;
+                $parts_unitPrice = $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null;
+                $parts_total = $part['parts_total'] ? $part['parts_total'] : null;
+
                 $stmt->bind_param(
                     "isidd",
                     $reportId,
-                    $part['part_name'] ? $part['part_name'] : null, 
-                    $part['part_quantity'] ? $part['part_quantity'] : null,
-                    $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null,
-                    $part['parts_total'] ?  $part['parts_total'] : null
+                    $parts_name, 
+                    $parts_quantity,
+                    $parts_unitPrice,
+                    $parts_total
                 );
 
                 if(!$stmt->execute()) {
@@ -337,7 +378,7 @@ class ServiceHandler {
        try {
             $stmt = $this->conn->prepare("
                 SELECT sr.*,
-                sd.Service_Types,
+                sd.Service_Types, sd.Service_Charge,
                 sd.Date_Repaired, sd.Date_Delivered, sd.Complaint,
                 sd.Labor, sd.PullOut_Delivery, sd.parts_TotalCharge,
                 sd.Total_Amount, sd.Receptionist, sd.Manager, sd.Technician, sd.Released_By,
@@ -391,8 +432,16 @@ class ServiceHandler {
 
             $reports = [];
             while($row = $result->fetch_assoc()) {
+                $row['Total_Amount'] = floatval($row['Total_Amount'] ?? 0);
+
                 if(!empty($row['Service_Types'])) {
-                    $row['Service_Types'] = json_decode($row['Service_Types'], true);
+                   if(substr($row['Service_Types'], 0, 1) === '[') {
+                        $row['Service_Types'] = json_decode($row['Service_Types'], true);
+                   } else {
+                        $row['Service_Types'] = array_map('trim', explode(',', $row['Service_Typees']));
+                   }
+                } else {
+                    $row['Service_Types'] = [];
                 }
                 $reports[] = $row;
             }
@@ -414,19 +463,28 @@ class ServiceHandler {
                 WHERE ReportID = ?
             ");
 
+            $customer_fullname = $report->customer_fullname ? $report->customer_fullname : null;
+            $appliance_name = $report->appliance_name ? $report->appliance_name : null; 
+            $dateIn = $report->date_in ? $report->date_in->format('Y-m-d') : null;
+            $status = $report->status ? $report->status : null;
+            $dealer = $report->dealer ? $report->dealer : null;
+            $dop = $report->DOP ? $report->DOP->format('Y-m-d') : null;
+            $datePullOut = $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null;
+            $findings = $report->findings ? $report->findings : null;
+            $remarks = $report->remarks ? $report->remarks : null;
             $locationJson = json_encode($report->location);
 
             $stmt->bind_param(
                 "ssssssssssi",
-                $report->customer_fullname ? $report->customer_fullname : null,
-                $report->appliance_name ? $report->appliance_name : null,
-                $report->date_in ? $report->date_in->format('Y-m-d') : null,
-                $report->status ? $report->status : null,
-                $report->dealer ? $report->dealer : null,
-                $report->DOP ? $report->DOP->format('Y-m-d') : null,
-                $report->date_pulled_out ? $report->date_pulled_out->format('Y-m-d') : null,
-                $report->findings ? $report->findings : null,
-                $report->remarks ? $report->remarks : null,
+                $customer_fullname,
+                $appliance_name,
+                $dateIn,
+                $status,
+                $dealer,
+                $dop,
+                $datePullOut,
+                $findings,
+                $remarks,
                 $locationJson,
                 $id
             );
@@ -466,30 +524,41 @@ class ServiceHandler {
             //insert update details
             $stmt = $this->conn->prepare("
                 INSERT INTO {$this->servicedetail_table} 
-                (ReportID, Service_Types, Date_Repaired, Date_Delivered, Complaint, Labor,
+                (ReportID, Service_Types, Service_Charge, Date_Repaired, Date_Delivered, Complaint, Labor,
                 PullOut_Delivery, parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
-            $serviceTypesJson = json_encode($detail->service_type);
 
+            $serviceTypesJson = json_encode($detail->service_type);
+            $total_serviceCharge = $detail->total_serviceCharge ? $detail->total_serviceCharge : null;
             $dateRepaired = $detail->date_repaired ? $detail->date_repaired->format('Y-m-d') : null;
             $dateDelivered = $detail->date_delivered ? $detail->date_delivered->format('Y-m-d') : null;
+            $complaint = $detail->complaint ? $detail->complaint : null;
+            $labor = $detail->labor ? $detail->labor : null;
+            $pullout_delivery = $detail->pullout_delivery ? $detail->pullout_delivery : null;
+            $parts_TotalCharge = $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null;
+            $total_amount = $detail->total_amount ? $detail->total_amount : null;
+            $receptionist = $detail->receptionist ? $detail->receptionist : null;
+            $manager = $detail->manager ? $detail->manager : null;
+            $technician = $detail->technician ? $detail->technician : null;
+            $released_by = $detail->released_by ? $detail->released_by : null;
 
             $stmt->bind_param(
-                "issssddddssss",
+                "isdsssddddssss",
                 $reportId,
                 $serviceTypesJson,
+                $total_serviceCharge,
                 $dateRepaired,
                 $dateDelivered,
-                $detail->complaint ? $detail->complaint : null,
-                $detail->labor ? $detail->labor : null,
-                $detail->pullout_delivery ? $detail->pullout_delivery : null,
-                $detail->parts_TotalCharge ? $detail->parts_TotalCharge : null,
-                $detail->total_amount ? $detail->total_amount : null,
-                $detail->receptionist ? $detail->receptionist : null,
-                $detail->manager ? $detail->manager : null,
-                $detail->technician ? $detail->technician : null,
-                $detail->released_by ? $detail->released_by : null
+                $complaint,
+                $labor,
+                $pullout_delivery,
+                $parts_TotalCharge,
+                $total_amount,
+                $receptionist,
+                $manager,
+                $technician,
+                $released_by
             );
             if(!$stmt->execute()) {
                 throw new RuntimeException("Failed to insert service detail: " . $stmt->error);
@@ -523,13 +592,18 @@ class ServiceHandler {
                     VALUES (?, ?, ?, ?, ?)
                 ");
 
+                $parts_name = $part['parts_name'] ? $part['parts_name'] : null;
+                $parts_quantity = $part['parts_quantity'] ? $part['parts_quantity'] : null;
+                $parts_unitPrice = $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null;
+                $parts_total = $part['parts_total'] ? $part['parts_total'] : null;
+
                 $stmt->bind_param(
                     "isidd",
                     $reportId,
-                    $part['part_name'] ? $part['part_name'] : null, 
-                    $part['part_quantity'] ? $part['part_quantity'] : null,
-                    $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null,
-                    $part['parts_total'] ?  $part['parts_total'] : null
+                    $parts_name, 
+                    $parts_quantity,
+                    $parts_unitPrice,
+                    $parts_total
                 );
                 
                 if(!$stmt->execute()) {

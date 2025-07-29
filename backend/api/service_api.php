@@ -75,59 +75,84 @@ try {
             break;
 
         case 'create':
-            if($method !== 'POST') {
-                sendResponse(false, null, 'Method is incorrect', 405);
-            }
-
-            $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
-            foreach($required as $field) {
-                if(empty($input[$field])) {
-                    sendResponse(false, null, "Missing required field: $field", 400);
+            $db->begin_transaction();
+            try {
+                if($method !== 'POST') {
+                    sendResponse(false, null, 'Method is incorrect', 405);
                 }
+
+                error_log("Received input data: " . print_r($input, true));
+
+                $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
+                foreach($required as $field) {
+                    if(empty($input[$field])) {
+                        sendResponse(false, null, "Missing required field: $field", 400);
+                    }
+                }
+
+                $report = new Service_report(
+                    $input['customer_fullname'],
+                    $input['appliance_name'],
+                    new DateTime($input['date_in']),
+                    $input['status'],
+                    $input['dealer'] ?? '',
+                    new DateTime($input['DOP']),
+                    !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
+                    $input['findings'] ?? '',
+                    $input['remarks'] ?? '',
+                    $input['location'] ?? ['shop']
+                );
+                error_log("Service report object created");
+
+                $detail = new Service_detail(
+                    $input['service_type'] ?? ['repair'], //default to repair if nor specified
+                    (float)($input['total_serviceCharge'] ?? 0),
+                    !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
+                    !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
+                    $input['complaint'] ?? '',
+                    (float)($input['labor'] ?? 0),
+                    (float)($input['pullout_delivery'] ?? 0),
+                    (float)($input['parts_TotalCharge'] ?? 0),
+                    (float)($input['total_amount'] ?? 0),
+                    $input['receptionist'] ?? '',
+                    $input['manager'] ?? '',
+                    $input['technician'] ?? '',
+                    $input['released_by'] ?? ''
+                );
+                error_log("Service detail object created");
+
+                //$partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
+                $partsUsed = new Parts_used();
+                if(!empty($input['parts'])) {
+                    foreach($input['parts'] as $part) {
+                        $partsUsed->addPart(
+                            $part['part_name'],
+                            (int)$part['part_quantity'],
+                            (float)$part['parts_unitPrice']
+                        );
+                    }
+                }
+                
+                $result = $serviceHandler->createCompleteServiceReport($report, $detail, $partsUsed);
+                error_log("Create result: " . print_r($result, true));
+
+                if(!$report || !$detail || !$partsUsed) {
+                    sendResponse(false, null, 'Failed to create service objects', 400);
+                }
+
+                $db->commit();
+                sendResponse($result['success'], $result['data'], $result['message'], $result['success']  ? 201 : 400);
+
+            } catch(Exception $e) {
+                $db->rollback();
+                error_log("Create API Error: " . $e->getMessage());
+                error_log("Stack trace: " . $e->getTraceAsString());
+                sendResponse(false, null, 'Create failed: ' . $e->getMessage(), 500);
             }
-
-            $report = new Service_report(
-                $input['customer_fullname'],
-                $input['appliance_name'],
-                new DateTime($input['date_in']),
-                $input['status'],
-                $input['dealer'] ?? '',
-                new DateTime($input['DOP']),
-                !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
-                $input['findings'] ?? '',
-                $input['remarks'] ?? '',
-                $input['location'] ?? ['shop']
-            );
-
-            $detail = new Service_detail(
-                $input['service_type'] ?? ['repair'], //default to repair if nor specified
-                !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
-                !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
-                $input['complaint'] ?? '',
-                (float)($input['labor'] ?? 0),
-                (float)($input['pullout_delivery'] ?? 0),
-                (float)($input['parts_TotalCharge'] ?? 0),
-                (float)($input['total_amount'] ?? 0),
-                $input['receptionist'] ?? '',
-                $input['manager'] ?? '',
-                $input['technician'] ?? '',
-                $input['released_by'] ?? ''
-            );
-
-            $partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
-
-            $result = $serviceHandler->createCompleteServiceReport($report, $detail, $partsUsed);
-
-            if(!$report || !$detail || !$partsUsed) {
-                sendResponse(false, null, 'Failed to create service objects', 400);
-            }
-
-            sendResponse($result['success'], $result['data'], $result['message'], $result['success']  ? 201 : 400);
-
             break;
 
         case 'update':
-            $this->begin_transaction();
+            $db->begin_transaction();
             try {
 
                 if($method !== 'PUT') {
@@ -169,6 +194,7 @@ try {
                 //update service details
                 $detail = new Service_detail(
                     $input['service_type'] ?? ['repair'],
+                    (float)($input['total_serviceCharge'] ?? 0),
                     !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
                     !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
                     $input['complaint'] ?? '',
@@ -187,18 +213,28 @@ try {
                     sendResponse(false, null, $result['message'], 400);
                 }
 
-                $partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
+                //$partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
+                $partsUsed = new Parts_used();
+                if(!empty($input['parts'])) {
+                    foreach($input['parts'] as $part) {
+                        $partsUsed->addPart(
+                            $part['part_name'],
+                            (int)$part['part_quantity'],
+                            (float)$part['parts_unitPrice']
+                        );
+                    }
+                }
 
                 $result = $serviceHandler->updatePartsUsed($id, $partsUsed);
                 if(!$result['success']) {
                     sendResponse(false, null, $result['message'], 400);
                 }
                 
-                $this->commit();
+                $db->commit();
                 sendResponse(true, null, 'Service report updated successfully');
 
             } catch(Exception $e) {
-                $this->rollback();
+                $db->rollback();
                 sendResponse(false, null, 'Update failed: ' . $e->getMessage(), 500);
             }
 
