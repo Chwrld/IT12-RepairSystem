@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 29, 2025 at 07:01 PM
+-- Generation Time: Aug 06, 2025 at 03:12 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -151,8 +151,11 @@ CREATE TABLE `partsused` (
 INSERT INTO `partsused` (`PartID`, `ReportID`, `Part_Name`, `Quantity`, `Unit_Price`, `Parts_Total`) VALUES
 (1, 3, 'blah', 1, '1000.00', '1000.00'),
 (2, 3, 'okokoe', 1, '50.00', '50.00'),
-(3, 4, 'blah', 1, '1000.00', '1000.00'),
-(4, 4, 'okokoe', 1, '50.00', '50.00');
+(5, 5, 'blahnhhh', 1, '124.00', '124.00'),
+(6, 5, 'blah', 3, '1000.00', '3000.00'),
+(9, 7, 'blahnhhh', 2, '124.00', '248.00'),
+(15, 6, 'okokoe', 3, '50.00', '150.00'),
+(16, 6, 'blahnhhh', 3, '124.00', '372.00');
 
 -- --------------------------------------------------------
 
@@ -184,7 +187,9 @@ CREATE TABLE `servicedetail` (
 
 INSERT INTO `servicedetail` (`DetailID`, `ReportID`, `Service_Types`, `Service_Charge`, `Date_Repaired`, `Date_Delivered`, `Complaint`, `Labor`, `PullOut_Delivery`, `Parts_TotalCharge`, `Total_Amount`, `Receptionist`, `Manager`, `Technician`, `Released_By`) VALUES
 (2, 3, '[\"installation\", \"repair\"]', '800.00', '2025-07-31', '2025-08-01', 'gana nananananan', '1.00', '1.00', '1050.00', '1852.00', 'Admin Active (Cashier)', 'adminadmin (Manager)', 'blah oke (Technician)', 'lj (Cashier)'),
-(3, 4, '[\"installation\", \"repair\"]', '800.00', '2025-07-31', '2025-08-01', 'gana nananananan', '1.00', '1.00', '1050.00', '1852.00', 'Admin Active (Cashier)', 'adminadmin (Manager)', 'blah oke (Technician)', 'lj (Cashier)');
+(7, 5, '[\"installation\", \"repair\", \"cleaning\"]', '1000.00', '2025-08-03', '2025-08-04', 'update daw', '300.00', '400.00', NULL, '1700.00', 'Admin Active (Cashier)', 'Select staff', 'blah blah oke (Technician)', 'lj (Cashier)'),
+(9, 7, '[\"installation\"]', '500.00', NULL, NULL, NULL, NULL, NULL, '248.00', '748.00', 'ok (Technician)', 'ok (Technician)', 'ok (Technician)', 'okokoeoeoke (Technician)'),
+(13, 6, '[\"installation\"]', '500.00', NULL, NULL, NULL, NULL, NULL, '522.00', '1022.00', 'ok (Technician)', 'ok (Technician)', 'ok (Technician)', 'ok (Technician)');
 
 -- --------------------------------------------------------
 
@@ -212,7 +217,9 @@ CREATE TABLE `servicereport` (
 
 INSERT INTO `servicereport` (`ReportID`, `CustomerName`, `ApplianceName`, `Date_In`, `Status`, `Dealer`, `DOP`, `Date_pulled_out`, `Findings`, `Remarks`, `Location`) VALUES
 (3, 'Ren ren Indino', 'OKEEEEEEEEEE (Washing Machine)', '2025-07-30', 'Completed', 'ERA', '2025-07-30', NULL, 'okay na unta ', 'huhuhu', '[\"shop\"]'),
-(4, 'Ren ren Indino', 'OKEEEEEEEEEE (Washing Machine)', '2025-07-30', 'Completed', 'ERA', '2025-07-30', NULL, 'okay na unta ', 'huhuhu', '[\"shop\"]');
+(5, 'Jun Antoni Reus Indino', 'Samsung (Oven)', '2025-08-02', 'Completed', 'ELJAY', '2025-08-02', '2025-08-04', 'okay na kaha?', 'oke', '[\"field\"]'),
+(6, 'Jun Antoni Reus Indino', 'OKEEEEEEEEEE (Washing Machine)', '2025-08-06', 'Pending', NULL, '2025-08-06', NULL, 'unta mo gana?????', NULL, '[\"shop\"]'),
+(7, 'OKOKOKOK Indino', 'OKI?? (Air Conditioner)', '2025-08-06', 'Pending', NULL, '2025-08-06', NULL, NULL, NULL, '[\"shop\"]');
 
 -- --------------------------------------------------------
 
@@ -237,7 +244,7 @@ CREATE TABLE `staff` (
 --
 
 INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
-(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-07-29 12:38:23'),
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-08-06 12:01:21'),
 (16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52'),
 (17, 'Admin Active', 'adminactivee', 'admin@email.com', '$2y$10$nANVu5BnGPM0v4eTHgE3rucUDe8uKLdhskZswutDdjSouwKf/IL1K', 'Cashier', 'Inactive', '2025-07-04 00:42:27', '2025-07-04 00:42:37'),
 (18, 'admin', 'renadmin', 'admin@email.com', '$2y$10$akx4372XiPsoB320taPKCeRUoCEnCW0EI4UzqHs2e8ui2M20vJNWS', 'Cashier', 'Active', '2025-07-04 12:20:52', '2025-07-04 12:20:52'),
@@ -357,19 +364,19 @@ ALTER TABLE `parts`
 -- AUTO_INCREMENT for table `partsused`
 --
 ALTER TABLE `partsused`
-  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `PartID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `servicedetail`
 --
 ALTER TABLE `servicedetail`
-  MODIFY `DetailID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `DetailID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `servicereport`
 --
 ALTER TABLE `servicereport`
-  MODIFY `ReportID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `ReportID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `staff`
