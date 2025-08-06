@@ -13,8 +13,7 @@ function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
     echo json_encode([
         'success' => $success,
         'data' => $data,
-        'message' => $message,
-        'error' => !$success ? ($message ?: 'An error occurred') : null
+        'message' => $message
     ]);
     exit;
 }
@@ -30,7 +29,7 @@ $serviceHandler = new ServiceHandler($db);
 $method = $_SERVER['REQUEST_METHOD'];
 
 $input = json_decode(file_get_contents('php://input'), true);
-if($method !== 'GET' && json_last_error() !== JSON_ERROR_NONE) {
+if(($method === 'POST' || $method === 'PUT') && json_last_error() !== JSON_ERROR_NONE) {
     sendResponse(false, null, 'Invalid JSON input', 400);
 }
 
@@ -54,8 +53,8 @@ try {
         case 'getById':
             if($method !== 'GET') {
                 sendResponse(false, null, 'Method is incorrect', 405);
-
             }
+            
             $id = $_GET['id'] ?? null;
             if(!$id || !is_numeric($id)) {
                 sendResponse(false, null, 'Valid Report ID required', 400);
@@ -66,16 +65,8 @@ try {
 
             break;
 
-        case 'getServiceReports':
-            $limit = $_GET['limit'] ?? 100;
-            $offset = $_GET['offset'] ?? 0;
-            $result = $serviceHandler->getAll($limit, $offset);
-            sendResponse($result['success'], $result['data'], $result['message']);
-            
-            break;
-
         case 'create':
-            $db->begin_transaction();
+            $db->autocommit(false);
             try {
                 if($method !== 'POST') {
                     sendResponse(false, null, 'Method is incorrect', 405);
@@ -121,17 +112,17 @@ try {
                 );
                 error_log("Service detail object created");
 
-                //$partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
-                $partsUsed = new Parts_used();
-                if(!empty($input['parts'])) {
+                $partsData = [];
+                if (!empty($input['parts'])) {
                     foreach($input['parts'] as $part) {
-                        $partsUsed->addPart(
-                            $part['part_name'],
-                            (int)$part['part_quantity'],
-                            (float)$part['parts_unitPrice']
-                        );
+                        $partsData[] = [ 
+                            'parts_name' => $part['Part_Name'] ?? $part['parts_name'] ?? '',
+                            'parts_quantity' => (int)($part['Quantity'] ?? $part['parts_quantity'] ?? 0),
+                            'parts_unitPrice' => (float)($part['Unit_Price'] ?? $part['parts_unitPrice'] ?? 0)
+                        ];
                     }
                 }
+                $partsUsed = new Parts_used(['parts' => $partsData]);
                 
                 $result = $serviceHandler->createCompleteServiceReport($report, $detail, $partsUsed);
                 error_log("Create result: " . print_r($result, true));
@@ -140,11 +131,9 @@ try {
                     sendResponse(false, null, 'Failed to create service objects', 400);
                 }
 
-                $db->commit();
                 sendResponse($result['success'], $result['data'], $result['message'], $result['success']  ? 201 : 400);
 
             } catch(Exception $e) {
-                $db->rollback();
                 error_log("Create API Error: " . $e->getMessage());
                 error_log("Stack trace: " . $e->getTraceAsString());
                 sendResponse(false, null, 'Create failed: ' . $e->getMessage(), 500);
@@ -152,12 +141,14 @@ try {
             break;
 
         case 'update':
-            $db->begin_transaction();
+            $db->autocommit(false);
             try {
 
                 if($method !== 'PUT') {
                     sendResponse(false, null, 'Method is incorrect', 405);
                 }
+
+                error_log("Received input data: " . print_r($input, true));
 
                 $id = $_GET['id'] ?? null;
                 if(!$id) {
@@ -185,6 +176,7 @@ try {
                     $input['remarks'] ?? '',
                     $input['location'] ?? ['shop']
                 );
+                error_log("Service report object created");
 
                 $result = $serviceHandler->updateReport($id, $report);
                 if(!$result['success']) {
@@ -205,36 +197,39 @@ try {
                     $input['receptionist'] ?? '',
                     $input['manager'] ?? '',
                     $input['technician'] ?? '',
-                    $input['released_by'] ?? ''
+                    $input['released_by'] ?? ''  
                 );
+                error_log("Service detail object created");
 
                 $result = $serviceHandler->updateDetails($id, $detail);
                 if(!$result['success']) {
                     sendResponse(false, null, $result['message'], 400);
                 }
 
-                //$partsUsed = new Parts_used(['parts' => $input['parts'] ?? []]);
-                $partsUsed = new Parts_used();
-                if(!empty($input['parts'])) {
+                $partsData = [];
+                if (!empty($input['parts'])) {
                     foreach($input['parts'] as $part) {
-                        $partsUsed->addPart(
-                            $part['part_name'],
-                            (int)$part['part_quantity'],
-                            (float)$part['parts_unitPrice']
-                        );
+                        $partsData[] = [ 
+                            'parts_name' => $part['Part_Name'] ?? $part['parts_name'] ?? '',
+                            'parts_quantity' => (int)($part['Quantity'] ?? $part['parts_quantity'] ?? 0),
+                            'parts_unitPrice' => (float)($part['Unit_Price'] ?? $part['parts_unitPrice'] ?? 0)
+                        ];
                     }
                 }
+                $partsUsed = new Parts_used(['parts' => $partsData]);
 
                 $result = $serviceHandler->updatePartsUsed($id, $partsUsed);
+                error_log("Create result: " . print_r($result, true));
+
                 if(!$result['success']) {
                     sendResponse(false, null, $result['message'], 400);
                 }
-                
-                $db->commit();
+            
                 sendResponse(true, null, 'Service report updated successfully');
 
             } catch(Exception $e) {
-                $db->rollback();
+                error_log("Update API Error: " . $e->getMessage());
+                error_log("Stack trace: " . $e->getTraceAsString());
                 sendResponse(false, null, 'Update failed: ' . $e->getMessage(), 500);
             }
 

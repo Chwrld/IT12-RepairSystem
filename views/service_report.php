@@ -443,7 +443,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                           
+                                        <!--Data are placed here-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -463,50 +463,6 @@
     <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
-       /* $(document).ready(function() {
-            // Toggle Sidebar
-            $(".xp-menubar").on('click', function() {
-                $("#sidebar").toggleClass('active');
-                $("#content").toggleClass('active');
-            });
-
-            // Parts Management
-            function updateRemoveButtons() {
-                var rows = $('#parts-container .parts-row');
-                if (rows.length > 1) {
-                    rows.find('.remove-part').show();
-                } else {
-                    rows.find('.remove-part').hide();
-                }
-            }
-            $(document).on('click', '#add-part', function() {
-                var newRow = $('.parts-row').first().clone();
-                newRow.find('select').val('');
-                newRow.find('input').val('');
-                newRow.find('.remove-part').show();
-                $('#parts-container').append(newRow);
-                updateRemoveButtons();
-            });
-            $(document).on('click', '.remove-part', function() {
-                if ($('.parts-row').length > 1) {
-                    $(this).closest('.parts-row').remove();
-                    updateRemoveButtons();
-                }
-            });
-            $(document).ready(function() {
-                updateRemoveButtons();
-            });
-            // Show badge if there are service reports in the list (front-end only)
-            var reportCount = $('#serviceReportListModal tbody tr').length;
-            if (reportCount > 0) {
-                $('#report-badge').show();
-            } else {
-                $('#report-badge').hide();
-            }
-        });*/
-    </script>
-
-    <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/';
         const CUSTOMER_APPLIANCE_API_URL = API_BASE_URL + 'customer_appliance_api.php';
         const PARTS_API_URL = API_BASE_URL + 'parts_api.php';
@@ -516,6 +472,15 @@
         $(document).ready(function() {
             initializeServiceReport();
             calculateTotals();
+
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
         });
 
 
@@ -531,10 +496,6 @@
 
 
         function bindEventHandlers() {
-            $(".xp-menubar").on('click', function() {
-                $("#sidebar").toggleClass('active');
-                $("content").toggleClass('active');
-            });
 
             $('#serviceReportForm').on('submit', handleFormSubmit);
 
@@ -570,35 +531,32 @@
 
         async function callServiceAPI(action, data = null, id = null) {
             try {
-                let url =  `${SERVICES_API_URL}?action=${action}`;
-                if(id) url += `&id=${id}`;
+                const url = `${SERVICES_API_URL}?action=${action}${id ? `&id=${id}` : ''}`;
 
-                const METHOD_MAP = {
-                    'create': 'POST',
-                    'update': 'PUT',
-                    'delete': 'DELETE'
-                };
+                    switch(action) {
+                        case 'create':
+                            return await createService(url, data);
+                        break;
 
-                const method = METHOD_MAP[action] || 'GET';
+                        case 'update':
+                            return await updateService(url, data);
+                        break;
 
-                const config = {
-                    url: url,
-                    method: method,
-                    dataType: 'json',
-                    contentType: 'application/json',
-                    data: data ? JSON.stringify(data) : null
-                };
+                        case 'delete': 
+                            return await deleteService(url);
+                        break;
 
-                if(data && (method === 'POST' || method === 'PUT')) {
-                    config.data = JSON.stringify(data);
-                }
+                        case 'getAll':
+                            return await fetchService(url);
+                        break;
 
-                const response = await $.ajax(config);
+                        case 'getById':
+                            return await fetchService(url);
+                        break;
 
-                if(!response.success) {
-                    throw new Error(response.message || `API ${action} failed`);
-                }
-                return response;
+                        default:
+                            throw new Error(`Unknown action: ${action}`);
+                    }
 
             } catch(error){
                 console.error(`${action} Error: `, error);
@@ -606,6 +564,71 @@
             }
         }
 
+
+        async function createService(url, data) {
+            const response = await $.ajax({
+                url: url,
+                method: 'POST',
+                dataType: 'json',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest' 
+                }
+            });
+            return validateResponse(response, 'create');
+        }
+
+        async function updateService(url, data) {
+            const response = await $.ajax({
+                url: url,
+                method: 'PUT',
+                dataType: 'json',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            return validateResponse(response, 'update');
+        }       
+        
+        async function deleteService(url) {
+            const response = await $.ajax({
+                url: url,
+                method: 'DELETE',
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                } 
+            });
+            return validateResponse(response, 'delete');
+        }
+
+        async function fetchService(url) {
+            const response = await $.ajax({
+                url: url,
+                method: 'GET',
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            return validateResponse(response, 'fetch');
+        }
+
+        function validateResponse(response, action) {
+            if(!response.success) {
+                const defaultMessages = {
+                    'create': 'Failed to create service report',
+                    'update': 'Failed to update service report',
+                    'delete': 'Failed to delete service report',
+                    'fetch': 'Failed to fetch service reports\' data'
+                };
+                throw new Error(response.message || defaultMessages[action] || 'Operation failed');
+            }
+            return response;
+        }
 
         function gatherFormData() {
             const formatDateForPHP = (dateStr) => {
@@ -621,7 +644,7 @@
                 status: $('select[name="status"]').val(),
                 dealer: $('input[name="dealer"]').val(),
                 DOP: formatDateForPHP($('input[name="dop"]').val()),
-                Date_pulled_out: formatDateForPHP($('input[name="date_pulled_out"]').val()),
+                date_pulled_out: formatDateForPHP($('input[name="date_pulled_out"]').val()),
                 findings: $('input[name="findings"]').val(),
                 remarks: $('input[name="remarks"]').val(),
                 location: [],
@@ -661,8 +684,8 @@
 
                 if(partName && quantity > 0) {
                     formData.parts.push({
-                        part_name: partName,
-                        part_quantity: quantity,
+                        parts_name: partName,
+                        parts_quantity: quantity,
                         parts_unitPrice: unitPrice,
                         parts_total: quantity * unitPrice
                     });
@@ -773,19 +796,25 @@
 
                 if(response?.success && response.data) {
                     const items = Array.isArray(response.data.data) ? response.data.data : response.data;
-                    const $dropdown = $(selector).empty().append(`<option value="">Select ${type}</option>`);
+                    const $dropdowns = $(selector);
 
-                    items.forEach(item => {
-                        const optionData = transformFn(item);
-                        const $option = $('<option></option>')
-                            .val(optionData.value)
-                            .text(optionData.text);
+                    $dropdowns.each(function() {
+                        const $dropdown = $(this);
+                        $dropdown.empty().append(`<option value="">Select ${type}</option>`);
+
+                        items.forEach(item => {
+                            const optionData = transformFn(item);
+                            const $option = $('<option></option>')
+                                .val(optionData.value)
+                                .text(optionData.text);
 
                             if(optionData.price) {
                                 $option.data('price', optionData.price);
                             }
-                        $dropdown.append($option);
+                            $dropdown.append($option);
+                        });
                     });
+                    
                 }
 
             } catch(error) {
@@ -799,76 +828,135 @@
         async function loadReportForEditing(reportId) {
             try {
                 showLoading(true, '#serviceReportForm');
-                
+
                 const response = await callServiceAPI('getById', null, reportId);
                 if(!response.success || !response.data) {
                     throw new Error(response.message || 'Report not found');
                 }
 
-                const report = response.data || {};
-                const serviceDetail = report.service_detail || {};
+                const report = response.data;
+                console.log('Report Data:', report);
 
-                //from service report table
-                $('#customer-select').val(report.CustomerName);
-                $('#appliance-select').val(report.ApplianceName);
-                $('#date-in').val(formatDateForInput(report.Date_In));
+                resetForm();
+
+                //basic report info
+                $('#report_id').val(report.ReportID);
+                $('#date-in').val(report.Date_In);
                 $('select[name="status"]').val(report.Status);
-                $('input[name="dealer"]').val(report.Dealer);
-                $('input[name="dop"]').val(formatDateForInput(report.DOP));
-                $('input[name="date_pulled_out"]').val(formatDateForInput(Date_pulled_out));
+                $('input[name="dealer"]').val(report.Dealer || '');
+                $('input[name="dop"]').val(report.DOP || '');
+                $('input[name="date_pulled_out"]').val(report.Date_pulled_out || '');
                 $('input[name="findings"]').val(report.Findings || '');
                 $('input[name="remarks"]').val(report.Remarks || '');
-                const location = report.Location ? JSON.parse(report.Location) : [];
+                $('textarea[name="complaint"]').val(report.Complaint || '');
 
-                //from service detail table
-                $('input[name="date_repaired"]').val(formatDateForInput(serviceDetail.Date_Repaired));
-                $('input[name="date_delivered"]').val(formatDateForInput(serviceDetail.Date_Delivered));
-                $('textarea[name="complaint"]').val(serviceDetail.Complaint || '');
+                //location
+                const location = Array.isArray(report.Location) ? report.Location : JSON.parse(report.Location || '[]');
+                $('#shop').prop('checked', location.includes('shop'));
+                $('#field').prop('checked', location.includes('field')); 
+                $('#out_wty').prop('checked', location.includes('out_wty'));
 
-                const serviceTypes = serviceDetail.Service_Types ? JSON.parse(serviceDetail.Service_Types) : [];
+                //service type 
+                const serviceTypes = Array.isArray(report.Service_Types) ? report.Service_Types : JSON.parse(report.Service_Types || '[]');
                 $('#installation').prop('checked', serviceTypes.includes('installation'));
                 $('#repair').prop('checked', serviceTypes.includes('repair'));
                 $('#cleaning').prop('checked', serviceTypes.includes('cleaning'));
                 $('#checkup').prop('checked', serviceTypes.includes('checkup'));
 
-                //financial fields
-                $('input[name="labor"]').val(serviceDetail.Labor || '0.00');
-                $('input[name="pullout_delivery"]').val(serviceDetail.PullOut_Delivery || '0.00');
-                $('#total-serviceCharge').val(serviceDetail.Service_Charge || '0.00');
-                $('#total-amount').val(serviceDetail.Total_Amount || '0.00');
-                $('#total-amount-2').val(serviceDetail.Total_Amount || '0.00');
-                $('input[name="parts_charge"]').val(serviceDetail.Parts_TotalCharge || '0.00');
+                //numeric fields
+                $('#labor-amount').val(report.Labor || '0.00');
+                $('#pullout-delivery').val(report.PullOut_Delivery || '0.00');
+                $('#total-serviceCharge').val(report.Service_Charge || '0.00' );
+                $('#total-amount').val(report.Total_Amount || '0.00');
+                $('#total-amount-2').val(report.Total_Amount || '0.00');
+                $('input[name="parts_charge"]').val(report.parts_TotalCharge || '0.00');
 
-                //staff
-                $('#receptionist-select').val(serviceDetail.Receptionist || '');
-                $('#manager-select').val(serviceDetail.Manager || '');
-                $('#technician-select').val(serviceDetail.Technician || '');
-                $('#released-by-select').val(serviceDetail.Released_By || '');
+                //set dates
+                $('input[name="date_repaired"]').val(report.Date_Repaired || '');
+                $('input[name="date_delivered"]').val(report.Date_Delivered || '');
 
-                //parts
-                $('#parts-container').empty();
+                //load dropdowns first
+                await loadDropdown('customer', '.customer-select');
+                await loadDropdown('appliance', '.appliance-select');
+                await loadDropdown('parts', '.part-select');
+                await loadDropdown('staff', '.staff-select');
+
+                //set customer and appliance
+                setDropdownValue('#customer-select', report.CustomerName);
+                setDropdownValue('#appliance-select', report.ApplianceName);
+
+                //set staff
+                setDropdownValue('#receptionist-select', report.Receptionist);
+                setDropdownValue('#manager-select', report.Manager);
+                setDropdownValue('#technician-select', report.Technician);
+                setDropdownValue('#released-by-select', report.Released_By);
+
+                //handle parts
                 if(report.parts && report.parts.length > 0) {
-                    report.parts.forEach(part => {
-                        const $row = addPartRow();
-                        $row.find('.part-select').val(part.Part_Name);
+                    //clear existing parts except first row
+                    $('#parts-container .parts-row:not(:first)').remove();
+
+                    for(let i = 0; i < report.parts.length; i++) {
+                        const part = report.parts[i];
+                        let $row;
+
+                        if(i === 0) {
+                            //use first existing row
+                            $row = $('#parts-container .parts-row:first');
+                        } else {
+                            //add new rows for additional parts
+                            $row = addPartRow();
+                        }
+
+                        //find or create option for this part
+                        const $select = $row.find('.part-select');
+                        let $option = $select.find(`option:contains("${part.Part_Name}")`);
+
+                        if($option.length === 0) {
+                            //add option if not found
+                            $select.append(`
+                                <option value="custom" selected data-price="${part.Unit_Price}">
+                                    ${part.Part_Name} - ₱${part.Unit_Price}
+                                </option>`);
+
+                                $option = $select.find('option:last');
+                        }
+
+                        $option.prop('selected', true);
                         $row.find('.quantity-input').val(part.Quantity);
-                        $row.find('.amount-input').val((part.Unit_Price * part.Quantity).toFixed(2));
-                    });
-                } else {
-                    addPartRow(); //add at least one empty row
+                        $row.find('.amount-input').val((part.Quantity * part.Unit_Price).toFixed(2));
+                    }
                 }
 
-                //hidden id and calculate totals
-                $('#report_id').val(reportId);
                 calculateTotals();
-
                 $('#serviceReportListModal').modal('hide');
             } catch(error) {
+                console.error('Error loading report:', error);
                 showAlert('danger', 'Failed to load report: ' + error.message);
             } finally {
                 showLoading(false, '#serviceReportForm');
             }
         }
+
+        function setDropdownValue(selector, value) {
+            if(!value) return;
+
+            const $dropdown = $(selector);
+            const $options = $dropdown.find('option');
+
+            let $option = $options.filter((i, el) => $(el).text().trim() === value.trim());
+
+            if($option.length === 0) {
+                $option = $options.filter((i, el) => $(el).text().includes(value));
+            }
+
+            if($option.length > 0) {
+                $option.prop('selected', true);
+            } else {
+                console.warn(`Option not found in ${selector} for value:`, value);
+            }
+        }
+
 
         //delete process
         async function deleteReport(reportId) {
@@ -956,17 +1044,41 @@
             } 
         }
 
-
         function addPartRow(partData = {}) {
-            const newRow = $('.parts-row').first().clone(true, true);
-            newRow.find('select').val('');
-            newRow.find('input').val('');
-            newRow.find('.remove-part').show();
-           
-            $('#parts-container').append(newRow);
-            updateRemoveButtons();
+            let newRow;
 
-            return newRow;
+            if($('#parts-container .parts-row').length === 0) {
+                newRow = $(`
+                     <div class="row mb-2 align-items-center g-2 parts-row">
+                        <div class="col-md-3 pe-1">
+                            <select class="form-control part-select" name="part_used[]">
+                                <option value="">Select Part</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 px-1">
+                            <input type="number" class="form-control quantity-input" name="quantity[]" placeholder="Quantity" min="1">
+                        </div>
+                        <div class="col-md-2 px-1">
+                            <input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount" readonly>
+                        </div>
+                        <div class="col-md-1 px-1 d-flex justify-content-end align-items-center">
+                            <button type="button" class="btn btn-danger remove-part d-flex align-items-center justify-content-center" style="display:none;">
+                                <span class="material-icons" style="font-size: 1.2em;">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `);
+            } else {
+                newRow = $('.parts-row').first().clone(true, true);
+                newRow.find('select').val('');
+                newRow.find('input').val('');
+                newRow.find('.remove-part').show();
+           
+                $('#parts-container').append(newRow);
+                updateRemoveButtons();
+
+                return newRow;
+            }
         }
         
         function removePartRow() {
@@ -1005,50 +1117,6 @@
         }
 
         
-        /*function calculateTotals() {
-            let partsTotal = 0;
-            let serviceCharge = 0;
-
-            $('.parts-row').each(function() {
-                //const amount = parseFloat($(this).find('.amount-input').val()) || 0;
-                const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
-                const price = parseFloat($(this).find('.part-select option:selected').data('price')) || 0;
-                const amount = quantity * price;
-                $(this).find('.amount-input').val(amount.toFixed(2));
-                partsTotal += amount;
-            });
-
-            const servicePrices = {
-                installation: 500,
-                repair: 300,
-                cleaning: 200,
-                checkup: 150
-            };
-
-            if($('#installation').is(':checked')) serviceCharge += servicePrices.installation;
-            if($('#repair').is(':checked')) serviceCharge += servicePrices.repair;
-            if($('#cleaning').is(':checked')) serviceCharge += servicePrices.cleaning;
-            if($('#checkup').is(':checked')) serviceCharge += servicePrices.checkup;
-
-            const total_serviceCharge = serviceCharge;
-
-            const laborInput= $('#labor-amount');
-            let laborValue = parseFloat(laborInput.val()) || 0;
-            laborInput.val(laborValue.toFixed(2));
-            const laborCharge = parseFloat(laborInput.val());
-
-            const deliveryInput = $('#pullout-delivery');
-            let deliveryValue = parseFloat(deliveryInput.val()) || 0;
-            deliveryInput.val(deliveryValue.toFixed(2));
-            const deliveryCharge = parseFloat(deliveryInput.val());
-
-            const grandTotal = partsTotal + total_serviceCharge + laborCharge + deliveryCharge;
-
-            $('input[name="parts_charge"]').val(partsTotal.toFixed(2));
-            $('#total-serviceCharge').val(total_serviceCharge.toFixed(2));
-            $('#total-amount, #total-amount-2').val(grandTotal.toFixed(2));
-        }*/
-
         function calculateTotals() {
             const laborCharge = parseFloat($('#labor-amount').val()) || 0;
             const deliveryCharge = parseFloat($('#pullout-delivery').val()) || 0;
@@ -1104,8 +1172,13 @@
         }
 
 
-        function formatDateForInput() {
+        function formatDateForInput(dateString) {
             if(!dateString) return '';
+
+            if(dateString.includes('-')) {
+                return dateString;
+            }
+
             const parts = dateString.split('/');
             if(parts.length === 3) {
                 return `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;

@@ -135,12 +135,13 @@ class Parts_used {
     public function __construct(
         public array $parts = []
     ) {
+        $this->normalizePartsArray();
         $this->validate();
     }
 
-    public function addPart(string $part_name, int $parts_quantity, float $parts_unitPrice) {
+    public function addPart(string $parts_name, int $parts_quantity, float $parts_unitPrice) {
         $this->parts[] = [
-            'parts_name' => htmlspecialchars($part_name, ENT_QUOTES, 'UTF-8'),
+            'parts_name' => htmlspecialchars($parts_name, ENT_QUOTES, 'UTF-8'),
             'parts_quantity' => $parts_quantity,
             'parts_unitPrice' => $parts_unitPrice,
             'parts_total' => $parts_quantity * $parts_unitPrice
@@ -148,9 +149,34 @@ class Parts_used {
         $this->validate();
     }
 
+    public function normalizePartsArray() {
+        if(empty($this->parts)) {
+            return;
+        }
+
+        if(isset($this->parts['parts']) && is_array($this->parts['parts'])) {
+            $this->parts = $this->parts['parts'];
+            return;
+        }
+
+        $keys = array_keys($this->parts);
+        if($keys === range(0, count($this->parts) - 1)) {
+            return;
+        }
+
+        if(isset($this->parts['parts_name'])) {
+            $this->parts = [$this->parts];
+        }
+    }
+
     private function validate() {
+        if(empty($this->parts)) {
+            return;
+        }
+
         foreach($this->parts as $part) {
             if(empty($part['parts_name'])) {
+                error_log("Invalid part data: " . print_r($part, true));
                 throw new InvalidArgumentException("Part name cannot be empty");
             }
             
@@ -162,14 +188,21 @@ class Parts_used {
                 throw new InvalidArgumentException("Unit price cannot be negative");
             }
 
-            if($part['parts_total'] < 0) {
+            if(($part['parts_total'] ?? ($part['parts_quantity'] * $part['parts_unitPrice'])) < 0) {
                 throw new InvalidArgumentException("Total amount cannot be negative");
             }
 
             $calculatedTotal = $part['parts_quantity'] * $part['parts_unitPrice'];
-            if (abs($part['parts_total'] - $calculatedTotal) > 0.01) {
+
+            $providedTotal = $part['parts_total'] ?? $calculatedTotal;
+            if($providedTotal < 0) {
+                throw new InvalidArgumentException("Total amount cannot be negative");
+            }
+            if (abs($providedTotal - $calculatedTotal) > 0.01) {
                 throw new InvalidArgumentException(
-                    "Total amount ({$part['parts_total']}) doesn't match calculated amount ($calculatedTotal)"
+                    "Total amount mismatch for part '{$part['parts_name']}'. " .
+                    "Expected: " . round($calculatedTotal, 2) . 
+                    " | Actual: " . round($providedTotal, 2)
                 );
             }
 
@@ -283,26 +316,11 @@ class ServiceHandler {
         }
 
         private function createServiceDetails($reportId, Service_detail $detail) {
-            /*$checkStmt = $this->conn->prepare("SELECT 1 FROM {$this->servicereport_table} WHERE ReportID = ?");
-            $checkStmt->bind_param("i", $reportId);
-            $checkStmt->execute();
-            if(!$checkStmt->get_result()->fetch_assoc()) {
-                throw new RuntimeException("Report does not exists");
-            }
-
-            $report = $this->getById($reportId);
-            if(!$report['success']) {
-                throw new RuntimeException("Failed to get report for date validation");
-            }
-
-            $dateIn = DateTime::createFromFormat('Y-m-d', $report['data']['Date_In']);
-
-            $detail->date_in = $dateIn;*/
 
             $stmt = $this->conn->prepare("
                 INSERT INTO {$this->servicedetail_table} 
                 (ReportID, Service_Types, Service_Charge, Date_Repaired, Date_Delivered, Complaint, Labor, PullOut_Delivery,
-                parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
+                Parts_TotalCharge, Total_Amount, Receptionist, Manager, Technician, Released_By)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             "); 
 
@@ -355,7 +373,7 @@ class ServiceHandler {
                 $parts_name = $part['parts_name'] ? $part['parts_name'] : null;
                 $parts_quantity = $part['parts_quantity'] ? $part['parts_quantity'] : null;
                 $parts_unitPrice = $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null;
-                $parts_total = $part['parts_total'] ? $part['parts_total'] : null;
+                $parts_total = $part['parts_total'] ?? $part['parts_quantity'] * $part['parts_unitPrice'] ?? null;
 
                 $stmt->bind_param(
                     "isidd",
@@ -375,43 +393,44 @@ class ServiceHandler {
 
 
     public function getById($id) {
-       try {
+        try {
+            //service report
             $stmt = $this->conn->prepare("
-                SELECT sr.*,
-                sd.Service_Types, sd.Service_Charge,
-                sd.Date_Repaired, sd.Date_Delivered, sd.Complaint,
-                sd.Labor, sd.PullOut_Delivery, sd.parts_TotalCharge,
-                sd.Total_Amount, sd.Receptionist, sd.Manager, sd.Technician, sd.Released_By,
-                GROUP_CONCAT(CONCAT(pu.Part_Name, ' (', pu.Quantity, ')') SEPARATOR ', ') as parts_used
-                FROM {$this->servicereport_table} sr 
-                LEFT JOIN {$this->servicedetail_table} sd ON sr.ReportID = sd.ReportID
-                LEFT JOIN {$this->partsused_table} pu ON sr.ReportID = pu.ReportID
-                WHERE sr.ReportID = ?
-                GROUP BY sr.ReportID
-                LIMIT 1
+                SELECT * FROM {$this->servicereport_table} WHERE ReportID = ?
             ");
-
             $stmt->bind_param("i", $id);
             $stmt->execute();
-            $result = $stmt->get_result();
-            $data = $result->fetch_assoc();
+            $report = $stmt->get_result()->fetch_assoc();
+                if(!$report) return $this->formatResponse(false, null, 'Report not found');
+            
+            //service details
+            $stmt = $this->conn->prepare("
+                SELECT * FROM {$this->servicedetail_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+            $detail = $stmt->get_result()->fetch_assoc();
 
-            if(!$data) {
-                return $this->formatResponse(false, null, 'Report not found');
-            }
+            //service parts used
+            $stmt = $this->conn->prepare("
+                SELECT Part_Name, Quantity, Unit_Price FROM {$this->partsused_table} WHERE ReportID = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+            $parts = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-            if(!empty($data['location'])) {
-                $data['location'] = json_decode($data['location'], true);
-            }
+            //combine data
+            $data = array_merge($report, $detail ?: []);
+            $data['parts'] = $parts ?: [];
 
-            if(!empty($data['service_types'])) {
-                $data['service_types'] = json_decode($data['service_types'], true);
-            }
+            //decode JSON fields
+            $data['location'] = !empty($data['location']) ? json_decode($data['location'], true) : [];
+            $data['Service_Types'] = !empty($data['Service_Types']) ? json_decode($data['Service_Types'], true) : [];
 
             return $this->formatResponse(true, $data);
-       } catch(Exception $e) {
+        } catch(Exception $e) {
             return $this->formatResponse(false, null, 'Failed to retrieve report: ' . $e->getMessage());
-       }
+        }
     }
     
     
@@ -595,7 +614,7 @@ class ServiceHandler {
                 $parts_name = $part['parts_name'] ? $part['parts_name'] : null;
                 $parts_quantity = $part['parts_quantity'] ? $part['parts_quantity'] : null;
                 $parts_unitPrice = $part['parts_unitPrice'] ? $part['parts_unitPrice'] : null;
-                $parts_total = $part['parts_total'] ? $part['parts_total'] : null;
+                $parts_total = $part['parts_total'] ?? $part['parts_quantity'] * $part['parts_unitPrice'] ?? null;
 
                 $stmt->bind_param(
                     "isidd",
