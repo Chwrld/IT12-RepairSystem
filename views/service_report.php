@@ -317,14 +317,11 @@
                                         <div class="row mb-4"></div>
                                         <!-- Signature Fields Row -->
                                         <div class="row mb-2">
-                                                    <!--<select class="form-control part-select" name="part_used[]">
-                                                        <option value="">Select Part</option>
-                                                    </select>-->
 
                                             <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
                                                 <!--<input type="text" class="form-control" name="receptionist" placeholder="Receptionist">-->
                                                 <label class="mb-1">Receptionist:</label>
-                                                <select name="receptionist" id="receptionist-select" class="form-control staff-select">
+                                                <select name="receptionist" id="receptionist-select" class="form-control staff-select" data-role="Cashier">
                                                     <option value="">Receptionist</option>
                                                 </select>
                                                 
@@ -332,21 +329,21 @@
                                             <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                                 <!--<input type="text" class="form-control" name="supervisor" placeholder="Supervisor">-->
                                                 <label class="mb-1">Manager:</label>
-                                                <select name="manager" id="manager-select" class="form-control staff-select">
+                                                <select name="manager" id="manager-select" class="form-control staff-select" data-role="Manager">
                                                     <option value="">Manager</option>
                                                 </select>
                                             </div>
                                             <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                                 <!--<input type="text" class="form-control" name="technician" placeholder="Technician">-->
                                                 <label class="mb-1">Technician:</label>
-                                                <select name="technician" id="technician-select" class="form-control staff-select">
+                                                <select name="technician" id="technician-select" class="form-control staff-select" data-role="Technician">
                                                     <option value="">Technician</option>
                                                 </select>
                                             </div>
                                             <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
                                                 <!--<input type="text" class="form-control" name="released_by" placeholder="Released By:">-->
                                                 <label class="mb-1">Released By:</label>
-                                                <select name="released_by" id="released-by-select" class="form-control staff-select">
+                                                <select name="released_by" id="released-by-select" class="form-control staff-select" data-role="Cashier">
                                                     <option value="">Released By</option>
                                                 </select>
                                             </div>
@@ -734,17 +731,139 @@
             try {
                 await Promise.all([
                     loadDropdown('customer', '.customer-select'),
-                    loadDropdown('appliance', '.appliance-select'),
-                    loadDropdown('parts', '.part-select'),
-                    loadDropdown('staff', '.staff-select')
+                    loadDropdown('parts', '.part-select')
                 ]);
+
+                //load specific staff dropdowns
+                await Promise.all([
+                    ...$('.staff-select').map(function() {
+                        return loadDropdown('staff', $(this));
+                    }).get()
+                ]);
+
+                const $applianceSelect = $('.appliance-select');
+                $applianceSelect.empty()
+                    .append($('<option></option>').val('').text('Select Appliance'));
+
+                $(document).on('change', '#customer-select', function() {
+                    const customerId = $(this).val();
+                    if(customerId) {
+                        loadDropdown('appliance', '.appliance-select', customerId);
+                    } else {
+                        $applianceSelect.empty()
+                            .append($('<option></option>').val('').text('Select Appliance'));
+                    }
+                });
+
+                $applianceSelect.on('mousedown', function() {
+                    if(!$('#customer-select').val()) {
+                        showAlert('warning', 'Please select a customer first');
+                        $(this).val('');
+                        return false;
+                    }
+                });
+
             } catch(error) {
                 console.error("Failed to load initial data:", error);
                 showAlert('danger', 'Failed to load initial data');
             }
         }
+        
+        
+        
+        
+        /* WORKINGGGGGGGGGG async function loadInitialData() { WORKINGGGGGGGG
+            try {
+                await Promise.all([
+                    loadDropdown('customer', '.customer-select'),
+                    loadDropdown('parts', '.part-select'),
+                    loadDropdown('staff', '.staff-select')
+                ]);
 
-        async function loadDropdown(type, selector) {
+                const $applianceSelect = $('.appliance-select');
+                $applianceSelect.empty()
+                    .append($('<option></option>').val('').text('Select Appliance'));
+
+                $(document).on('change', '#customer-select', function() {
+                    const customerId = $(this).val();
+                    if(customerId) {
+                        loadDropdown('appliance', '.appliance-select', customerId);
+                    } else {
+                        $applianceSelect.empty()
+                            .append($('<option></option>').val('').text('Select Appliance'));
+                    }
+                });
+
+                $applianceSelect.on('mousedown', function() {
+                    if(!$('#customer-select').val()) {
+                        showAlert('warning', 'Please select a customer first');
+                        $(this).val('');
+                        return false;
+                    }
+                });
+
+            } catch(error) {
+                console.error("Failed to load initial data:", error);
+                showAlert('danger', 'Failed to load initial data');
+            }
+        }*/
+        
+        /*async function loadInitialData() {
+            try {
+                await loadDropdown('customer', '.customer-select');
+                await loadDropdown('parts', '.part-select');
+                await loadDropdown('staff', '.staff-select');
+            
+                const $applianceSelect = $('.appliance-select');
+                $applianceSelect.empty().append($('<option></option>').val('').text('Select a Customer first')).prop('disabled', true);
+
+                $(document).on('change', '#customer-select', function() {
+                    const customerId = $(this).val();
+                    const $applianceSelect = $('.appliance-select');
+
+                    if(customerId) {
+                        $applianceSelect.prop('disabled', false);
+                        loadDropdown('appliance', '.appliance-select', customerId);
+                    } else {
+                        $applianceSelect.empty().append($('<option></option>').val('').text('Select a Customer first')).prop('disabled', true).val('');
+                    }
+                });
+            } catch (error) {
+                console.error("Failed to load initial data:", error);
+                showAlert('danger', 'Failed to load initial data');
+            }
+        }*/
+
+
+        /*async function loadInitialData() {
+            try {
+                await Promise.all([
+                    loadDropdown('customer', '.customer-select'),
+                    loadDropdown('appliance', '.appliance-select'),
+                    loadDropdown('parts', '.part-select'),
+                    loadDropdown('staff', '.staff-select')
+                ]);
+
+                $(document).on('change', '#customer-select', function() {
+                    const customerId = $(this).val();
+                    const $applianceSelect = $('.appliance-select');
+                    if(customerId) {
+                        loadDropdown('appliance', '.appliance-select', customerId);
+                    } else {
+                        $applianceSelect.empty()
+                            .append($('<option></option>').val('').text('Select a Customer first'))
+                            .prop('disabled', true)
+                            .val('');
+                    }
+                });
+
+            } catch(error) {
+                console.error("Failed to load initial data:", error);
+                showAlert('danger', 'Failed to load initial data');
+            }
+        }*/
+
+        /*async function loadDropdown(type, selector) {
             try {
                 let url, transformFn;
 
@@ -820,6 +939,128 @@
             } catch(error) {
                 console.error(`Error loading ${type}:`, error);
                 showAlert('danger', `Error loading ${type}: ${error.statusText || 'Unknown error'}`);
+            }
+        }*/
+
+        async function loadDropdown(type, selector, customerId = null) {
+            try {
+                let url, transformFn, dependent = false;
+
+                switch(type) {
+                    case 'customer':
+                        url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers';
+
+                        transformFn = item => ({
+                            value: item.CustomerID,
+                            text: `${item.FullName}`
+                        });
+                        break;
+
+                    case 'appliance':
+                        if(customerId) {
+                            //dependent appliance looking for specific customer
+                            url = CUSTOMER_APPLIANCE_API_URL + `?action=getAppliancesByCustomerId&customerId=${customerId}`;
+
+                            transformFn = item => ({
+                                value: item.ApplianceID,
+                                text: `${item.Brand} (${item.Category || 'No Model'})`
+                            });
+                            dependent = true;
+                        } else {
+                            //independent appliance loading(show all appliance)
+                            url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllAppliances';
+
+                            transformFn = item => ({
+                                value: item.ApplianceID,
+                                text: `${item.Brand} (${item.Category})`
+                            });
+                        }
+                        break;
+
+                    case 'parts':
+                        url = PARTS_API_URL + '?action=getAllParts';
+
+                        transformFn = item => ({
+                            value: item.PartID,
+                            text: `${item.Part_No} (${item.Quantity_Stock} available - ₱${item.Price})`,
+                            price: item.Price  
+                        });
+                        break;
+                    
+                    case 'staff':
+                        const role = $(selector).data('role');
+                        if(role) {
+                            url = STAFF_API_URL + `?action=getStaffsByRole&role=${encodeURIComponent(role)}`;
+                        } else {
+                            url = STAFF_API_URL + '?action=getAllStaffs';
+                        }
+                        
+                        transformFn = item => ({
+                            value: item.StaffID,
+                            text: `${item.FullName || item.Username} (${item.Role})`
+                        });
+                        break;
+                    
+                        /*case 'staff':
+                        url =  STAFF_API_URL + '?action=getAllStaffs';
+
+                        transformFn = item => ({
+                            value: item.StaffID,
+                            text: `${item.FullName} (${item.Role})`
+                        });
+                        break;*/
+
+                    default:
+                        return;
+                }
+
+                const response = await $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'json'
+                });
+
+                if(response?.success && response.data) {
+                    const items = Array.isArray(response.data.data) ? response.data.data : response.data;
+                    const $dropdowns = $(selector);
+
+                    $dropdowns.each(function() {
+                        const $dropdown = $(this);
+                        const defaultText = dependent ? 'Select an Appliance' : `Select ${type}`;
+
+                        $dropdown.empty().append(`<option value="">${defaultText}</option>`);
+
+                        if(items.length === 0 && dependent) {
+                            $dropdown.append('<option value="">No appliances found</option>');
+                        } else {
+                            items.forEach(item => {
+                                const optionData = transformFn(item);
+                                const $option = $('<option></option>')
+                                    .val(optionData.value)
+                                    .text(optionData.text);
+
+                                    if(optionData.price) {
+                                        $option.data('price', optionData.price);
+                                    }
+                                    $dropdown.append($option);
+                            });
+                        }
+
+                        //enable/disable based on dependency and content
+                        if(type === 'appliance') {
+                            $dropdown.prop('disabled', !customerId || items.length === 0);
+                        }
+                    });
+                }
+
+            } catch (error) {
+                console.error(`Error loading ${type}:`, error);
+                const $dropdowns = $(selector);
+                $dropdowns.empty().append(`<option value="">Error loading ${type}</option>`).prop('disabled', true);
+
+                if(type === 'appliance') {
+                    showAlert('danger', `Error loading appliances: ${error.statusText || 'Unknown error'}`);
+                }
             }
         }
         

@@ -51,18 +51,28 @@ try {
             break;
 
         case 'getById':
-            if($method !== 'GET') {
+            try {
+                if($method !== 'GET') {
                 sendResponse(false, null, 'Method is incorrect', 405);
-            }
-            
-            $id = $_GET['id'] ?? null;
-            if(!$id || !is_numeric($id)) {
-                sendResponse(false, null, 'Valid Report ID required', 400);
-            }
+                }
+                
+                $id = $_GET['id'] ?? null;
+                if(!$id || !is_numeric($id)) {
+                    sendResponse(false, null, 'Valid Report ID required', 400);
+                }
 
-            $result = $serviceHandler->getById($id);
-            sendResponse($result['success'], $result['data'], $result['message']);
+                $result = $serviceHandler->getById($id);
+                if(!$result['success']) {
+                    error_log("Error fetching report by ID: $id. Error: " . $result['message'] . 
+                                ". Data: " . var_export($result['data'], true));
+                }
+                sendResponse($result['success'], $result['data'], $result['message']);
 
+            } catch(Exception $e) {
+                error_log("Create API Error: " . $e->getMessage());
+                error_log("Stack trace: " . $e->getTraceAsString());
+                sendResponse(false, null, 'Create failed: ' . $e->getMessage(), 500);
+            } 
             break;
 
         case 'create':

@@ -57,6 +57,17 @@ try {
             sendResponse(true, $result, 'Staff retrieved successfully');
             break;
 
+        //used in the service report page as a feature 
+        case 'getStaffsByRole':
+            $role = $_GET['role'] ?? null;
+
+            $result = $staffHandler->getStaffsbyRole($role);
+            if(!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+
         case 'addStaff':
             $required = [
                 'fullname', 'username', 'email', 'password1', 'password', 'role', 'status'

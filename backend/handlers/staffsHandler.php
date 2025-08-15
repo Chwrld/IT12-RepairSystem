@@ -166,4 +166,36 @@ class StaffsHandler {
         return $stmt->execute();
     }
 
+    //used as in service report page as a feature
+    public function getStaffsbyRole($role = null) {
+        try {
+            $query = "SELECT StaffID, Username, Role FROM " . $this->table_name . " WHERE Status = 'Active'";
+
+            //role filter if specified
+            if($role !== null) {
+                $query .= " AND Role = ?";
+                $stmt = $this->conn->prepare($query);
+                $stmt->bind_param('s', $role);
+            } else {
+                $stmt = $this->conn->prepare($query);
+            }
+
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $staffs = [];
+
+            while($row = $result->fetch_assoc()) {
+                $staffs[] = $row;   
+            }
+
+            return $this->formatResponse(
+                true, 
+                $staffs,
+                empty($staffs) ? 'No active staffs found' . ($role ? ' for role: ' . $role : '') : ''
+            );
+        } catch(Exception $e) {
+            return $this->formatResponse(false, null, 'Failed to load Staff by role:' . $e->getMessage());
+        }
+    } 
+
 }
