@@ -717,6 +717,7 @@
 
                 showAlert('success', `Report ${formData.report_id ? 'updated' : 'created'} successfully`);
 
+                resetForm();
                 await loadServiceReports();
 
             } catch(error) {
@@ -769,179 +770,6 @@
             }
         }
         
-        
-        
-        
-        /* WORKINGGGGGGGGGG async function loadInitialData() { WORKINGGGGGGGG
-            try {
-                await Promise.all([
-                    loadDropdown('customer', '.customer-select'),
-                    loadDropdown('parts', '.part-select'),
-                    loadDropdown('staff', '.staff-select')
-                ]);
-
-                const $applianceSelect = $('.appliance-select');
-                $applianceSelect.empty()
-                    .append($('<option></option>').val('').text('Select Appliance'));
-
-                $(document).on('change', '#customer-select', function() {
-                    const customerId = $(this).val();
-                    if(customerId) {
-                        loadDropdown('appliance', '.appliance-select', customerId);
-                    } else {
-                        $applianceSelect.empty()
-                            .append($('<option></option>').val('').text('Select Appliance'));
-                    }
-                });
-
-                $applianceSelect.on('mousedown', function() {
-                    if(!$('#customer-select').val()) {
-                        showAlert('warning', 'Please select a customer first');
-                        $(this).val('');
-                        return false;
-                    }
-                });
-
-            } catch(error) {
-                console.error("Failed to load initial data:", error);
-                showAlert('danger', 'Failed to load initial data');
-            }
-        }*/
-        
-        /*async function loadInitialData() {
-            try {
-                await loadDropdown('customer', '.customer-select');
-                await loadDropdown('parts', '.part-select');
-                await loadDropdown('staff', '.staff-select');
-            
-                const $applianceSelect = $('.appliance-select');
-                $applianceSelect.empty().append($('<option></option>').val('').text('Select a Customer first')).prop('disabled', true);
-
-                $(document).on('change', '#customer-select', function() {
-                    const customerId = $(this).val();
-                    const $applianceSelect = $('.appliance-select');
-
-                    if(customerId) {
-                        $applianceSelect.prop('disabled', false);
-                        loadDropdown('appliance', '.appliance-select', customerId);
-                    } else {
-                        $applianceSelect.empty().append($('<option></option>').val('').text('Select a Customer first')).prop('disabled', true).val('');
-                    }
-                });
-            } catch (error) {
-                console.error("Failed to load initial data:", error);
-                showAlert('danger', 'Failed to load initial data');
-            }
-        }*/
-
-
-        /*async function loadInitialData() {
-            try {
-                await Promise.all([
-                    loadDropdown('customer', '.customer-select'),
-                    loadDropdown('appliance', '.appliance-select'),
-                    loadDropdown('parts', '.part-select'),
-                    loadDropdown('staff', '.staff-select')
-                ]);
-
-                $(document).on('change', '#customer-select', function() {
-                    const customerId = $(this).val();
-                    const $applianceSelect = $('.appliance-select');
-                    if(customerId) {
-                        loadDropdown('appliance', '.appliance-select', customerId);
-                    } else {
-                        $applianceSelect.empty()
-                            .append($('<option></option>').val('').text('Select a Customer first'))
-                            .prop('disabled', true)
-                            .val('');
-                    }
-                });
-
-            } catch(error) {
-                console.error("Failed to load initial data:", error);
-                showAlert('danger', 'Failed to load initial data');
-            }
-        }*/
-
-        /*async function loadDropdown(type, selector) {
-            try {
-                let url, transformFn;
-
-                switch(type) {
-
-                    case 'customer':
-                            url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers';
-                            transformFn = item => ({
-                                value: item.CustomerID, 
-                                text: `${item.FullName}`
-                            });        
-                        break;
-
-                    case 'appliance':
-                            url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllAppliances';
-                            transformFn = item => ({
-                                value: item.ApplianceID, 
-                                text: `${item.Brand} (${item.Category})`
-                            });
-                        break;
-
-                    case 'parts':
-                            url = PARTS_API_URL + '?action=getAllParts';
-                            transformFn = item => ({
-                                value: item.PartID,
-                                text: `${item.Part_No} (${item.Quantity_Stock} available) - ₱${item.Price}`,
-                                price: item.Price
-                            });
-                        break;
-
-                    case 'staff':
-                            url = STAFF_API_URL + '?action=getAllStaffs';
-                            transformFn = item => ({
-                                value: item.StaffID, 
-                                text: `${item.Fullname} (${item.Role})`
-                            });
-                        break;
-
-                    default:
-                            return;
-                        break;
-                }
-
-                const response = await $.ajax({
-                    url: url,
-                    type: 'GET',
-                    dataType: 'json'
-                });
-
-                if(response?.success && response.data) {
-                    const items = Array.isArray(response.data.data) ? response.data.data : response.data;
-                    const $dropdowns = $(selector);
-
-                    $dropdowns.each(function() {
-                        const $dropdown = $(this);
-                        $dropdown.empty().append(`<option value="">Select ${type}</option>`);
-
-                        items.forEach(item => {
-                            const optionData = transformFn(item);
-                            const $option = $('<option></option>')
-                                .val(optionData.value)
-                                .text(optionData.text);
-
-                            if(optionData.price) {
-                                $option.data('price', optionData.price);
-                            }
-                            $dropdown.append($option);
-                        });
-                    });
-                    
-                }
-
-            } catch(error) {
-                console.error(`Error loading ${type}:`, error);
-                showAlert('danger', `Error loading ${type}: ${error.statusText || 'Unknown error'}`);
-            }
-        }*/
-
         async function loadDropdown(type, selector, customerId = null) {
             try {
                 let url, transformFn, dependent = false;
@@ -1000,15 +828,6 @@
                             text: `${item.FullName || item.Username} (${item.Role})`
                         });
                         break;
-                    
-                        /*case 'staff':
-                        url =  STAFF_API_URL + '?action=getAllStaffs';
-
-                        transformFn = item => ({
-                            value: item.StaffID,
-                            text: `${item.FullName} (${item.Role})`
-                        });
-                        break;*/
 
                     default:
                         return;
@@ -1076,7 +895,7 @@
                 }
 
                 const report = response.data;
-                console.log('Report Data:', report);
+                console.log('Report Data: ', report);
 
                 resetForm();
 
@@ -1091,13 +910,13 @@
                 $('input[name="remarks"]').val(report.Remarks || '');
                 $('textarea[name="complaint"]').val(report.Complaint || '');
 
-                //location
+                //location checkbox
                 const location = Array.isArray(report.Location) ? report.Location : JSON.parse(report.Location || '[]');
                 $('#shop').prop('checked', location.includes('shop'));
                 $('#field').prop('checked', location.includes('field')); 
                 $('#out_wty').prop('checked', location.includes('out_wty'));
 
-                //service type 
+                //service checkbox
                 const serviceTypes = Array.isArray(report.Service_Types) ? report.Service_Types : JSON.parse(report.Service_Types || '[]');
                 $('#installation').prop('checked', serviceTypes.includes('installation'));
                 $('#repair').prop('checked', serviceTypes.includes('repair'));
@@ -1107,60 +926,64 @@
                 //numeric fields
                 $('#labor-amount').val(report.Labor || '0.00');
                 $('#pullout-delivery').val(report.PullOut_Delivery || '0.00');
-                $('#total-serviceCharge').val(report.Service_Charge || '0.00' );
+                $('#total-serviceCharge').val(report.Service_Charge || '0.00');
                 $('#total-amount').val(report.Total_Amount || '0.00');
                 $('#total-amount-2').val(report.Total_Amount || '0.00');
                 $('input[name="parts_charge"]').val(report.parts_TotalCharge || '0.00');
 
-                //set dates
+                //dates
                 $('input[name="date_repaired"]').val(report.Date_Repaired || '');
                 $('input[name="date_delivered"]').val(report.Date_Delivered || '');
 
-                //load dropdowns first
-                await loadDropdown('customer', '.customer-select');
-                await loadDropdown('appliance', '.appliance-select');
-                await loadDropdown('parts', '.part-select');
-                await loadDropdown('staff', '.staff-select');
+                await Promise.all([
+                    loadDropdown('customer', '.customer-select'),
+                    loadDropdown('parts', '.part-select'),
+                    loadDropdown('staff', '#receptionist-select'),
+                    loadDropdown('staff', '#manager-select'), 
+                    loadDropdown('staff', '#technician-select'),
+                    loadDropdown('staff', '#released-by-select')
+                ]);
 
-                //set customer and appliance
+                //small delay to ensure DOM is update
+                await new Promise(resolve => setTimeout(resolve, 100));
+
                 setDropdownValue('#customer-select', report.CustomerName);
+                if(report.CustomerName) {
+                    const customerVal = $('#customer-select').val();
+                    if(customerVal) {
+                        await loadDropdown('appliance', '.appliance-select', customerVal);
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                }
                 setDropdownValue('#appliance-select', report.ApplianceName);
 
-                //set staff
                 setDropdownValue('#receptionist-select', report.Receptionist);
                 setDropdownValue('#manager-select', report.Manager);
                 setDropdownValue('#technician-select', report.Technician);
-                setDropdownValue('#released-by-select', report.Released_By);
-
-                //handle parts
-                if(report.parts && report.parts.length > 0) {
-                    //clear existing parts except first row
+                setDropdownValue('#released-by-select', report.Released_By);    
+                
+                if (report.parts && report.parts.length > 0) {
                     $('#parts-container .parts-row:not(:first)').remove();
 
-                    for(let i = 0; i < report.parts.length; i++) {
+                    for (let i = 0; i < report.parts.length; i++) {
                         const part = report.parts[i];
                         let $row;
 
-                        if(i === 0) {
-                            //use first existing row
+                        if (i === 0) {
                             $row = $('#parts-container .parts-row:first');
                         } else {
-                            //add new rows for additional parts
                             $row = addPartRow();
                         }
 
-                        //find or create option for this part
                         const $select = $row.find('.part-select');
                         let $option = $select.find(`option:contains("${part.Part_Name}")`);
 
-                        if($option.length === 0) {
-                            //add option if not found
+                        if ($option.length === 0) {
                             $select.append(`
                                 <option value="custom" selected data-price="${part.Unit_Price}">
                                     ${part.Part_Name} - ₱${part.Unit_Price}
                                 </option>`);
-
-                                $option = $select.find('option:last');
+                            $option = $select.find('option:last');
                         }
 
                         $option.prop('selected', true);
@@ -1171,6 +994,7 @@
 
                 calculateTotals();
                 $('#serviceReportListModal').modal('hide');
+
             } catch(error) {
                 console.error('Error loading report:', error);
                 showAlert('danger', 'Failed to load report: ' + error.message);
@@ -1185,20 +1009,46 @@
             const $dropdown = $(selector);
             const $options = $dropdown.find('option');
 
+            //method 1: exact match
             let $option = $options.filter((i, el) => $(el).text().trim() === value.trim());
 
+            //method 2: check if the store values contains username and the option contains that username
             if($option.length === 0) {
-                $option = $options.filter((i, el) => $(el).text().includes(value));
+                const usernameMatch = value.match(/^([^\s(]+)/);
+                if(usernameMatch) {
+                    const username = usernameMatch[1];
+                    $option = $options.filter((i, el) => {
+                        const optionText = $(el).text();
+                        return optionText.includes(username) && optionText !== 'Select staff';
+                    });
+                }
+            }
+
+            //method 3: partial match - if stored value contains part of option text or vice versa
+            if($option.length === 0) {
+                $option = $options.filter((i, el) => {
+                    const optionText = $(el).text().trim();
+                    return optionText.includes(value) || value.includes(optionText);
+                });
+            }
+
+            //method 4: try to match by extracting the core name/username
+            if($option.length === 0) {
+                const cleanValue = value.replace(/\s*\([^]*\)\s*/g, '').trim();
+                $option = $options.filter((i, el) => {
+                    const cleanOptionText = $(el).text().replace(/\s*\([^)]*\)\s*/g, '').trim();
+                    return cleanOptionText.includes(cleanValue) || cleanValue.includes(cleanOptionText);
+                });
             }
 
             if($option.length > 0) {
-                $option.prop('selected', true);
+                $option.first().prop('selected', true);
             } else {
-                console.warn(`Option not found in ${selector} for value:`, value);
+                $dropdown.append(`<option value="custom" selected>${value}</option>`);
             }
         }
-
-
+        
+        
         //delete process
         async function deleteReport(reportId) {
             if(!confirm('Are you sure you want to delete this report?\nThis action cannot be undone')) return;
@@ -1321,7 +1171,7 @@
                 return newRow;
             }
         }
-        
+         
         function removePartRow() {
             if($('.parts-row').length > 1) {
                 $(this).closest('.parts-row').remove();
@@ -1343,11 +1193,19 @@
             const amount = price * quantity;
 
             const optionText = selectedOption.text();
-            const stockMatch = optionText.match(/\((\d+) available\)/);
-            const availableStock = stockMatch ? parseInt(stockMatch[1]) : 0;
+            let availableStock = 0;
 
+            const stockMatch1 = optionText.match(/\((\d+)\s*available/);
+            const stockMatch2 = optionText.match(/available\s*-\s*(\d+)/);
+
+            if(stockMatch1 && stockMatch1[1]) {
+                availableStock = parseInt(stockMatch1[1]);
+            } else if(stockMatch2 && stockMatch2[1]) {
+                availableStock = parseInt(stockMatch2[1]);
+            }
+          
             if(selectedOption.val() && quantity > 0) {
-                if(quantity > availableStock) {
+                if(availableStock > 0 && quantity > availableStock) {
                     showAlert('warning', `Quantity exceeds available stock (${availableStock})`);
                     row.find('.quantity-input').val(availableStock);
                     return;
