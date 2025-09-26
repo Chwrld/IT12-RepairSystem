@@ -44,7 +44,7 @@ try {
                 if ($result === false) {
                      sendResponse(false, null, 'Failed to retrieve customers', 500);
                 }
-                sendResponse(true, $result, count($result). 'customers found');
+                sendResponse(true, $result, count($result) . ' Customers found');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }     
@@ -121,6 +121,19 @@ try {
             break;
 
         //appliances endpoints
+        case 'getAllAppliances':
+            try {
+                $result = $applianceHandler->getAllAppliances();
+                if($result === false) {
+                    sendResponse(false, null, 'Failed to retrive appliances', 500);
+                }
+                sendResponse(true, $result, count($result) . ' Appliances found');
+            } catch(Exception $e) {
+                sendResponse(false, null, $e->getMessage(), 400);
+            }
+            break;
+
+
         case 'getAppliancesByCustomerId':
             $customerId = $_GET['customerId'] ?? null;
             if (!$customerId) {

@@ -31,8 +31,6 @@ class PartsHandler {
         } catch (Exception $e) {
             return $this->formatResponse(false, null, $e->getMessage());
         }
-
-        return $parts;
     }
 
     public function getPartsById($id){
