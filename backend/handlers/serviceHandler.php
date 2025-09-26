@@ -26,11 +26,7 @@ class Service_report {
             'appliance_name' => $this->appliance_name,
             'date_in' => $this->date_in,
             'status' => $this->status,
-            //'dealer' => $this->dealer,
             'dop' => $this->DOP,
-            //'date_pulled_out' => $this->date_pulled_out,
-            //'findings' => $this->findings,
-            //'remarks' => $this->remarks
         ];
 
         foreach ($requiredFields as $field => $value) {
@@ -421,7 +417,8 @@ class ServiceHandler {
 
             //combine data
             $data = array_merge($report, $detail ?: []);
-            $data['parts'] = $parts ?: [];
+            $data['Parts'] = $parts ?: []; 
+            $data['parts'] = $data['Parts']; 
 
             //decode JSON fields
             $data['location'] = !empty($data['location']) ? json_decode($data['location'], true) : [];
@@ -438,7 +435,7 @@ class ServiceHandler {
         try {
             $stmt = $this->conn->prepare("
                 SELECT sr.*, 
-                sd.Service_Types, sd. Total_Amount
+                sd.Service_Types, sd.Total_Amount
                 FROM {$this->servicereport_table} sr 
                 LEFT JOIN {$this->servicedetail_table} sd ON sr.ReportID = sd.ReportID
                 ORDER BY sr.Date_In DESC
