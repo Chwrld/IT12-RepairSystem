@@ -12,18 +12,21 @@
                         <div class="input-group">
                             <input type="search" class="form-control" placeholder="Search">
                             <div class="input-group-append">
-                                <button class="btn" type="submit" id="button-addon2">GO</button>
+                                <button class="btn" type="submit" id="button-addon2">&#x1F50D;</button>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
-            <div class="col-auto ml-auto order-1 order-md-3 pr-4">
-                <a href="../authentication/logout.php" class="btn btn-outline-light btn-sm" title="Logout">
-                    <span class="material-icons align-middle" style="vertical-align: middle;">logout</span>
-                    <span class="d-none d-md-inline align-middle">Logout</span>
-                </a>
-            </div>
+           <div class="col-auto ml-auto order-1 order-md-3 pr-4">
+        <a href="../authentication/logout.php" 
+        class="btn btn-logout btn-sm" 
+        title="Logout">
+            <span class="material-icons align-middle" style="vertical-align: middle;">logout</span>
+            <span class="d-none d-md-inline align-middle">Logout</span>
+        </a>
+</div>
+
         </div>
     </div>
     <div class="xp-breadcrumbbar text-center">
@@ -34,3 +37,21 @@
         </ol>
     </div>
 </div>
+
+<style>
+
+.btn-logout {
+    background-color: #961623ff; /* Bootstrap danger red */
+    color: #fff;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-logout:hover {
+    background-color: #dc3545; /* Darker red */
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+}
+
+
+</style>
