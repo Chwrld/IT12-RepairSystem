@@ -1,0 +1,194 @@
+<?php
+// Prevent PHP from displaying errors directly
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
+
+// Custom error handler to convert PHP errors to JSON responses
+set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+    error_log("PHP Error: [$errno] $errstr in $errfile on line $errline");
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Internal Server Error',
+        'error' => 'Please check server logs for details'
+    ]);
+    exit;
+});
+
+// Handle fatal errors
+register_shutdown_function(function () {
+    $error = error_get_last();
+    if ($error !== NULL && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
+        error_log("Fatal Error: " . $error['message'] . " in " . $error['file'] . " on line " . $error['line']);
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Internal Server Error',
+            'error' => 'Please check server logs for details'
+        ]);
+    }
+});
+
+require __DIR__ . '/../../backend/handlers/staffsHandler.php';
+require __DIR__ . '/../../backend/handlers/Database.php';
+require __DIR__ . '/../../vendor/autoload.php';
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\PHPMailer\Exception;
+
+header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+
+function sendResponse($success, $data = null, $message = '', $httpCode = 200)
+{
+    http_response_code($httpCode);
+    echo json_encode([
+        'success' => $success,
+        'data' => $data,
+        'message' => $message,
+        'error' => $success ? null : ($message ?: 'An error occurred')
+    ]);
+    exit;
+}
+
+function sendResetEmail($email, $token)
+{
+    $mail = new PHPMailer(true);
+    $config = require __DIR__ . '/../../config/mail.php';
+
+    try {
+        // Server settings
+        $mail->SMTPDebug = SMTP::DEBUG_SERVER;
+        $mail->Debugoutput = function ($str, $level) {
+            error_log("PHPMailer Debug: $str");
+        };
+
+        $mail->isSMTP();
+        $mail->Host = $config['smtp']['host'];
+        $mail->SMTPAuth = true;
+        $mail->Username = $config['smtp']['username'];
+        $mail->Password = $config['smtp']['password'];
+        $mail->SMTPSecure = $config['smtp']['encryption'];
+        $mail->Port = $config['smtp']['port'];
+
+        // Recipients
+        $mail->setFrom($config['smtp']['from_email'], $config['smtp']['from_name']);
+        $mail->addAddress($email);
+
+        // Content
+        $resetLink = $config['options']['base_url'] . "/reset_password.php?token=" . $token;
+
+        $mail->isHTML(true);
+        $mail->Subject = 'Password Reset Request';
+        $mail->Body = "
+            <h2>Password Reset Request</h2>
+            <p>You have requested to reset your password. Click the link below to proceed:</p>
+            <p><a href='{$resetLink}'>Reset Password</a></p>
+            <p>This link will expire in 1 hour.</p>
+            <p>If you didn't request this, please ignore this email.</p>
+        ";
+
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        error_log("Mailer Error: " . $e->getMessage());
+        return ['success' => false, 'message' => $e->getMessage()];
+    }
+}
+
+try {
+    error_log("Initializing database connection...");
+    $database = new Database();
+    $db = $database->getConnection();
+    if (!$db) {
+        error_log("Database connection failed");
+        sendResponse(false, null, 'Database connection failed', 500);
+    }
+    error_log("Database connection successful");
+
+    $staffHandler = new StaffsHandler($db);
+    if (!$staffHandler) {
+        error_log("Failed to initialize StaffsHandler");
+        sendResponse(false, null, 'Staff handler initialization failed', 500);
+    }
+    error_log("Staff handler initialized successfully");
+} catch (Exception $e) {
+    error_log("Database initialization error: " . $e->getMessage());
+    sendResponse(false, null, 'Database initialization failed', 500);
+}
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'OPTIONS') {
+    sendResponse(true);
+}
+
+if ($method !== 'POST') {
+    sendResponse(false, null, 'Method not allowed', 405);
+}
+
+try {
+    error_log("Processing reset password request");
+    $rawInput = file_get_contents('php://input');
+    error_log("Raw input: " . $rawInput);
+
+    $input = json_decode($rawInput, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        error_log("JSON decode error: " . json_last_error_msg());
+        sendResponse(false, null, 'Invalid JSON data', 400);
+    }
+
+    $email = $input['email'] ?? '';
+    error_log("Email received: " . $email);
+
+    if (empty($email)) {
+        error_log("Email is empty");
+        sendResponse(false, null, 'Email is required', 400);
+    }
+
+    // Check if email exists
+    error_log("Checking if email exists in database");
+    $staff = $staffHandler->getStaffByEmail($email);
+    error_log("Staff lookup result: " . ($staff ? "Found" : "Not found"));
+
+    if (!$staff) {
+        error_log("Email not found in database: " . $email);
+        sendResponse(false, null, 'Email not found', 404);
+    }
+
+    // Load configuration
+    $config = require __DIR__ . '/../../config/mail.php';
+
+    // Generate reset token
+    $token = bin2hex(random_bytes(32));
+    $expiry = gmdate('Y-m-d H:i:s', strtotime($config['options']['reset_link_expiry']));
+
+    // Update staff record with reset token
+    error_log("Updating reset token for staff: " . $staff['StaffID']);
+    $updateResult = $staffHandler->updateResetToken($staff['StaffID'], $token, $expiry);
+
+    if ($updateResult) {
+        $emailResult = sendResetEmail($email, $token);
+        if ($emailResult === true) {
+            sendResponse(true, null, 'Password reset link has been sent to your email');
+        } else {
+            // If email fails, remove the token
+            $staffHandler->clearResetToken($staff['StaffID']);
+            if (is_array($emailResult)) {
+                sendResponse(false, null, 'Failed to send reset email: ' . $emailResult['message'], 500);
+            } else {
+                sendResponse(false, null, 'Failed to send reset email', 500);
+            }
+        }
+    } else {
+        sendResponse(false, null, 'Failed to process reset request', 500);
+    }
+} catch (Exception $e) {
+    error_log("Reset Password Error: " . $e->getMessage());
+    sendResponse(false, null, 'An error occurred while processing your request', 500);
+} finally {
+    $database->closeConnection();
+}
