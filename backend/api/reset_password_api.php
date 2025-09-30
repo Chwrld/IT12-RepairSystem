@@ -29,9 +29,9 @@ register_shutdown_function(function () {
     }
 });
 
-require __DIR__ . '/../../backend/handlers/staffsHandler.php';
-require __DIR__ . '/../../backend/handlers/Database.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/../../backend/handlers/staffsHandler.php';
+require_once __DIR__ . '/../../backend/handlers/Database.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
@@ -56,23 +56,36 @@ function sendResponse($success, $data = null, $message = '', $httpCode = 200)
 
 function sendResetEmail($email, $token)
 {
-    $mail = new PHPMailer(true);
+    $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
     $config = require __DIR__ . '/../../config/mail.php';
 
     try {
         // Server settings
-        $mail->SMTPDebug = SMTP::DEBUG_SERVER;
+        $mail->SMTPDebug = 2; // Enable verbose debug output
         $mail->Debugoutput = function ($str, $level) {
             error_log("PHPMailer Debug: $str");
         };
+        $mail->CharSet = 'UTF-8';
 
-        $mail->isSMTP();
-        $mail->Host = $config['smtp']['host'];
-        $mail->SMTPAuth = true;
-        $mail->Username = $config['smtp']['username'];
-        $mail->Password = $config['smtp']['password'];
-        $mail->SMTPSecure = $config['smtp']['encryption'];
-        $mail->Port = $config['smtp']['port'];
+        try {
+            $mail->isSMTP();
+            $mail->Host = $config['smtp']['host'];
+            $mail->SMTPOptions = array(
+                'ssl' => array(
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_signed' => true
+                )
+            );
+            $mail->SMTPAuth = true;
+            $mail->Username = $config['smtp']['username'];
+            $mail->Password = $config['smtp']['password'];
+            $mail->SMTPSecure = 'tls';
+            $mail->Port = $config['smtp']['port'];
+        } catch (\Exception $e) {
+            error_log('SMTP Configuration Error: ' . $e->getMessage());
+            throw $e;
+        }
 
         // Recipients
         $mail->setFrom($config['smtp']['from_email'], $config['smtp']['from_name']);
@@ -93,7 +106,7 @@ function sendResetEmail($email, $token)
 
         $mail->send();
         return true;
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
         error_log("Mailer Error: " . $e->getMessage());
         return ['success' => false, 'message' => $e->getMessage()];
     }
@@ -115,7 +128,7 @@ try {
         sendResponse(false, null, 'Staff handler initialization failed', 500);
     }
     error_log("Staff handler initialized successfully");
-} catch (Exception $e) {
+} catch (\Exception $e) {
     error_log("Database initialization error: " . $e->getMessage());
     sendResponse(false, null, 'Database initialization failed', 500);
 }
@@ -186,7 +199,7 @@ try {
     } else {
         sendResponse(false, null, 'Failed to process reset request', 500);
     }
-} catch (Exception $e) {
+} catch (\Exception $e) {
     error_log("Reset Password Error: " . $e->getMessage());
     sendResponse(false, null, 'An error occurred while processing your request', 500);
 } finally {
