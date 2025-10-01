@@ -170,26 +170,62 @@ class AuthHandler {
         session_destroy();
     }
 
-    public function requireAuth($requiredType = null) {
-        error_log("=== REQUIRE AUTH DEBUG ===");
-        error_log("Session token: " . ($_SESSION['user']['session_token'] ?? 'NOT SET'));
-        
+    public function requireAuth($accessLevel = 'any') {
         $session = $this->validateSession();
-        error_log("Validation result: " . ($session ? 'VALID' : 'INVALID'));
 
         if(!$session) {
-            error_log("No valid session, redirecting to login");
-            header("Location: ../../index.php");
+            header("Location: ../index.php");
             exit();
         }
 
-        if($requiredType && $session['UserType'] !== $requiredType) {
-            error_log("User type mismatch. Required: $requiredType, Actual: " . $session['UserType']);
-            header("Location: ../../unauthorized.php");
-            exit();
-        }
+        $userType = $session['UserType'];
 
-        error_log("Auth successful for user: " . $session['UserType']);
+        switch($accessLevel) {
+            case 'admin':
+                if($userType !== 'admin') {
+                    header("Location: ../index.php");
+                    exit();
+                }
+                break;
+
+            case 'employee':
+                if($userType !== 'staff') {
+                    header("Location: ../index.php");
+                    exit();
+                }
+                break;
+
+            case 'both': //both admin and staff
+                if(!in_array($userType, ['admin', 'staff'])) {
+                    header("Location: ../index.php");
+                    exit();
+                }
+                break;
+
+            case 'any': //any but rarely use it
+            
+            default:
+                break;
+        }
+        // error_log("=== REQUIRE AUTH DEBUG ===");
+        // error_log("Session token: " . ($_SESSION['user']['session_token'] ?? 'NOT SET'));
+        
+        // $session = $this->validateSession();
+        // error_log("Validation result: " . ($session ? 'VALID' : 'INVALID'));
+
+        // if(!$session) {
+        //     error_log("No valid session, redirecting to login");
+        //     header("Location: ../../index.php");
+        //     exit();
+        // }
+
+        // if($requiredType && $session['UserType'] !== $requiredType) {
+        //     error_log("User type mismatch. Required: $requiredType, Actual: " . $session['UserType']);
+        //     header("Location: ../../unauthorized.php");
+        //     exit();
+        // }
+
+        // error_log("Auth successful for user: " . $session['UserType']);
         return $session;
     }
 

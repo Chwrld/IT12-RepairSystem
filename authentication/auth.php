@@ -54,11 +54,11 @@ try {
 
         // Redirect based on user type using absolute URLs
         if($result['user_type'] === 'admin') {
-            $redirectUrl = "$baseUrl/views/admin/admin_dashboard.php";
+            $redirectUrl = "$baseUrl/views/home.php";
             error_log("Redirecting to: " . $redirectUrl);
             header("Location: $redirectUrl");
         } else {
-            $redirectUrl = "$baseUrl/views/staff/staff_dashboard.php";
+            $redirectUrl = "$baseUrl/views/home.php";
             error_log("Redirecting to: " . $redirectUrl);
             header("Location: $redirectUrl");
         }
