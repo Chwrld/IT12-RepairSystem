@@ -65,3 +65,4 @@ class LoginSeeder {
 
 $seeder = new LoginSeeder();
 $seeder->run();
+?>
