@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Oct 02, 2025 at 06:11 AM
+-- Generation Time: Oct 02, 2025 at 04:13 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -236,28 +236,31 @@ INSERT INTO `servicereport` (`ReportID`, `CustomerName`, `ApplianceName`, `Date_
 CREATE TABLE `staff` (
   `StaffID` int NOT NULL,
   `Fullname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Username` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Email` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Role` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `Status` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Role` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `Date_Created` datetime DEFAULT CURRENT_TIMESTAMP,
-  `Last_Login` datetime DEFAULT CURRENT_TIMESTAMP
+  `Last_Login` datetime DEFAULT CURRENT_TIMESTAMP,
+  `reset_token` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `reset_token_expiry` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `staff`
 --
 
-INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`) VALUES
-(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-10-02 14:11:29'),
-(16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52'),
-(17, 'Admin Active', 'adminactivee', 'admin@email.com', '$2y$10$nANVu5BnGPM0v4eTHgE3rucUDe8uKLdhskZswutDdjSouwKf/IL1K', 'Cashier', 'Inactive', '2025-07-04 00:42:27', '2025-07-04 00:42:37'),
-(18, 'admin', 'renadmin', 'admin@email.com', '$2y$10$akx4372XiPsoB320taPKCeRUoCEnCW0EI4UzqHs2e8ui2M20vJNWS', 'Cashier', 'Active', '2025-07-04 12:20:52', '2025-07-04 12:20:52'),
-(19, 'okokoeoeoke', 'rennotokee', 'admin@email.com', '$2y$10$dEEu92vvdh6VzkqXxKv6Y.zqExJuUU2ZqHJ7dDTs5VERd27CNVPPO', 'Technician', 'Active', '2025-07-04 12:22:47', '2025-07-04 12:22:47'),
-(20, 'ok', 'oklizz', 'oke@email.com', '$2y$10$adAYFk9mDN/Df5TyPiHjpObVxuWZkFQnBm2biS46YPlwYa9Tk1YnC', 'Technician', 'Active', '2025-07-04 12:25:07', '2025-07-04 12:25:07'),
-(21, 'lj', 'ljjjj', 'oke@email.com', '$2y$10$9mUAtcb2Fgnyztl2dmSzaOHJeu9W7layJZYDMBu6HhWaYAqVp4lNO', 'Cashier', 'Active', '2025-07-04 12:36:09', '2025-07-04 12:36:09'),
-(22, 'blah blah oke', 'okegana', 'oke@email.com', '$2y$10$Y9x2Vlxwypr8112zUVLzVu9Cy7LyA5X1a3954IsXx9iY5UfXDiiii', 'Technician', 'Inactive', '2025-07-04 22:26:31', '2025-07-04 22:26:31');
+INSERT INTO `staff` (`StaffID`, `Fullname`, `Username`, `Email`, `Password`, `Role`, `Status`, `Date_Created`, `Last_Login`, `reset_token`, `reset_token_expiry`) VALUES
+(14, 'adminadmin', 'admin123', 'admin@email.com', '$2y$10$zAz2tZh5z94WpJbAAseVK.F65Pp4x6TE0M1O8HZkwhn8w9.vCVLTq', 'Manager', 'Active', '2025-07-03 00:00:00', '2025-10-02 23:48:48', NULL, NULL),
+(16, 'blah oke', 'rennotoke', 'oke@email.com', '$2y$10$HrdFqD1NxZEX5YSQM8aVJOZskmbOiaLkh.Vsmq3bZm.x.Q6QDbMx6', 'Technician', 'Active', '2025-07-03 04:11:52', '2025-07-03 04:11:52', NULL, NULL),
+(17, 'Admin Active', 'adminactivee', 'admin@email.com', '$2y$10$nANVu5BnGPM0v4eTHgE3rucUDe8uKLdhskZswutDdjSouwKf/IL1K', 'Cashier', 'Inactive', '2025-07-04 00:42:27', '2025-07-04 00:42:37', NULL, NULL),
+(18, 'admin', 'renadmin', 'admin@email.com', '$2y$10$akx4372XiPsoB320taPKCeRUoCEnCW0EI4UzqHs2e8ui2M20vJNWS', 'Cashier', 'Active', '2025-07-04 12:20:52', '2025-07-04 12:20:52', NULL, NULL),
+(19, 'okokoeoeoke', 'rennotokee', 'admin@email.com', '$2y$10$dEEu92vvdh6VzkqXxKv6Y.zqExJuUU2ZqHJ7dDTs5VERd27CNVPPO', 'Technician', 'Active', '2025-07-04 12:22:47', '2025-07-04 12:22:47', NULL, NULL),
+(20, 'ok', 'oklizz', 'oke@email.com', '$2y$10$adAYFk9mDN/Df5TyPiHjpObVxuWZkFQnBm2biS46YPlwYa9Tk1YnC', 'Technician', 'Active', '2025-07-04 12:25:07', '2025-07-04 12:25:07', NULL, NULL),
+(21, 'lj', 'ljjjj', 'oke@email.com', '$2y$10$9mUAtcb2Fgnyztl2dmSzaOHJeu9W7layJZYDMBu6HhWaYAqVp4lNO', 'Cashier', 'Active', '2025-07-04 12:36:09', '2025-07-04 12:36:09', NULL, NULL),
+(22, 'blah blah oke', 'okegana', 'oke@email.com', '$2y$10$Y9x2Vlxwypr8112zUVLzVu9Cy7LyA5X1a3954IsXx9iY5UfXDiiii', 'Technician', 'Inactive', '2025-07-04 22:26:31', '2025-07-04 22:26:31', NULL, NULL),
+(23, 'era dumangcas', 'era123', 'eradumangcas7@gmail.com', '$2y$10$cp8ih5L.eI.psQieboJCh.HMuwTz3t9J6KU0LOBLq.dlzNH8efSOu', 'Manager', 'Active', '2025-10-02 23:35:41', '2025-10-03 00:03:10', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -298,12 +301,17 @@ CREATE TABLE `user_sessions` (
 --
 
 INSERT INTO `user_sessions` (`SessionID`, `UserID`, `SessionToken`, `CreatedAt`, `ExpiresAt`, `IsActive`, `IPAddress`, `UserAgent`) VALUES
-(83, 14, '00c769251b249f2129a63a96bda0cda882a9a5d593ac28661d642a5f4435a34c', '2025-10-02 03:10:22', '2025-10-02 11:10:22', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
-(84, 14, '48c6ca3c4043b1d103c18185e13480091d365f2d52264a09a42f53a82cc081af', '2025-10-02 05:55:46', '2025-10-02 13:55:46', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
-(85, 14, '5c5a5fcc0ed1177c838844179e0294a186e0bf6e7dfa22c595acb1b2a611c417', '2025-10-02 05:58:46', '2025-10-02 13:58:46', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
-(86, 14, 'a8db64bda3859b91f0025cbb642423c89b555b9afcff7ac2aaf983006bc9121a', '2025-10-02 06:00:51', '2025-10-02 14:00:51', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(83, 14, '00c769251b249f2129a63a96bda0cda882a9a5d593ac28661d642a5f4435a34c', '2025-10-02 03:10:22', '2025-10-02 11:10:22', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(84, 14, '48c6ca3c4043b1d103c18185e13480091d365f2d52264a09a42f53a82cc081af', '2025-10-02 05:55:46', '2025-10-02 13:55:46', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(85, 14, '5c5a5fcc0ed1177c838844179e0294a186e0bf6e7dfa22c595acb1b2a611c417', '2025-10-02 05:58:46', '2025-10-02 13:58:46', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(86, 14, 'a8db64bda3859b91f0025cbb642423c89b555b9afcff7ac2aaf983006bc9121a', '2025-10-02 06:00:51', '2025-10-02 14:00:51', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
 (87, 14, '569a8e1c08ded42c6bd81c92fc21afd164fe61294c1363038e8996c8e1ef1968', '2025-10-02 06:05:41', '2025-10-02 14:05:41', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
-(88, 14, '509ce7520b9b7d7219c4b7d536ea1fca6eee3f4521ba4d556eda74a058126595', '2025-10-02 06:11:29', '2025-10-02 14:11:29', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36');
+(88, 14, '509ce7520b9b7d7219c4b7d536ea1fca6eee3f4521ba4d556eda74a058126595', '2025-10-02 06:11:29', '2025-10-02 14:11:29', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(89, 14, 'f7612638ba6a38d686c2b6d6ef8435430bd5f74c97617b9dc7ff3e1ee77ea727', '2025-10-02 15:08:39', '2025-10-02 23:08:39', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(90, 14, '27b92724f29120e0d186ad619285b163481ac46b5d514673b7b41fbcad5f7054', '2025-10-02 15:35:06', '2025-10-02 23:36:14', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(91, 14, 'b1c4c5d3406ffa80e5c9ae74524c4e53e8f2a048e9bc83dfc62d52862b04fd5e', '2025-10-02 15:48:48', '2025-10-02 23:48:48', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(92, 23, 'd1560e48cdfa47d83f16206922c74cde5b7f4e556373e1573c08a6a36d678a81', '2025-10-02 15:57:17', '2025-10-02 23:57:17', 0, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'),
+(93, 23, 'bb6370674c34bb63b327c1d5f6b6828459a83299c980f22ae91d98c2738cd94d', '2025-10-02 16:03:10', '2025-10-03 00:03:10', 1, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36');
 
 --
 -- Indexes for dumped tables
@@ -359,7 +367,9 @@ ALTER TABLE `servicereport`
 --
 ALTER TABLE `staff`
   ADD PRIMARY KEY (`StaffID`),
-  ADD UNIQUE KEY `Username` (`Username`);
+  ADD UNIQUE KEY `Username` (`Username`),
+  ADD UNIQUE KEY `unq_reset_token` (`reset_token`),
+  ADD KEY `idx_reset_token` (`reset_token`);
 
 --
 -- Indexes for table `transaction`
@@ -425,7 +435,7 @@ ALTER TABLE `servicereport`
 -- AUTO_INCREMENT for table `staff`
 --
 ALTER TABLE `staff`
-  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `StaffID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `transaction`
@@ -437,7 +447,7 @@ ALTER TABLE `transaction`
 -- AUTO_INCREMENT for table `user_sessions`
 --
 ALTER TABLE `user_sessions`
-  MODIFY `SessionID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
+  MODIFY `SessionID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
 
 --
 -- Constraints for dumped tables

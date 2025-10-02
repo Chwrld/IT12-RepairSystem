@@ -1,10 +1,12 @@
 <?php
 
-class StaffsHandler {
+class StaffsHandler
+{
     private $conn;
     private $table_name = "staff";
 
-    private function formatResponse($success, $data = null, $message = '' ) {
+    private function formatResponse($success, $data = null, $message = '')
+    {
         return [
             'success' => $success,
             'data' => $data,
@@ -12,32 +14,118 @@ class StaffsHandler {
         ];
     }
 
-    private function formatTime($datetime) {
-        if(empty($datetime)) return '';
+    private function formatTime($datetime)
+    {
+        if (empty($datetime)) return '';
         $timestamp = strtotime($datetime);
         return date('Y-m-d g:ia', $timestamp);
     }
 
-    private function formatDate($datetime) {
-        if(empty($datetime)) return '';
+    private function formatDate($datetime)
+    {
+        if (empty($datetime)) return '';
         $datestamp = strtotime($datetime);
         return date("Y-m-d", $datestamp);
     }
 
-    public function __construct($db) {
+    public function __construct($db)
+    {
         $this->conn = $db;
     }
 
-    public function getAllStaffs() {
+    public function getStaffByEmail($email)
+    {
+        try {
+            error_log("Searching for staff with email: " . $email);
+            $stmt = $this->conn->prepare("SELECT * FROM " . $this->table_name . " WHERE Email = ?");
+            if (!$stmt) {
+                error_log("Prepare failed: " . $this->conn->error);
+                return false;
+            }
+
+            $stmt->bind_param("s", $email);
+            if (!$stmt->execute()) {
+                error_log("Execute failed: " . $stmt->error);
+                return false;
+            }
+
+            $result = $stmt->get_result();
+            $staff = $result->fetch_assoc();
+
+            error_log("Staff lookup result: " . ($staff ? "Found" : "Not found"));
+            return $staff;
+        } catch (Exception $e) {
+            error_log("GetStaffByEmail Error: " . $e->getMessage());
+            return false;
+        }
+    }
+
+
+    public function updateResetToken($staffId, $token, $expiry)
+    {
+        try {
+            error_log("Updating reset token for staff ID: " . $staffId);
+
+            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = ?, reset_token_expiry = ? WHERE StaffID = ?");
+            if (!$stmt) {
+                error_log("Prepare failed: " . $this->conn->error);
+                return false;
+            }
+
+            $stmt->bind_param("ssi", $token, $expiry, $staffId);
+            $result = $stmt->execute();
+
+            if (!$result) {
+                error_log("Execute failed: " . $stmt->error);
+                return false;
+            }
+
+            error_log("Reset token updated successfully for staff ID: " . $staffId);
+            return true;
+        } catch (Exception $e) {
+            error_log("UpdateResetToken Error: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function clearResetToken($staffId)
+    {
+        try {
+            error_log("Clearing reset token for staff ID: " . $staffId);
+
+            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = NULL, reset_token_expiry = NULL WHERE StaffID = ?");
+            if (!$stmt) {
+                error_log("Prepare failed: " . $this->conn->error);
+                return false;
+            }
+
+            $stmt->bind_param("i", $staffId);
+            $result = $stmt->execute();
+
+            if (!$result) {
+                error_log("Execute failed: " . $stmt->error);
+                return false;
+            }
+
+            error_log("Reset token cleared successfully");
+            return true;
+        } catch (Exception $e) {
+            error_log("ClearResetToken Error: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function getAllStaffs()
+    {
         try {
             $query = "SELECT * FROM " . $this->table_name;
 
             $result = $this->conn->query($query);
 
             $staffs = [];
-            while($row = $result->fetch_assoc()) {
+            while ($row = $result->fetch_assoc()) {
                 $row['Last_Login'] = $this->formatTime($row['Last_Login']);
-                $row['Date_Created'] = $this->formatDate($row['Date_Created']); 
+                $row['Date_Created'] = $this->formatDate($row['Date_Created']);
                 $staffs[] = $row;
             }
 
@@ -45,28 +133,29 @@ class StaffsHandler {
         } catch (Exception $e) {
             return $this->formatResponse(false, null, $e->getMessage());
         }
-
     }
 
-    public function getStaffsById($id) {
+    public function getStaffsById($id)
+    {
         $query = "SELECT * FROM " . $this->table_name . " WHERE StaffID = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         $stmt->execute();
 
         $result = $stmt->get_result();
-       
+
         return $result->fetch_assoc();
     }
 
-    public function addStaffs($fullname, $username, $email, $password, $role, $status) {
+    public function addStaffs($fullname, $username, $email, $password, $role, $status)
+    {
         //check first if username exists
         $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ?";
         $checkStmt = $this->conn->prepare($checkQuery);
         $checkStmt->bind_param('s', $username);
         $checkStmt->execute();
 
-        if($checkStmt->get_result()->num_rows > 0) {
+        if ($checkStmt->get_result()->num_rows > 0) {
             return $this->formatResponse(false, null, 'Username already exists.');
         }
 
@@ -74,92 +163,93 @@ class StaffsHandler {
 
         $query = "INSERT INTO " . $this->table_name . " 
                     (Fullname, Username, Email, Password, Role, Status) VALUES (?, ?, ?, ?, ?, ?)";
-                    
+
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssssss', $fullname, $username, $email, $hashedpassword, $role, $status);
 
-        if($stmt->execute()) {
+        if ($stmt->execute()) {
             return $this->formatResponse(true, ['id' => $stmt->insert_id], 'Staff added successfully');
         }
-        
+
         return $this->formatResponse(false, null, 'Failed to add staff');
     }
 
-    public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status) {
-       try {
+    public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status)
+    {
+        try {
             //check if new username conflicts with others
             $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ? AND StaffID != ?";
             $checkStmt = $this->conn->prepare($checkQuery);
             $checkStmt->bind_param('si', $username, $id);
             $checkStmt->execute();
 
-            if($checkStmt->get_result()->num_rows > 0) {
+            if ($checkStmt->get_result()->num_rows > 0) {
                 return $this->formatResponse(false, null, 'Username already taken by another staff');
             }
-        
-                if($password !== null) {
+
+            if ($password !== null) {
                 $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
                 $query = "UPDATE " . $this->table_name . "  SET Fullname = ?, Username = ?, Email = ?, Password = ?, Role = ?, Status = ?
                             WHERE StaffID = ?";
-                    $stmt = $this->conn->prepare($query);
-                    $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
+                $stmt = $this->conn->prepare($query);
+                $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
             } else {
-                    $query = "UPDATE " . $this->table_name . "
+                $query = "UPDATE " . $this->table_name . "
                         SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
                         WHERE StaffID = ?";
-                    $stmt = $this->conn->prepare($query);
-                    $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
+                $stmt = $this->conn->prepare($query);
+                $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
             }
 
-            if($stmt->execute()) {
+            if ($stmt->execute()) {
                 return $this->formatResponse(true, null, 'Staff updated successfully');
             } else {
                 return $this->formatResponse(false, null, 'Failed to update staff');
             }
-
-       } catch(Exception $e) {
+        } catch (Exception $e) {
             return $this->formatResponse(false, null, $e->getMessage());
-       }
+        }
     }
 
-    public function verifyCurrentPassword($staffId, $currentPassword) {
-       try {
-        $query = "SELECT Password FROM " . $this->table_name . " WHERE StaffID = ?";
+    public function verifyCurrentPassword($staffId, $currentPassword)
+    {
+        try {
+            $query = "SELECT Password FROM " . $this->table_name . " WHERE StaffID = ?";
 
-        $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('i', $staffId);
-        $stmt->execute();
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $staffId);
+            $stmt->execute();
 
-        $result = $stmt->get_result();
-        $staff = $result->fetch_assoc();
+            $result = $stmt->get_result();
+            $staff = $result->fetch_assoc();
 
-        if(!$staff) {
+            if (!$staff) {
+                return [
+                    'success' => false,
+                    'verified' => false,
+                    'message' => 'Staff not found'
+                ];
+            }
+
+            $isValid = password_verify($currentPassword, $staff['Password']);
+
             return [
-                'success' => false,
-                'verified' => false,
-                'message' => 'Staff not found'
+                'success' => true,
+                'verified' => $isValid,
+                'message' => $isValid ? 'Password verified' : 'Incorrect password'
             ];
-        }
-
-        $isValid = password_verify($currentPassword, $staff['Password']);
-        
-        return [
-            'success' => true,
-            'verified' => $isValid,
-            'message' => $isValid ? 'Password verified' : 'Incorrect password'
-        ];
-
-       } catch (Exception $e) {
+        } catch (Exception $e) {
             return [
                 'success' => false,
                 'verified' => false,
                 'message' => 'Verification error: ' . $e->getMessage()
             ];
-       }
+        }
     }
 
-    public function deleteStaffs($id) {
+    public function deleteStaffs($id)
+    {
         $query = "DELETE FROM " . $this->table_name . " WHERE StaffID = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
@@ -167,12 +257,13 @@ class StaffsHandler {
     }
 
     //used as in service report page as a feature
-    public function getStaffsbyRole($role = null) {
+    public function getStaffsbyRole($role = null)
+    {
         try {
             $query = "SELECT StaffID, Username, Role FROM " . $this->table_name . " WHERE Status = 'Active'";
 
             //role filter if specified
-            if($role !== null) {
+            if ($role !== null) {
                 $query .= " AND Role = ?";
                 $stmt = $this->conn->prepare($query);
                 $stmt->bind_param('s', $role);
@@ -184,18 +275,86 @@ class StaffsHandler {
             $result = $stmt->get_result();
             $staffs = [];
 
-            while($row = $result->fetch_assoc()) {
-                $staffs[] = $row;   
+            while ($row = $result->fetch_assoc()) {
+                $staffs[] = $row;
             }
 
             return $this->formatResponse(
-                true, 
+                true,
                 $staffs,
                 empty($staffs) ? 'No active staffs found' . ($role ? ' for role: ' . $role : '') : ''
             );
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             return $this->formatResponse(false, null, 'Failed to load Staff by role:' . $e->getMessage());
         }
-    } 
+    }
 
+    public function validateResetToken($token)
+    {
+        try {
+            error_log("Validating reset token: " . $token);
+
+            $stmt = $this->conn->prepare("SELECT StaffID FROM " . $this->table_name . " 
+                WHERE reset_token = ? AND reset_token_expiry > NOW() AND Status = 'Active'");
+
+            if (!$stmt) {
+                error_log("Prepare failed: " . $this->conn->error);
+                return ['valid' => false];
+            }
+
+            $stmt->bind_param("s", $token);
+
+            if (!$stmt->execute()) {
+                error_log("Execute failed: " . $stmt->error);
+                return ['valid' => false];
+            }
+
+            $result = $stmt->get_result();
+            $staff = $result->fetch_assoc();
+
+            if ($staff) {
+                error_log("Valid token found for staff ID: " . $staff['StaffID']);
+                return [
+                    'valid' => true,
+                    'staff_id' => $staff['StaffID']
+                ];
+            }
+
+            error_log("Token is invalid or expired");
+            return ['valid' => false];
+        } catch (Exception $e) {
+            error_log("ValidateResetToken Error: " . $e->getMessage());
+            return ['valid' => false];
+        }
+    }
+
+    public function updatePassword($staffId, $newPassword)
+    {
+        try {
+            error_log("Updating password for staff ID: " . $staffId);
+
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+
+            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " 
+                SET Password = ? WHERE StaffID = ?");
+
+            if (!$stmt) {
+                error_log("Prepare failed: " . $this->conn->error);
+                return false;
+            }
+
+            $stmt->bind_param("si", $hashedPassword, $staffId);
+
+            if (!$stmt->execute()) {
+                error_log("Execute failed: " . $stmt->error);
+                return false;
+            }
+
+            error_log("Password updated successfully");
+            return true;
+        } catch (Exception $e) {
+            error_log("UpdatePassword Error: " . $e->getMessage());
+            return false;
+        }
+    }
 }
