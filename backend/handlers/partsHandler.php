@@ -1,10 +1,12 @@
 <?php
 
-class PartsHandler {
+class PartsHandler
+{
     private $conn;
     private $table_name = "parts";
 
-    private function formatResponse($success, $data = null, $message = '') {
+    private function formatResponse($success, $data = null, $message = '')
+    {
         return [
             'success' => $success,
             'data' => $data,
@@ -12,14 +14,16 @@ class PartsHandler {
         ];
     }
 
-    public function __construct($db) {
+    public function __construct($db)
+    {
         $this->conn = $db;
     }
 
-    public function getAllParts() {
+    public function getAllParts()
+    {
         try {
             $query = "SELECT * FROM " . $this->table_name;
-        
+
             $result = $this->conn->query($query);
 
             $parts = [];
@@ -33,7 +37,8 @@ class PartsHandler {
         }
     }
 
-    public function getPartsById($id){
+    public function getPartsById($id)
+    {
         $query = "SELECT * FROM " . $this->table_name . " WHERE PartID = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
@@ -41,12 +46,13 @@ class PartsHandler {
 
         $result = $stmt->get_result();
         return $result->fetch_assoc();
-    } 
+    }
 
-    public function addParts($parts_no, $description, $price, $quantity_stock) {
+    public function addParts($parts_no, $description, $price, $quantity_stock)
+    {
         $query = "INSERT INTO " . $this->table_name . "
                  (Part_No, Description, Price, Quantity_Stock) VALUES (?, ?, ?, ?)";
-        
+
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssdi', $parts_no, $description, $price, $quantity_stock);
 
@@ -56,7 +62,8 @@ class PartsHandler {
         return false;
     }
 
-    public function updateParts($id, $parts_no, $description, $price, $quantity_stock) {
+    public function updateParts($id, $parts_no, $description, $price, $quantity_stock)
+    {
         $query = "UPDATE " . $this->table_name . " 
                   SET Part_No = ?, Description = ?, Price = ?, Quantity_Stock = ? 
                   WHERE PartID = ?";
@@ -66,11 +73,63 @@ class PartsHandler {
         return $stmt->execute();
     }
 
-    public function deleteParts($id) {
+    public function deductQuantity($partId, $quantity)
+    {
+        try {
+            // Start transaction
+            $this->conn->begin_transaction();
+
+            // Get current quantity
+            $query = "SELECT PartID, Quantity_Stock FROM " . $this->table_name . " WHERE PartID = ? FOR UPDATE";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $partId);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $part = $result->fetch_assoc();
+
+            if (!$part) {
+                throw new Exception("Part not found");
+            }
+
+            if ($part['Quantity_Stock'] < $quantity) {
+                throw new Exception("Insufficient quantity in stock");
+            }
+
+            // Update quantity
+            $new_quantity = $part['Quantity_Stock'] - $quantity;
+            $update_query = "UPDATE " . $this->table_name . " SET Quantity_Stock = ? WHERE PartID = ?";
+            $stmt = $this->conn->prepare($update_query);
+            $stmt->bind_param('ii', $new_quantity, $part['PartID']);
+            $result = $stmt->execute();
+
+            if (!$result) {
+                throw new Exception("Failed to update quantity");
+            }
+
+            $this->conn->commit();
+            return true;
+        } catch (Exception $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    public function getCurrentQuantity($part_no)
+    {
+        $query = "SELECT Quantity_Stock FROM " . $this->table_name . " WHERE Part_No = ?";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bind_param('s', $part_no);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        return $row ? $row['Quantity_Stock'] : 0;
+    }
+
+    public function deleteParts($id)
+    {
         $query = "DELETE FROM " . $this->table_name . " WHERE PartID = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         return $stmt->execute();
     }
-
 }
