@@ -1,87 +1,97 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../backend/handlers/authHandler.php';
+require_once __DIR__ . '/../backend/handlers/staffsHandler.php';
+require_once __DIR__ . '/../backend/handlers/Database.php';
 
-session_start();
-require_once '../backend/handlers/Database.php';
-
-// Set up error logging
+// Set up logging
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/auth_debug.log');
+error_log("=== AUTH DEBUG ===");
 
-//input sanitization
-$username = trim($_POST['username'] ?? '');
-$password = $_POST['password'] ?? '';
+// Start session and clean up old messages
+session_start();
+unset($_SESSION['login_error']);
+unset($_SESSION['reset_error']);
 
-error_log("Login attempt - Username: " . $username);
-
-//basic validation
-if (empty($username) || empty($password)) {
-    error_log("Empty username or password");
-    header('Location: ../index.php?error=auth');
-    exit();
-}
+// Base URL for redirects
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
+$host = $_SERVER['HTTP_HOST'];
+$scriptDir = dirname(dirname($_SERVER['SCRIPT_NAME']));
+$baseUrl = "$protocol://$host$scriptDir";
 
 try {
-    $db = new Database();
-    $conn = $db->getConnection();
+    // Database connection
+    $database = new Database();
+    $db = $database->getConnection();
 
-    //fetch staff including the status
-    $stmt = $conn->prepare("SELECT * FROM staff WHERE Username = ?");
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
+    // Password Reset Flow
+    if (isset($_GET['token'])) {
+        $token = $_GET['token'];
+        $password = $_POST['password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    if ($user) {
-        error_log("User found - ID: " . $user['StaffID']);
-        error_log("Stored password hash: " . $user['Password']);
-        error_log("Account status: " . $user['Status']);
+        // Validate password fields
+        if (empty($password) || empty($confirmPassword)) {
+            $_SESSION['reset_error'] = 'Please enter both password fields';
+            header('Location: ../reset_password.php?token=' . $token);
+            exit();
+        }
 
-        //check if account is active or inactive
-        if ($user['Status'] !== 'Active') {
-            error_log("Account is inactive");
-            $_SESSION['login_error'] = "Your account is inactive.<br>Please contact the manager.";
-            $_SESSION['attempted_username'] = $username;
+        if ($password !== $confirmPassword) {
+            $_SESSION['reset_error'] = 'Passwords do not match';
+            header('Location: ../reset_password.php?token=' . $token);
+            exit();
+        }
+
+        // Process password reset
+        $staffsHandler = new StaffsHandler($db);
+        $result = $staffsHandler->validateResetToken($token);
+
+        if (!$result['valid']) {
+            $_SESSION['reset_error'] = 'Invalid or expired reset token';
             header('Location: ../index.php');
             exit();
         }
 
-        //verify password
-        $verified = password_verify($password, $user['Password']);
-        error_log("Password verification result: " . ($verified ? "Success" : "Failed"));
-        error_log("Attempted password: " . $password);
-        error_log("Stored hash: " . $user['Password']);
-
-        if ($verified) {
-            //regenerate session ID to prevent fixation
-            session_regenerate_id(true);
-
-            //update last login date and time
-            $updateStmt = $conn->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
-            $updateStmt->bind_param("i", $user['StaffID']);
-            $updateStmt->execute();
-
-            //store minimal user data in session
-            $_SESSION['user'] = [
-                'id' => $user['StaffID'],
-                'username' => $user['Username'],
-                'role' => $user['Role'],
-                'status' => $user['Status'], //track status in session
-                'login_time' => time()
-            ];
-
-            header('Location: ../views/home.php');
+        if ($staffsHandler->updatePassword($result['staff_id'], $password)) {
+            $staffsHandler->clearResetToken($result['staff_id']);
+            $_SESSION['success_message'] = 'Password has been reset successfully. Please login with your new password.';
+            header('Location: ../index.php');
             exit();
         }
+
+        $_SESSION['reset_error'] = 'Failed to update password';
+        header('Location: ../reset_password.php?token=' . $token);
+        exit();
     }
 
-    //generic error dont reveal if account exists
-    //failed attempts with password
-    $_SESSION['login_error'] = "Invalid username or password";
+    // Regular Login Flow
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (empty($username) || empty($password)) {
+        header('Location: ../index.php?error=auth');
+        exit();
+    }
+
+    $auth = new AuthHandler();
+    $auth->cleanExpiredSessions();
+    $result = $auth->login($username, $password);
+
+    if ($result['success']) {
+        $redirectUrl = "$baseUrl/views/home.php";
+        header("Location: $redirectUrl");
+        exit();
+    }
+
+    $_SESSION['login_error'] = $result['message'];
     $_SESSION['attempted_username'] = $username;
-    header('Location: ../index.php');
+    header("Location: $baseUrl/index.php");
     exit();
 } catch (Exception $e) {
-    error_log("Database error: " . $e->getMessage());
-    header('Location: ../index.php?error=db_error');
+    error_log("Error: " . $e->getMessage());
+    $_SESSION['login_error'] = "System error occurred. Please try again.";
+    header("Location: $baseUrl/index.php");
     exit();
 }

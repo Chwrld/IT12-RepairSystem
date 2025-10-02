@@ -3,6 +3,9 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
+// Set timezone to match MySQL server
+date_default_timezone_set('Asia/Manila');
+
 // Custom error handler to convert PHP errors to JSON responses
 set_error_handler(function ($errno, $errstr, $errfile, $errline) {
     error_log("PHP Error: [$errno] $errstr in $errfile on line $errline");
@@ -177,7 +180,10 @@ try {
 
     // Generate reset token
     $token = bin2hex(random_bytes(32));
-    $expiry = gmdate('Y-m-d H:i:s', strtotime($config['options']['reset_link_expiry']));
+
+    // Calculate expiry time (current time + 1 hour)
+    $expiry = date('Y-m-d H:i:s', time() + 3600); // 3600 seconds = 1 hour
+    error_log("Setting token expiry to: " . $expiry);
 
     // Update staff record with reset token
     error_log("Updating reset token for staff: " . $staff['StaffID']);

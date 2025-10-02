@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+session_start();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,7 +17,6 @@
 </head>
 
 <body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
-    <?php session_start(); ?>
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-5">
@@ -35,7 +39,7 @@
 
                         </div>
 
-                        <form action="authentication/auth.php" method="POST" autocomplete="off">
+                        <form action="./authentication/auth.php" method="POST" autocomplete="off">
                             <div class="form-group">
                                 <label for="username">Username</label>
                                 <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required

@@ -1,6 +1,9 @@
 <?php
 require_once 'backend/handlers/Database.php';
 
+// Set timezone to match MySQL server
+date_default_timezone_set('Asia/Manila');
+
 // Enable error logging
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
@@ -19,7 +22,7 @@ if (!empty($token)) {
         $db = new Database();
         $conn = $db->getConnection();
 
-        $query = "SELECT StaffID, Email, reset_token, reset_token_expiry FROM staff WHERE reset_token = ? AND reset_token_expiry > UTC_TIMESTAMP()";
+        $query = "SELECT StaffID, Email, reset_token, reset_token_expiry FROM staff WHERE reset_token = ? AND UNIX_TIMESTAMP(reset_token_expiry) > UNIX_TIMESTAMP()";
         error_log("Query: " . $query);
 
         $stmt = $conn->prepare($query);
