@@ -33,8 +33,8 @@ try {
     if ($result['success']) {
         error_log("Login successful, redirecting to: " . $result['user_type'] . " dashboard");
 
-        $adminPath = __DIR__ . '/../views/admin/admin_dashboard.php';
-        $staffPath = __DIR__ . '/../views/staff/staff_dashboard.php';
+        $adminPath = __DIR__ . '/../views/home.php';
+        $staffPath = __DIR__ . '/../views/home.php';
 
         error_log("Admin dashboard path: " . $adminPath);
         error_log("Admin dashboard exists: " . (file_exists($adminPath) ? 'YES' : 'NO'));
