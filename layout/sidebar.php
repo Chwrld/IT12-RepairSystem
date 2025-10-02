@@ -27,6 +27,9 @@
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff.php' ? 'active' : ''; ?>">
             <a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a>
         </li>
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'archive_history.php' ? 'active' : ''; ?>">
+            <a href="archive_history.php"><i class="material-icons">archive</i><span>Archive History</span></a>
+        </li>
     </ul>
 </nav>
 
@@ -47,7 +50,6 @@
     text-align: center;
 }
 
-
 #sidebar .components li {
     list-style: none;
 }
@@ -63,17 +65,23 @@
     border-left: 4px solid transparent;
 }
 
-/* Hover effect */
 #sidebar .components li a:hover {
     background: #353535ff;
     color: #fff;
-    border-left: 4px solid #00c851; /* green */
+    border-left: 4px solid #00c851;
 }
 
-/* Active effect (remains after click) */
+#sidebar .components li a:hover i {
+    color: #fff;
+}
+
 #sidebar .components li.active a {
     background: #495057;
     color: #fff;
     border-left: 4px solid #00c851;
+}
+
+#sidebar .components li.active a i {
+    color: #fff; 
 }
 </style>

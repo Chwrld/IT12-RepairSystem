@@ -449,8 +449,6 @@
                     </div>
                 </div>
             </div>
-            <!-- Footer -->
-            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 

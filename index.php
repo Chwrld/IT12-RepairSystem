@@ -11,7 +11,11 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
-<body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
+<body class="d-flex align-items-center" style="min-height: 100vh; background: #a5a5a5ff; background-image: url('img/101_repairshop_image.jpg'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+
+
+
+
     <?php session_start(); ?>
     <div class="container">
         <div class="row justify-content-center">
@@ -78,6 +82,8 @@
             }
         });
     </script>
+
+
 </body>
 
 </html>

@@ -452,8 +452,6 @@
                 </div>
 
             </div>
-            <!-- Footer -->
-            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 
@@ -467,6 +465,11 @@
             id: null,
             name: null
         };
+
+            //apply sorting and filtering
+            //$('#dateSort, #roleSort, #filterBy').change(function() {
+                //applySortingAndFiltering();
+            //});
 
         //API Base URL
         const API_BASE_URL = '../../RepairSystem/backend/api/customer_appliance_api.php';

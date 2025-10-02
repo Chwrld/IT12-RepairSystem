@@ -41,16 +41,14 @@
 <style>
 
 .btn-logout {
-    background-color: #961623ff; /* Bootstrap danger red */
+    background-color: #dc3545;
     color: #fff;
-    border: none;
     transition: 0.3s;
 }
 
 .btn-logout:hover {
-    background-color: #dc3545; /* Darker red */
+    background-color: #961623ff;
     color: #fff;
-    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
 }
 
 
