@@ -1,9 +1,82 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 session_start();
+
+// Enable error reporting for debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 require __DIR__ . '/../backend/handlers/authHandler.php';
+require_once __DIR__ . '/../backend/handlers/Database.php';
+require_once __DIR__ . '/../backend/handlers/customersHandler.php';
+require_once __DIR__ . '/../backend/handlers/staffsHandler.php';
+require_once __DIR__ . '/../backend/handlers/transactionHandler.php';
+
 $auth = new AuthHandler();
 $userSession = $auth->requireAuth('both');
+
+// Initialize variables with default values
+$totalCustomers = 0;
+$totalAmount = 0;
+$totalServices = 0;
+$totalTechnicians = 0;
+$monthlyData = [];
+$serviceBreakdown = [];
+$recentActivities = [];
+
+try {
+    // Initialize Database connection
+    $db = new Database();
+    $conn = $db->getConnection();
+
+    // Initialize handlers
+    $customerHandler = new CustomerHandler($conn);
+    $staffsHandler = new StaffsHandler($conn);
+    $transactionHandler = new TransactionHandler($conn);
+
+    // Fetch real data
+    $totalCustomers = $customerHandler->getTotalCustomers();
+    $totalAmount = $transactionHandler->getTotalAmount();
+    $totalServices = $transactionHandler->getTotalServices();
+    $totalTechnicians = $staffsHandler->getTotalTechnicians();
+
+    // Fetch monthly trends
+    $monthlyData = $transactionHandler->getMonthlyTransactions(6);
+
+    // Fetch service breakdown
+    $serviceBreakdown = $transactionHandler->getServiceTypeBreakdown();
+
+    // Fetch recent activities
+    $recentActivities = $transactionHandler->getRecentActivities(5);
+} catch (Exception $e) {
+    error_log('Dashboard Error: ' . $e->getMessage());
+}
+$labels = [];
+$amounts = [];
+$counts = [];
+$serviceLabels = [];
+$serviceCounts = [];
+
+try {
+    // Initialize Database connection
+    $db = new Database();
+    $conn = $db->getConnection();
+
+    // Initialize handlers
+    $customerHandler = new CustomerHandler($conn);
+    $staffsHandler = new StaffsHandler($conn);
+    $transactionHandler = new TransactionHandler($conn);
+
+    // Fetch real data
+    $totalCustomers = $customerHandler->getTotalCustomers() ?? 0;
+    $totalAmount = $transactionHandler->getTotalAmount() ?? 0;
+    $totalServices = $transactionHandler->getTotalServices() ?? 0;
+    $totalTechnicians = $staffsHandler->getTotalTechnicians() ?? 0;
+} catch (Exception $e) {
+    // Log the error
+    error_log('Dashboard Error: ' . $e->getMessage());
+    // Continue with default values
+}
 ?>
 
 <!doctype html>
@@ -73,10 +146,66 @@ $userSession = $auth->requireAuth('both');
 
         table {
             font-size: 14px;
+            table-layout: fixed;
+            width: 100%;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
         }
 
         .table th {
             background: #f8f9fa;
+            padding: 12px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .table td {
+            padding: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+        }
+
+        /* Column width adjustments */
+        .table th:nth-child(1),
+        .table td:nth-child(1) {
+            width: 12%;
+        }
+
+        /* Date */
+        .table th:nth-child(2),
+        .table td:nth-child(2) {
+            width: 25%;
+        }
+
+        /* Customer */
+        .table th:nth-child(3),
+        .table td:nth-child(3) {
+            width: 20%;
+        }
+
+        /* Service */
+        .table th:nth-child(4),
+        .table td:nth-child(4) {
+            width: 15%;
+        }
+
+        /* Status */
+        .table th:nth-child(5),
+        .table td:nth-child(5) {
+            width: 15%;
+            text-align: right;
+        }
+
+        /* Amount */
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
         }
     </style>
 </head>
@@ -92,11 +221,6 @@ $userSession = $auth->requireAuth('both');
             $pageTitle = 'Dashboard';
             $breadcrumb = 'Dashboard';
             include __DIR__ . '/../layout/navbar.php';
-
-            $totalCustomers = 5;
-            $totalAmount = 14400.00;
-            $totalServices = 12;
-            $totalTechnicians = 3;
             ?>
 
             <!-- Main Content -->
@@ -119,9 +243,9 @@ $userSession = $auth->requireAuth('both');
                         <div class="card-box d-flex align-items-center">
                             <span class="material-icons card-icon">payments</span>
                             <div>
-                                <h5>Total Revenue</h5>
+                                <h5>Total Service Income</h5>
                                 <h2>₱<?php echo number_format($totalAmount, 2); ?></h2>
-                                <div class="growth">+₱1,200 this month</div>
+                                <div class="growth">Total from all transactions</div>
                             </div>
                         </div>
                     </div>
@@ -130,9 +254,9 @@ $userSession = $auth->requireAuth('both');
                         <div class="card-box d-flex align-items-center">
                             <span class="material-icons card-icon">build_circle</span>
                             <div>
-                                <h5>Services Completed</h5>
+                                <h5>Completed Services</h5>
                                 <h2><?php echo $totalServices; ?></h2>
-                                <div class="growth">+4 today</div>
+                                <div class="growth">Total repair services done</div>
                             </div>
                         </div>
                     </div>
@@ -141,9 +265,9 @@ $userSession = $auth->requireAuth('both');
                         <div class="card-box d-flex align-items-center">
                             <span class="material-icons card-icon">engineering</span>
                             <div>
-                                <h5>Technicians</h5>
+                                <h5>Total Technicians</h5>
                                 <h2><?php echo $totalTechnicians; ?></h2>
-                                <div class="growth">Active now</div>
+                                <div class="growth">Available staff</div>
                             </div>
                         </div>
                     </div>
@@ -177,31 +301,37 @@ $userSession = $auth->requireAuth('both');
                                         <th>Customer</th>
                                         <th>Service</th>
                                         <th>Status</th>
-                                        <th>Amount</th>
+                                        <th class="text-end">Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>2025-09-25</td>
-                                        <td>Jun Antoni Reus Indino</td>
-                                        <td>Washing Machine Repair</td>
-                                        <td><span class="badge bg-success">Completed</span></td>
-                                        <td>₱2,500</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2025-09-24</td>
-                                        <td>Era Dumangcas</td>
-                                        <td>Aircon Maintenance</td>
-                                        <td><span class="badge bg-warning">Pending</span></td>
-                                        <td>₱1,800</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2025-09-23</td>
-                                        <td>James Omosay</td>
-                                        <td>Refrigerator Repair</td>
-                                        <td><span class="badge bg-success">Completed</span></td>
-                                        <td>₱3,200</td>
-                                    </tr>
+                                    <?php if (empty($recentActivities)): ?>
+                                        <tr>
+                                            <td colspan="5" class="text-center">No recent activities found</td>
+                                        </tr>
+                                        <?php else:
+                                        foreach ($recentActivities as $activity):
+                                            $statusClass = $activity['status'] === 'Completed' ? 'text-light bg-success' : ($activity['status'] === 'Pending' ? 'text-dark bg-warning' : 'text-light bg-secondary');
+                                        ?>
+                                            <tr>
+                                                <td title="<?php echo date('F j, Y', strtotime($activity['date_created'])); ?>">
+                                                    <?php echo date('Y-m-d', strtotime($activity['date_created'])); ?>
+                                                </td>
+                                                <td title="<?php echo htmlspecialchars($activity['customer_name']); ?>">
+                                                    <?php echo htmlspecialchars($activity['customer_name']); ?>
+                                                </td>
+                                                <td title="<?php echo htmlspecialchars($activity['service_type']); ?>">
+                                                    <?php echo htmlspecialchars($activity['service_type']); ?>
+                                                </td>
+                                                <td>
+                                                    <span class="badge <?php echo $statusClass; ?>">
+                                                        <?php echo htmlspecialchars($activity['status']); ?>
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">₱<?php echo number_format($activity['amount'], 2); ?></td>
+                                            </tr>
+                                    <?php endforeach;
+                                    endif; ?>
                                 </tbody>
                             </table>
                         </div>
@@ -226,40 +356,98 @@ $userSession = $auth->requireAuth('both');
             $('#sidebar,.body-overlay').toggleClass('show-nav');
         });
 
-        // Revenue
+        <?php
+        // Fetch monthly data
+        $monthlyData = $transactionHandler->getMonthlyTransactions(6);
+        $labels = [];
+        $amounts = [];
+        $counts = [];
+
+        foreach ($monthlyData as $data) {
+            $labels[] = date('M Y', strtotime($data['month'] . '-01'));
+            $amounts[] = $data['total_amount'];
+            $counts[] = $data['transaction_count'];
+        }
+
+        // Fetch service breakdown
+        $serviceBreakdown = $transactionHandler->getServiceTypeBreakdown();
+        $serviceLabels = [];
+        $serviceCounts = [];
+        $serviceColors = ['#28a745', '#ffc107', '#17a2b8', '#dc3545', '#6c757d'];
+
+        foreach ($serviceBreakdown as $index => $service) {
+            $serviceLabels[] = $service['service_type'];
+            $serviceCounts[] = $service['count'];
+        }
+        ?>
+
+        // Transaction Trends
         const ctxRevenue = document.getElementById('revenueChart');
         new Chart(ctxRevenue, {
             type: 'line',
             data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                labels: <?php echo json_encode($labels); ?>,
                 datasets: [{
-                    label: 'Revenue',
-                    data: [3000, 4500, 4000, 5200, 6100, 7200],
+                    label: 'Transaction Amount',
+                    data: <?php echo json_encode($amounts); ?>,
                     borderColor: '#28a745',
                     backgroundColor: 'rgba(40, 167, 69, 0.1)',
                     tension: 0.4,
                     fill: true
+                }, {
+                    label: 'Number of Services',
+                    data: <?php echo json_encode($counts); ?>,
+                    borderColor: '#17a2b8',
+                    backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    yAxisID: 'y2'
                 }]
             },
             options: {
                 responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Transaction Amount (₱)'
+                        }
+                    },
+                    y2: {
+                        beginAtZero: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Number of Services'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                },
                 plugins: {
+                    title: {
+                        display: true,
+                        text: 'Monthly Service Trends'
+                    },
                     legend: {
-                        display: false
+                        display: true,
+                        position: 'top'
                     }
                 }
             }
         });
 
-        // Pie Chart
+        // Service Type Breakdown
         const ctxService = document.getElementById('serviceChart');
         new Chart(ctxService, {
             type: 'doughnut',
             data: {
-                labels: ['Aircon', 'Washing Machine', 'Refrigerator'],
+                labels: <?php echo json_encode($serviceLabels); ?>,
                 datasets: [{
-                    data: [35, 25, 20],
-                    backgroundColor: ['#28a745', '#ffc107', '#17a2b8']
+                    data: <?php echo json_encode($serviceCounts); ?>,
+                    backgroundColor: <?php echo json_encode($serviceColors); ?>
                 }]
             },
             options: {

@@ -98,7 +98,7 @@ $userSession = $auth->requireAuth('both');
     .status-inactive {
         background: #dc3545 !important;
     }
-    
+
     .filter-controls {
         display: flex;
         gap: 10px;
@@ -106,27 +106,27 @@ $userSession = $auth->requireAuth('both');
         flex-wrap: wrap;
         margin-bottom: 15px;
     }
-    
+
     .filter-controls select {
         min-width: 150px;
     }
-    
+
     .sort-controls {
         display: flex;
         gap: 10px;
         align-items: center;
     }
-    
+
     .sort-controls .form-group {
         margin-bottom: 0;
     }
-    
+
     .sort-controls label {
         margin-bottom: 0;
         margin-right: 5px;
         font-weight: 500;
     }
-    
+
     .card-header {
         display: flex;
         justify-content: space-between;
@@ -191,7 +191,7 @@ $userSession = $auth->requireAuth('both');
                                         <option value="Inactive">Inactive Only</option>
                                     </select>
                                 </div>
-                                
+
                                 <div class="table-responsive">
                                     <table class="table table-striped">
                                         <thead>
@@ -577,7 +577,7 @@ $userSession = $auth->requireAuth('both');
 
     <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/staff_api.php';
-        
+
         // Store all staff for filtering/sorting
         let allStaffs = [];
 
@@ -654,7 +654,7 @@ $userSession = $auth->requireAuth('both');
                             if (staffs.length === 0) {
                                 console.warn(message);
                             }
-                            
+
                             // Store all staff for filtering/sorting
                             allStaffs = staffs;
                             applySortingAndFiltering();
@@ -675,37 +675,37 @@ $userSession = $auth->requireAuth('both');
                     }
                 });
             }
-            
+
             // Apply sorting and filtering
             function applySortingAndFiltering() {
                 let filteredStaffs = [...allStaffs];
-                
+
                 // Apply filter
                 const filterValue = $('#filterBy').val();
                 if (filterValue !== 'all') {
-                    filteredStaffs = filteredStaffs.filter(staff => 
+                    filteredStaffs = filteredStaffs.filter(staff =>
                         staff.Status === filterValue
                     );
                 }
-                
+
                 // Apply sorting
                 const dateSortValue = $('#dateSort').val();
                 const roleSortValue = $('#roleSort').val();
-                
+
                 // Date sorting
                 if (dateSortValue === 'latest') {
                     filteredStaffs.sort((a, b) => new Date(b.Date_Created) - new Date(a.Date_Created));
                 } else if (dateSortValue === 'oldest') {
                     filteredStaffs.sort((a, b) => new Date(a.Date_Created) - new Date(b.Date_Created));
                 }
-                
+
                 // Role sorting
                 if (roleSortValue) {
-                    filteredStaffs = filteredStaffs.filter(staff => 
+                    filteredStaffs = filteredStaffs.filter(staff =>
                         staff.Role.toLowerCase() === roleSortValue.toLowerCase()
                     );
                 }
-                
+
                 renderStaffs(filteredStaffs);
             }
 
@@ -737,11 +737,11 @@ $userSession = $auth->requireAuth('both');
                         } else {
                             statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
                         }
-                        
+
                         // Format dates for better display
                         const dateCreated = staff.Date_Created ? new Date(staff.Date_Created).toLocaleDateString() : '';
                         const lastLogin = staff.Last_Login ? new Date(staff.Last_Login).toLocaleString() : '';
-                        
+
                         return `
                             <tr>
                                 <td>${staff.StaffID || ''}</td>
