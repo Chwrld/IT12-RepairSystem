@@ -1,18 +1,19 @@
 <?php
 
-require __DIR__.'/../../backend/handlers/staffsHandler.php';
-require __DIR__.'/../../backend/handlers/Database.php';
+require __DIR__ . '/../../backend/handlers/staffsHandler.php';
+require __DIR__ . '/../../backend/handlers/Database.php';
 
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
-function sendResponse($success, $data = null, $message = '', $httpCode = 200) {
+function sendResponse($success, $data = null, $message = '', $httpCode = 200)
+{
     http_response_code($httpCode);
     echo json_encode([
         'success' => $success,
-        'data' => $data, 
+        'data' => $data,
         'message' => $message,
         'error' => $success ? null : ($message ?: 'An error occured')
     ]);
@@ -30,12 +31,12 @@ $input = json_decode(file_get_contents('php://input'), true);
 $action = $_GET['action'] ?? '';
 
 try {
-    switch($action) {
+    switch ($action) {
 
         case 'getAllStaffs':
             try {
                 $result = $staffHandler->getAllStaffs();
-                if($result === false) {
+                if ($result === false) {
                     sendResponse(false, null, 'Failed to retrieve the staffs', 500);
                 }
                 sendResponse(true, $result, count($result) . ' staffs found');
@@ -46,12 +47,12 @@ try {
 
         case 'getStaffsById':
             $id = $_GET['id'] ?? null;
-            if(!$id) {
+            if (!$id) {
                 sendResponse(false, null, 'Staff ID is required', 400);
             }
 
             $result = $staffHandler->getStaffsById($id);
-            if(!$result) {
+            if (!$result) {
                 sendResponse(false, null, 'Staff not found', 400);
             }
             sendResponse(true, $result, 'Staff retrieved successfully');
@@ -62,7 +63,7 @@ try {
             $role = $_GET['role'] ?? null;
 
             $result = $staffHandler->getStaffsbyRole($role);
-            if(!$result['success']) {
+            if (!$result['success']) {
                 sendResponse(false, null, $result['message'], 400);
             }
             sendResponse(true, $result['data'], $result['message']);
@@ -70,16 +71,22 @@ try {
 
         case 'addStaff':
             $required = [
-                'fullname', 'username', 'email', 'password1', 'password', 'role', 'status'
+                'fullname',
+                'username',
+                'email',
+                'password1',
+                'password',
+                'role',
+                'status'
             ];
 
-            if($input['password1'] !== $input['password']) {
+            if ($input['password1'] !== $input['password']) {
                 sendResponse(false, null, "Passwords do not match!", 400);
             }
 
-            foreach($required as $field) {
-                if(empty($input[$field])) {
-                    sendResponse(false, null,"Missing required field: $field", 400);
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
+                    sendResponse(false, null, "Missing required field: $field", 400);
                 }
             }
 
@@ -92,11 +99,11 @@ try {
                 $input['status']
             );
 
-            if($result['success'] === false) {
+            if ($result['success'] === false) {
                 sendResponse(false, null, $result['message'], 409);
             }
 
-            if($result == false) {
+            if ($result == false) {
                 sendResponse(false, null, 'Failed to add staff', 500);
             }
             sendResponse($result['success'], $result['data'], $result['message'], $result['success'] ? 201 : 400);
@@ -104,24 +111,29 @@ try {
 
         case 'updateStaff':
             $required = [
-                'staff_id', 'fullname', 'username', 'email', 'role', 'status'
+                'staff_id',
+                'fullname',
+                'username',
+                'email',
+                'role',
+                'status'
             ];
 
-            foreach($required as $field) {
-                if(empty($input[$field])) {
+            foreach ($required as $field) {
+                if (empty($input[$field])) {
                     sendResponse(false, null, "Missing required field: $field", 400);
                 }
             }
 
             //handle password change if requested
-            if(!empty($input['currentPassword']) && !empty($input['password'])) {
+            if (!empty($input['currentPassword']) && !empty($input['password'])) {
                 //verify current password
                 $verify = $staffHandler->verifyCurrentPassword(
                     $input['staff_id'],
                     $input['currentPassword']
                 );
 
-                if(!$verify['verified']) {
+                if (!$verify['verified']) {
                     sendResponse(false, null, 'Current password is incorrect', 401);
                 }
 
@@ -143,37 +155,37 @@ try {
             );
 
             // Check if result is an array with success key (from formatResponse)
-            if(is_array($result) && isset($result['success'])) {
-                if($result['success'] === false) {
+            if (is_array($result) && isset($result['success'])) {
+                if ($result['success'] === false) {
                     sendResponse(false, null, $result['message'], 409);
                 } else {
                     sendResponse(true, null, $result['message']);
                 }
             } else {
                 // Handle boolean return (legacy)
-                if($result === false) {
+                if ($result === false) {
                     sendResponse(false, null, 'Failed to update', 500);
                 } else {
                     sendResponse(true, null, 'Staff updated successfully');
                 }
-            }          
+            }
             break;
 
         case 'deleteStaff':
             $id = $_GET['id'] ?? null;
-            if(!$id) {
+            if (!$id) {
                 sendResponse(false, null, 'Staff ID required', 400);
             }
 
             $result = $staffHandler->deleteStaffs($id);
-            if($result === false) {
+            if ($result === false) {
                 sendResponse(false, null, 'Failed to delete staff', 500);
             }
             sendResponse(true, null, 'Staff is deleted successfully');
             break;
 
         case 'verifyCurrentPassword':
-            if(empty($input['staff_id']) || empty($input['currentPassword'])) {
+            if (empty($input['staff_id']) || empty($input['currentPassword'])) {
                 sendResponse(false, null, 'Staff ID and current password are required', 400);
             }
 
@@ -182,8 +194,8 @@ try {
                     $input['staff_id'],
                     $input['currentPassword']
                 );
-                
-                if($result['success'] && $result['verified']) {
+
+                if ($result['success'] && $result['verified']) {
                     sendResponse(true, null, $result['message']);
                 } else {
                     sendResponse(false, null, $result['message'], 401);
@@ -197,7 +209,7 @@ try {
         case 'checkUsername':
             $username = $_GET['username'] ?? '';
 
-            if(empty($username)) {
+            if (empty($username)) {
                 sendResponse(false, null, 'Username required', 400);
             }
 
@@ -211,7 +223,6 @@ try {
             ]);
 
             break;
-
     }
 } catch (Exception $e) {
     sendResponse(false, null, $e->getMessage(), 400);

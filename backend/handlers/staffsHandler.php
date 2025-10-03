@@ -5,6 +5,17 @@ class StaffsHandler
     private $conn;
     private $table_name = "staff";
 
+    public function getTotalTechnicians()
+    {
+        $query = "SELECT COUNT(*) as total FROM {$this->table_name} WHERE role = 'Technician'";
+        $result = $this->conn->query($query);
+        if ($result) {
+            $row = $result->fetch_assoc();
+            return intval($row['total']);
+        }
+        return 0;
+    }
+
     private function formatResponse($success, $data = null, $message = '')
     {
         return [
@@ -115,22 +126,69 @@ class StaffsHandler
         }
     }
 
-    public function getAllStaffs()
+    public function getAllStaffs($page = 1, $itemsPerPage = 10, $search = '')
     {
         try {
-            $query = "SELECT * FROM " . $this->table_name;
-
-            $result = $this->conn->query($query);
-
+            // Calculate offset
+            $offset = ($page - 1) * $itemsPerPage;
+            
+            // Base query
+            $baseQuery = "FROM " . $this->table_name;
+            
+            // Add search condition if search term is provided
+            if (!empty($search)) {
+                $baseQuery .= " WHERE Fullname LIKE ? OR Username LIKE ? OR Email LIKE ? OR Role LIKE ?";
+            }
+            
+            // Get total count for pagination
+            $countQuery = "SELECT COUNT(*) as total " . $baseQuery;
+            
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($countQuery);
+                $searchTerm = "%{$search}%";
+                $stmt->bind_param("ssss", $searchTerm, $searchTerm, $searchTerm, $searchTerm);
+                $stmt->execute();
+                $totalResult = $stmt->get_result();
+            } else {
+                $totalResult = $this->conn->query($countQuery);
+            }
+            
+            $totalRow = $totalResult->fetch_assoc();
+            $total = $totalRow['total'];
+            
+            // Get paginated data
+            $query = "SELECT * " . $baseQuery . " ORDER BY Date_Created DESC LIMIT ? OFFSET ?";
+            
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($query);
+                $searchTerm = "%{$search}%";
+                $stmt->bind_param("ssssii", $searchTerm, $searchTerm, $searchTerm, $searchTerm, $itemsPerPage, $offset);
+            } else {
+                $stmt = $this->conn->prepare($query);
+                $stmt->bind_param("ii", $itemsPerPage, $offset);
+            }
+            
+            $stmt->execute();
+            $result = $stmt->get_result();
+            
             $staffs = [];
             while ($row = $result->fetch_assoc()) {
                 $row['Last_Login'] = $this->formatTime($row['Last_Login']);
                 $row['Date_Created'] = $this->formatDate($row['Date_Created']);
                 $staffs[] = $row;
             }
-
-            return $this->formatResponse(true, $staffs);
+            
+            $totalPages = ceil($total / $itemsPerPage);
+            
+            return $this->formatResponse(true, [
+                'staffs' => $staffs,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'totalItems' => $total,
+                'itemsPerPage' => $itemsPerPage
+            ]);
         } catch (Exception $e) {
+            error_log('Error in getAllStaffs: ' . $e->getMessage());
             return $this->formatResponse(false, null, $e->getMessage());
         }
     }
