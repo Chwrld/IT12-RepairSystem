@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+session_start();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,13 +16,17 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
-<body class="d-flex align-items-center" style="min-height: 100vh; background: #a5a5a5ff; background-image: url('img/101_repairshop_image.jpg'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+<body class="d-flex align-items-center" style="min-height: 100vh; position: relative; background: rgb(74, 82, 99);">
+    <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0;">
+        <img src="img/101_repairshop_image.jpg" alt="Background" style="width: 100vw; height: 100vh; object-fit: cover; opacity: 0.5;">
+        <div style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(74, 82, 99, 0.85);"></div>
+    </div>
 
 
 
 
     <?php session_start(); ?>
-    <div class="container">
+    <div class="container" style="position: relative; z-index: 1;">
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-5">
                 <div class="card shadow-sm border-0 mt-5" style="border-radius: 1.5rem;">
@@ -39,7 +48,7 @@
 
                         </div>
 
-                        <form action="authentication/auth.php" method="POST" autocomplete="off">
+                        <form action="./authentication/auth.php" method="POST" autocomplete="off">
                             <div class="form-group">
                                 <label for="username">Username</label>
                                 <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required

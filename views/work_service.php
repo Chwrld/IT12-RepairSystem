@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('both');
+?>
 <!DOCTYPE html>
 <html lang="en">
 

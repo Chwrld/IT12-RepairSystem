@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('both'); 
+?>
 <!doctype html>
 <html lang="en">
 
@@ -42,13 +49,16 @@
         }
 
         .actions-col {
-            min-width: 180px; /* Adjust as needed */
+            min-width: 180px;
+            /* Adjust as needed */
         }
+
         .actions-col a {
             display: inline-block;
             margin-right: 8px;
             vertical-align: middle;
         }
+
         .actions-col a:last-child {
             margin-right: 0;
         }
@@ -63,33 +73,44 @@
         }
 
         @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
 
-         .loading-overlay {
+        .loading-overlay {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 9999;
         }
+
         .loading {
             position: relative;
         }
+
         .spinner-border {
             width: 3rem;
             height: 3rem;
         }
+
         .badge-success {
             background-color: #28a745;
             color: white;
         }
+
         .badge-warning {
             background-color: #ffc107;
             color: #212529;
@@ -131,7 +152,7 @@
                                         <div class="row mb-2">
                                             <div class="col-md-3">
                                                 <label>Customer</label>
-                                               <!-- <input type="text" class="form-control" name="customer" placeholder="Enter Name">-->
+                                                <!-- <input type="text" class="form-control" name="customer" placeholder="Enter Name">-->
                                                 <select class="form-control customer-select" name="customer" id="customer-select">
                                                     <option value="">Select Customer</option>
                                                 </select>
@@ -259,7 +280,7 @@
                                         </div>
                                         <!-- Total Amount and Date Repaired Row -->
                                         <div class="row mb-2">
-                                             <div class="col-md-8 pe-1">
+                                            <div class="col-md-8 pe-1">
                                                 <label>Total Service Charge</label>
                                                 <div class="input-group mb-0">
                                                     <span class="input-group-text">₱</span>
@@ -324,7 +345,7 @@
                                                 <select name="receptionist" id="receptionist-select" class="form-control staff-select" data-role="Cashier">
                                                     <option value="">Receptionist</option>
                                                 </select>
-                                                
+
                                             </div>
                                             <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                                 <!--<input type="text" class="form-control" name="supervisor" placeholder="Supervisor">-->
@@ -351,7 +372,7 @@
                                         <!-- Buttons -->
                                         <div class="d-flex justify-content-end mt-4" style="gap: 1rem;">
                                             <button type="button" class="btn btn-secondary px-4" id="cancel-button">Cancel</button>
-                                                <input type="hidden" name="report_id" id="report_id">
+                                            <input type="hidden" name="report_id" id="report_id">
                                             <button type="submit" class="btn btn-primary px-4" style="background-color: #0066e6; border: none;">Submit Report</button>
                                         </div>
                                     </div>
@@ -440,7 +461,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                        <!--Data are placed here-->
+                                            <!--Data are placed here-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -483,7 +504,7 @@
             try {
                 bindEventHandlers();
                 await loadInitialData();
-            } catch(error) {
+            } catch (error) {
                 console.error("Initialization failed: ", error);
                 showAlert('danger', 'Failed to initialize application: ' + error.message);
             }
@@ -501,7 +522,7 @@
 
             $(document).on('change', '.part-select', function() {
                 const partId = $(this).val();
-                if(partId && isPartAlreadyUsed(partId, $(this))) {
+                if (partId && isPartAlreadyUsed(partId, $(this))) {
                     showAlert('warning', 'This part is already added/included in the service form');
                     $(this).val('');
                     return;
@@ -510,10 +531,10 @@
                 calculateTotals();
             });
 
-             $(document).on('input', '.quantity-input', function() {
+            $(document).on('input', '.quantity-input', function() {
                 updatePartsDetails($(this).closest('.parts-row'));
             });
-  
+
             $('#installation, #repair, #cleaning, #checkup').on('change', calculateTotals);
             $('#labor-amount').on('input', calculateTotals);
             $('#pullout-delivery').on('input', calculateTotals);
@@ -528,32 +549,32 @@
             try {
                 const url = `${SERVICES_API_URL}?action=${action}${id ? `&id=${id}` : ''}`;
 
-                    switch(action) {
-                        case 'create':
-                            return await createService(url, data);
+                switch (action) {
+                    case 'create':
+                        return await createService(url, data);
                         break;
 
-                        case 'update':
-                            return await updateService(url, data);
+                    case 'update':
+                        return await updateService(url, data);
                         break;
 
-                        case 'delete': 
-                            return await deleteService(url);
+                    case 'delete':
+                        return await deleteService(url);
                         break;
 
-                        case 'getAll':
-                            return await fetchService(url);
+                    case 'getAll':
+                        return await fetchService(url);
                         break;
 
-                        case 'getById':
-                            return await fetchService(url);
+                    case 'getById':
+                        return await fetchService(url);
                         break;
 
-                        default:
-                            throw new Error(`Unknown action: ${action}`);
-                    }
+                    default:
+                        throw new Error(`Unknown action: ${action}`);
+                }
 
-            } catch(error){
+            } catch (error) {
                 console.error(`${action} Error: `, error);
                 throw new Error(error.responseJSON?.message || error.statusText || 'API request failed');
             }
@@ -561,17 +582,25 @@
 
 
         async function createService(url, data) {
-            const response = await $.ajax({
-                url: url,
-                method: 'POST',
-                dataType: 'json',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest' 
-                }
-            });
-            return validateResponse(response, 'create');
+            try {
+                console.log('Creating service with data:', data);
+                const response = await $.ajax({
+                    url: url,
+                    method: 'POST',
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                console.log('Create service response:', response);
+                return validateResponse(response, 'create');
+            } catch (error) {
+                console.error('Create service error:', error);
+                const errorMessage = error.responseJSON?.message || error.statusText || 'Failed to create service report';
+                throw new Error(errorMessage);
+            }
         }
 
         async function updateService(url, data) {
@@ -586,8 +615,8 @@
                 }
             });
             return validateResponse(response, 'update');
-        }       
-        
+        }
+
         async function deleteService(url) {
             const response = await $.ajax({
                 url: url,
@@ -595,7 +624,7 @@
                 dataType: 'json',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest'
-                } 
+                }
             });
             return validateResponse(response, 'delete');
         }
@@ -613,7 +642,7 @@
         }
 
         function validateResponse(response, action) {
-            if(!response.success) {
+            if (!response.success) {
                 const defaultMessages = {
                     'create': 'Failed to create service report',
                     'update': 'Failed to update service report',
@@ -627,7 +656,7 @@
 
         function gatherFormData() {
             const formatDateForPHP = (dateStr) => {
-                if(!dateStr) return null;
+                if (!dateStr) return null;
                 return new Date(dateStr).toISOString().split('T')[0];
             };
 
@@ -662,33 +691,36 @@
                 parts: []
             };
 
-            if($('#shop').is(':checked')) formData.location.push('shop');
-            if($('#field').is(':checked')) formData.location.push('field');
-            if($('#out_wty').is(':checked')) formData.location.push('out_wty');
+            if ($('#shop').is(':checked')) formData.location.push('shop');
+            if ($('#field').is(':checked')) formData.location.push('field');
+            if ($('#out_wty').is(':checked')) formData.location.push('out_wty');
 
-            if($('#installation').is(':checked')) formData.service_type.push('installation');
-            if($('#repair').is(':checked')) formData.service_type.push('repair');
-            if($('#cleaning').is(':checked')) formData.service_type.push('cleaning');
-            if($('#checkup').is(':checked')) formData.service_type.push('checkup');
+            if ($('#installation').is(':checked')) formData.service_type.push('installation');
+            if ($('#repair').is(':checked')) formData.service_type.push('repair');
+            if ($('#cleaning').is(':checked')) formData.service_type.push('cleaning');
+            if ($('#checkup').is(':checked')) formData.service_type.push('checkup');
 
             $('.parts-row').each(function() {
-                const partText = $(this).find('.part-select option:selected').text();
+                const $partSelect = $(this).find('.part-select');
+                const $selectedOption = $partSelect.find('option:selected');
+                const partText = $selectedOption.text();
                 const partName = partText.split(' (')[0];
                 const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
-                const unitPrice = parseFloat($(this).find('.part-select option:selected').data('price')) || 0;
+                const unitPrice = parseFloat($selectedOption.data('price')) || 0;
 
-                if(partName && quantity > 0) {
+                if (partName && quantity > 0) {
                     formData.parts.push({
                         parts_name: partName,
                         parts_quantity: quantity,
                         parts_unitPrice: unitPrice,
-                        parts_total: quantity * unitPrice
+                        parts_total: quantity * unitPrice,
+                        partId: $partSelect.val() // Add the part ID from the select element
                     });
                 }
             });
 
             const reportId = $('#report_id').val();
-            if(reportId) {
+            if (reportId) {
                 formData.report_id = reportId;
             }
             return formData;
@@ -697,29 +729,38 @@
         //create process
         async function handleFormSubmit(e) {
             e.preventDefault();
-            if(!validateForm()) return;
+            const isValid = await validateForm();
+            if (!isValid) return;
 
             try {
                 showLoading(true);
                 const formData = gatherFormData();
                 const action = $('#report_id').val() ? 'update' : 'create';
-                const response = await callServiceAPI(action, formData, $('#report_id').val());
 
-                if(!response.success) {
-                    throw new Error(response.message);
+                console.log('Submitting form data:', formData);
+
+                const response = await callServiceAPI(action, formData, $('#report_id').val());
+                console.log('API Response:', response);
+
+                if (!response || !response.success) {
+                    throw new Error(response?.message || 'Failed to process service report');
                 }
 
-                if(!formData.report_id) {
+                if (!formData.report_id && response.data?.ReportID) {
                     $('#report_id').val(response.data.ReportID);
                 }
 
                 showAlert('success', `Report ${formData.report_id ? 'updated' : 'created'} successfully`);
 
+                // Refresh parts dropdown to show updated quantities
+                await loadDropdown('parts', '.part-select');
+                
                 resetForm();
                 await loadServiceReports();
 
-            } catch(error) {
-                showAlert('danger', error.message);
+            } catch (error) {
+                console.error('Form submission error:', error);
+                showAlert('danger', error.message || 'An error occurred while processing the service report');
             } finally {
                 showLoading(false);
             }
@@ -746,7 +787,7 @@
 
                 $(document).on('change', '#customer-select', function() {
                     const customerId = $(this).val();
-                    if(customerId) {
+                    if (customerId) {
                         loadDropdown('appliance', '.appliance-select', customerId);
                     } else {
                         $applianceSelect.empty()
@@ -755,24 +796,38 @@
                 });
 
                 $applianceSelect.on('mousedown', function() {
-                    if(!$('#customer-select').val()) {
+                    if (!$('#customer-select').val()) {
                         showAlert('warning', 'Please select a customer first');
                         $(this).val('');
                         return false;
                     }
                 });
 
-            } catch(error) {
+            } catch (error) {
                 console.error("Failed to load initial data:", error);
                 showAlert('danger', 'Failed to load initial data');
             }
         }
-        
+
         async function loadDropdown(type, selector, customerId = null) {
             try {
                 let url, transformFn, dependent = false;
+                let currentValues = new Map(); // Store current selections
+                
+                // Save current selections if reloading parts dropdown
+                if (type === 'parts') {
+                    $(selector).each(function() {
+                        const $select = $(this);
+                        if ($select.val()) {
+                            currentValues.set($select.closest('.parts-row').index(), {
+                                value: $select.val(),
+                                quantity: $select.closest('.parts-row').find('.quantity-input').val()
+                            });
+                        }
+                    });
+                }
 
-                switch(type) {
+                switch (type) {
                     case 'customer':
                         url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers';
 
@@ -783,7 +838,7 @@
                         break;
 
                     case 'appliance':
-                        if(customerId) {
+                        if (customerId) {
                             //dependent appliance looking for specific customer
                             url = CUSTOMER_APPLIANCE_API_URL + `?action=getAppliancesByCustomerId&customerId=${customerId}`;
 
@@ -809,18 +864,18 @@
                         transformFn = item => ({
                             value: item.PartID,
                             text: `${item.Part_No} (${item.Quantity_Stock} available - ₱${item.Price})`,
-                            price: item.Price  
+                            price: item.Price
                         });
                         break;
-                    
+
                     case 'staff':
                         const role = $(selector).data('role');
-                        if(role) {
+                        if (role) {
                             url = STAFF_API_URL + `?action=getStaffsByRole&role=${encodeURIComponent(role)}`;
                         } else {
                             url = STAFF_API_URL + '?action=getAllStaffs';
                         }
-                        
+
                         transformFn = item => ({
                             value: item.StaffID,
                             text: `${item.FullName || item.Username} (${item.Role})`
@@ -837,7 +892,7 @@
                     dataType: 'json'
                 });
 
-                if(response?.success && response.data) {
+                if (response?.success && response.data) {
                     const items = Array.isArray(response.data.data) ? response.data.data : response.data;
                     const $dropdowns = $(selector);
 
@@ -847,7 +902,7 @@
 
                         $dropdown.empty().append(`<option value="">${defaultText}</option>`);
 
-                        if(items.length === 0 && dependent) {
+                        if (items.length === 0 && dependent) {
                             $dropdown.append('<option value="">No appliances found</option>');
                         } else {
                             items.forEach(item => {
@@ -856,15 +911,15 @@
                                     .val(optionData.value)
                                     .text(optionData.text);
 
-                                    if(optionData.price) {
-                                        $option.data('price', optionData.price);
-                                    }
-                                    $dropdown.append($option);
+                                if (optionData.price) {
+                                    $option.data('price', optionData.price);
+                                }
+                                $dropdown.append($option);
                             });
                         }
 
                         //enable/disable based on dependency and content
-                        if(type === 'appliance') {
+                        if (type === 'appliance') {
                             $dropdown.prop('disabled', !customerId || items.length === 0);
                         }
                     });
@@ -875,12 +930,12 @@
                 const $dropdowns = $(selector);
                 $dropdowns.empty().append(`<option value="">Error loading ${type}</option>`).prop('disabled', true);
 
-                if(type === 'appliance') {
+                if (type === 'appliance') {
                     showAlert('danger', `Error loading appliances: ${error.statusText || 'Unknown error'}`);
                 }
             }
         }
-        
+
 
         //update process
         async function loadReportForEditing(reportId) {
@@ -888,7 +943,7 @@
                 showLoading(true, '#serviceReportForm');
 
                 const response = await callServiceAPI('getById', null, reportId);
-                if(!response.success || !response.data) {
+                if (!response.success || !response.data) {
                     throw new Error(response.message || 'Report not found');
                 }
 
@@ -911,7 +966,7 @@
                 //location checkbox
                 const location = Array.isArray(report.Location) ? report.Location : JSON.parse(report.Location || '[]');
                 $('#shop').prop('checked', location.includes('shop'));
-                $('#field').prop('checked', location.includes('field')); 
+                $('#field').prop('checked', location.includes('field'));
                 $('#out_wty').prop('checked', location.includes('out_wty'));
 
                 //service checkbox
@@ -937,7 +992,7 @@
                     loadDropdown('customer', '.customer-select'),
                     loadDropdown('parts', '.part-select'),
                     loadDropdown('staff', '#receptionist-select'),
-                    loadDropdown('staff', '#manager-select'), 
+                    loadDropdown('staff', '#manager-select'),
                     loadDropdown('staff', '#technician-select'),
                     loadDropdown('staff', '#released-by-select')
                 ]);
@@ -946,9 +1001,9 @@
                 await new Promise(resolve => setTimeout(resolve, 100));
 
                 setDropdownValue('#customer-select', report.CustomerName);
-                if(report.CustomerName) {
+                if (report.CustomerName) {
                     const customerVal = $('#customer-select').val();
-                    if(customerVal) {
+                    if (customerVal) {
                         await loadDropdown('appliance', '.appliance-select', customerVal);
                         await new Promise(resolve => setTimeout(resolve, 100));
                     }
@@ -958,8 +1013,8 @@
                 setDropdownValue('#receptionist-select', report.Receptionist);
                 setDropdownValue('#manager-select', report.Manager);
                 setDropdownValue('#technician-select', report.Technician);
-                setDropdownValue('#released-by-select', report.Released_By);    
-                
+                setDropdownValue('#released-by-select', report.Released_By);
+
                 if (report.parts && report.parts.length > 0) {
                     $('#parts-container .parts-row:not(:first)').remove();
 
@@ -993,7 +1048,7 @@
                 calculateTotals();
                 $('#serviceReportListModal').modal('hide');
 
-            } catch(error) {
+            } catch (error) {
                 console.error('Error loading report:', error);
                 showAlert('danger', 'Failed to load report: ' + error.message);
             } finally {
@@ -1002,7 +1057,7 @@
         }
 
         function setDropdownValue(selector, value) {
-            if(!value) return;
+            if (!value) return;
 
             const $dropdown = $(selector);
             const $options = $dropdown.find('option');
@@ -1011,9 +1066,9 @@
             let $option = $options.filter((i, el) => $(el).text().trim() === value.trim());
 
             //method 2: check if the store values contains username and the option contains that username
-            if($option.length === 0) {
+            if ($option.length === 0) {
                 const usernameMatch = value.match(/^([^\s(]+)/);
-                if(usernameMatch) {
+                if (usernameMatch) {
                     const username = usernameMatch[1];
                     $option = $options.filter((i, el) => {
                         const optionText = $(el).text();
@@ -1023,7 +1078,7 @@
             }
 
             //method 3: partial match - if stored value contains part of option text or vice versa
-            if($option.length === 0) {
+            if ($option.length === 0) {
                 $option = $options.filter((i, el) => {
                     const optionText = $(el).text().trim();
                     return optionText.includes(value) || value.includes(optionText);
@@ -1031,7 +1086,7 @@
             }
 
             //method 4: try to match by extracting the core name/username
-            if($option.length === 0) {
+            if ($option.length === 0) {
                 const cleanValue = value.replace(/\s*\([^]*\)\s*/g, '').trim();
                 $option = $options.filter((i, el) => {
                     const cleanOptionText = $(el).text().replace(/\s*\([^)]*\)\s*/g, '').trim();
@@ -1039,24 +1094,24 @@
                 });
             }
 
-            if($option.length > 0) {
+            if ($option.length > 0) {
                 $option.first().prop('selected', true);
             } else {
                 $dropdown.append(`<option value="custom" selected>${value}</option>`);
             }
         }
-        
-        
+
+
         //delete process
         async function deleteReport(reportId) {
-            if(!confirm('Are you sure you want to delete this report?\nThis action cannot be undone')) return;
+            if (!confirm('Are you sure you want to delete this report?\nThis action cannot be undone')) return;
 
             try {
                 showLoading(true, '#serviceReportListModal .modal-body');
                 await callServiceAPI('delete', null, reportId);
                 showAlert('success', 'Report deleted successfully');
                 await loadServiceReports();
-            } catch(error) {
+            } catch (error) {
                 showAlert('danger', error.message);
             } finally {
                 showLoading(false, '#serviceReportListModal .modal-body');
@@ -1070,7 +1125,7 @@
 
                 const response = await callServiceAPI('getAll');
 
-                if(!response.success || !response.data) {
+                if (!response.success || !response.data) {
                     throw new Error(response.message || 'No service reports found');
                 }
 
@@ -1079,15 +1134,15 @@
                 response.data.forEach(report => {
                     let serviceTypes = 'N/A';
 
-                    if(report.Service_Types && Array.isArray(report.Service_Types)) {
+                    if (report.Service_Types && Array.isArray(report.Service_Types)) {
                         serviceTypes = report.Service_Types.join(', ');
-                    } else if(typeof report.Service_Types === 'string') {
+                    } else if (typeof report.Service_Types === 'string') {
                         serviceTypes = report.Service_Types;
                     }
 
                     const dateIn = report.Date_In ? new Date(report.Date_In).toLocaleDateString() : 'N/A';
-                    const statusBadge = report.Status === 'Completed' ? 
-                        '<span class="badge badge-success">Completed</span>' : 
+                    const statusBadge = report.Status === 'Completed' ?
+                        '<span class="badge badge-success">Completed</span>' :
                         '<span class="badge badge-warning">Pending</span>';
 
                     const totalAmount = parseFloat(report.Total_Amount || 0);
@@ -1125,18 +1180,18 @@
                     deleteReport($(this).data('id'));
                 });
 
-            } catch(error) {
+            } catch (error) {
                 console.error("Failed to load service reports: ", error);
                 showAlert('danger', 'Failed to load service reports: ' + error.message);
             } finally {
                 showLoading(false, '#serviceReportListModal .modal-body');
-            } 
+            }
         }
 
         function addPartRow(partData = {}) {
             let newRow;
 
-            if($('#parts-container .parts-row').length === 0) {
+            if ($('#parts-container .parts-row').length === 0) {
                 newRow = $(`
                      <div class="row mb-2 align-items-center g-2 parts-row">
                         <div class="col-md-3 pe-1">
@@ -1162,16 +1217,16 @@
                 newRow.find('select').val('');
                 newRow.find('input').val('');
                 newRow.find('.remove-part').show();
-           
+
                 $('#parts-container').append(newRow);
                 updateRemoveButtons();
 
                 return newRow;
             }
         }
-         
+
         function removePartRow() {
-            if($('.parts-row').length > 1) {
+            if ($('.parts-row').length > 1) {
                 $(this).closest('.parts-row').remove();
                 updateRemoveButtons();
                 calculateTotals();
@@ -1183,37 +1238,46 @@
             rows.find('.remove-part').toggle(rows.length > 1);
         }
 
-        
+
         function updatePartsDetails(row) {
             const selectedOption = row.find('.part-select option:selected');
             const price = parseFloat(selectedOption.data('price')) || 0;
             const quantity = parseFloat(row.find('.quantity-input').val()) || 0;
             const amount = price * quantity;
 
-            const optionText = selectedOption.text();
-            let availableStock = 0;
+            // Get the selected part's current stock from API
+            if (selectedOption.val() && quantity > 0) {
+                const partNo = selectedOption.text().split(' (')[0];
 
-            const stockMatch1 = optionText.match(/\((\d+)\s*available/);
-            const stockMatch2 = optionText.match(/available\s*-\s*(\d+)/);
+                // Get real-time stock level
+                $.ajax({
+                    url: PARTS_API_URL + '?action=getPartsById&id=' + selectedOption.val(),
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success && response.data) {
+                            const availableStock = response.data.Quantity_Stock;
 
-            if(stockMatch1 && stockMatch1[1]) {
-                availableStock = parseInt(stockMatch1[1]);
-            } else if(stockMatch2 && stockMatch2[1]) {
-                availableStock = parseInt(stockMatch2[1]);
+                            if (quantity > availableStock) {
+                                showAlert('warning', `Quantity exceeds available stock (${availableStock})`);
+                                row.find('.quantity-input').val(availableStock);
+                                row.find('.amount-input').val((price * availableStock).toFixed(2));
+                            } else {
+                                row.find('.amount-input').val(amount.toFixed(2));
+                            }
+                            calculateTotals();
+                        }
+                    },
+                    error: function() {
+                        showAlert('danger', 'Failed to verify stock quantity');
+                    }
+                });
+            } else {
+                row.find('.amount-input').val(amount.toFixed(2));
+                calculateTotals();
             }
-          
-            if(selectedOption.val() && quantity > 0) {
-                if(availableStock > 0 && quantity > availableStock) {
-                    showAlert('warning', `Quantity exceeds available stock (${availableStock})`);
-                    row.find('.quantity-input').val(availableStock);
-                    return;
-                } 
-            }
-            row.find('.amount-input').val(amount.toFixed(2));
-            calculateTotals();
         }
 
-        
+
         function calculateTotals() {
             const laborCharge = parseFloat($('#labor-amount').val()) || 0;
             const deliveryCharge = parseFloat($('#pullout-delivery').val()) || 0;
@@ -1221,7 +1285,7 @@
             const partsTotal = calculatePartsTotal();
 
             const grandTotal = (
-                parseFloat(laborCharge.toFixed(2)) + 
+                parseFloat(laborCharge.toFixed(2)) +
                 parseFloat(deliveryCharge.toFixed(2)) +
                 parseFloat(serviceCharge.toFixed(2)) +
                 parseFloat(partsTotal.toFixed(2))
@@ -1244,10 +1308,10 @@
 
             let total = 0;
 
-            if($('#installation').is(':checked')) total += servicePrices.installation;
-            if($('#repair').is(':checked')) total += servicePrices.repair;
-            if($('#cleaning').is(':checked'))total+= servicePrices.cleaning;
-            if($('#checkup').is(':checked')) total += servicePrices.checkup;
+            if ($('#installation').is(':checked')) total += servicePrices.installation;
+            if ($('#repair').is(':checked')) total += servicePrices.repair;
+            if ($('#cleaning').is(':checked')) total += servicePrices.cleaning;
+            if ($('#checkup').is(':checked')) total += servicePrices.checkup;
 
             return parseFloat(total.toFixed(2));
         }
@@ -1270,29 +1334,29 @@
 
 
         function formatDateForInput(dateString) {
-            if(!dateString) return '';
+            if (!dateString) return '';
 
-            if(dateString.includes('-')) {
+            if (dateString.includes('-')) {
                 return dateString;
             }
 
             const parts = dateString.split('/');
-            if(parts.length === 3) {
+            if (parts.length === 3) {
                 return `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
             }
             return dateString;
         }
-    
+
 
         function resetForm() {
             $('#serviceReportForm')[0].reset();
-            
+
             const $firstRow = $('#parts-container .parts-row').first();
             $firstRow.find('select').val('');
             $firstRow.find('input').val('');
-                if($('#parts-container .parts-row').length > 1) {
-                    $('#parts-container .parts-row:not(:first)').remove();
-                }
+            if ($('#parts-container .parts-row').length > 1) {
+                $('#parts-container .parts-row:not(:first)').remove();
+            }
 
             $('.staff-select').val('');
             $('input[type="checkbox"]').prop('checked', false);
@@ -1317,7 +1381,7 @@
 
         function showLoading(show, element) {
             const $element = $(element);
-            if(show) {
+            if (show) {
                 $element.addClass('loading');
                 $element.append('<div class="loading-overlay"><div class="spinner-border"></div></div>');
             } else {
@@ -1327,19 +1391,25 @@
         }
 
 
-        function validateForm() {
-            if(!$('#customer-select').val()) {
+        async function validateForm() {
+            if (!$('#customer-select').val()) {
                 showAlert('danger', 'Please select a customer');
                 return false;
             }
 
-            if(!$('#appliance-select').val()) {
+            if (!$('#appliance-select').val()) {
                 showAlert('danger', 'Please select an appliance');
                 return false;
             }
 
-            if(!$('select[name="status"]').val()) {
+            if (!$('select[name="status"]').val()) {
                 showAlert('danger', 'Please select a status');
+                return false;
+            }
+
+            // Validate parts quantities
+            const partsValid = await validatePartsQuantities();
+            if (!partsValid) {
                 return false;
             }
 
@@ -1348,14 +1418,61 @@
             return true;
         }
 
+        async function validatePartsQuantities() {
+            const parts = [];
+            let isValid = true;
+
+            $('.parts-row').each(function() {
+                const partSelect = $(this).find('.part-select option:selected');
+                const quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
+
+                if (partSelect.val() && quantity > 0) {
+                    parts.push({
+                        id: partSelect.val(),
+                        quantity: quantity,
+                        name: partSelect.text().split(' (')[0]
+                    });
+                }
+            });
+
+            if (parts.length === 0) {
+                return true;
+            }
+
+            // Verify all parts quantities
+            for (const part of parts) {
+                try {
+                    const response = await $.ajax({
+                        url: PARTS_API_URL + '?action=getPartsById&id=' + part.id,
+                        type: 'GET'
+                    });
+
+                    if (response.success && response.data) {
+                        const availableStock = response.data.Quantity_Stock;
+                        if (part.quantity > availableStock) {
+                            showAlert('danger', `Insufficient stock for ${part.name}. Available: ${availableStock}`);
+                            isValid = false;
+                            break;
+                        }
+                    }
+                } catch (error) {
+                    showAlert('danger', `Failed to verify stock for ${part.name}`);
+                    isValid = false;
+                    break;
+                }
+            }
+
+            return isValid;
+        }
+
         function isPartAlreadyUsed(partId, currentSelect) {
             let used = false;
-                $('.part-select').each(function() {
-                if(this === currentSelect[0]) return true;
+            $('.part-select').each(function() {
+                if (this === currentSelect[0]) return true;
 
-                if($(this).val() === partId && $(this).val() !== '') {
-                        used = true;
-                        return false;
+                if ($(this).val() === partId && $(this).val() !== '') {
+                    used = true;
+                    return false;
                 }
             });
             return used;

@@ -1,75 +1,97 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../backend/handlers/authHandler.php';
+require_once __DIR__ . '/../backend/handlers/staffsHandler.php';
+require_once __DIR__ . '/../backend/handlers/Database.php';
 
+// Set up logging
+ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/auth_debug.log');
+error_log("=== AUTH DEBUG ===");
+
+// Start session and clean up old messages
 session_start();
-require_once '../database/database.php';
+unset($_SESSION['login_error']);
+unset($_SESSION['reset_error']);
 
-//input sanitization
-$username = trim($_POST['username'] ?? '');
-$password = $_POST['password'] ?? '';
-
-//basic validation
-if (empty($username) || empty($password)) {
-    header('Location: ../index.php?error=auth');
-    exit();
-}
-
-$config = include('../database/database.php');
+// Base URL for redirects
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
+$host = $_SERVER['HTTP_HOST'];
+$scriptDir = dirname(dirname($_SERVER['SCRIPT_NAME']));
+$baseUrl = "$protocol://$host$scriptDir";
 
 try {
-    $pdo = new PDO(
-        "mysql:host={$config['host']};dbname={$config['dbname']}",
-        $config['username'],
-        $config['password']
-    );
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    // Database connection
+    $database = new Database();
+    $db = $database->getConnection();
 
-    //fetch staff including the status
-    $stmt = $pdo->prepare("SELECT * FROM staff WHERE Username = ?");
-    $stmt->execute([$username]);
-    $user = $stmt->fetch();
+    // Password Reset Flow
+    if (isset($_GET['token'])) {
+        $token = $_GET['token'];
+        $password = $_POST['password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    if ($user) {
-        //check if acount is active or inactive
-        if ($user['Status'] !== 'Active') {
-            $_SESSION['login_error'] = "Your account is inactive.<br>Please contact the manager.";
-            $_SESSION['attempted_username'] = $username;
+        // Validate password fields
+        if (empty($password) || empty($confirmPassword)) {
+            $_SESSION['reset_error'] = 'Please enter both password fields';
+            header('Location: ../reset_password.php?token=' . $token);
+            exit();
+        }
+
+        if ($password !== $confirmPassword) {
+            $_SESSION['reset_error'] = 'Passwords do not match';
+            header('Location: ../reset_password.php?token=' . $token);
+            exit();
+        }
+
+        // Process password reset
+        $staffsHandler = new StaffsHandler($db);
+        $result = $staffsHandler->validateResetToken($token);
+
+        if (!$result['valid']) {
+            $_SESSION['reset_error'] = 'Invalid or expired reset token';
             header('Location: ../index.php');
             exit();
         }
 
-        //verify password
-        if (password_verify($password, $user['Password'])) {
-            //regenerate session ID to prevent fixation
-            session_regenerate_id(true);
-
-            //update last login date and time
-            $updateStmt = $pdo->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
-            $updateStmt->execute([$user['StaffID']]);
-
-            //store minimal user data in session
-            $_SESSION['user'] = [
-                'id' => $user['StaffID'],
-                'username' => $user['Username'],
-                'role' => $user['Role'],
-                'status' => $user['Status'], //track status in session
-                'login_time' => time()
-            ];
-
-            header('Location: ../views/home.php');
+        if ($staffsHandler->updatePassword($result['staff_id'], $password)) {
+            $staffsHandler->clearResetToken($result['staff_id']);
+            $_SESSION['success_message'] = 'Password has been reset successfully. Please login with your new password.';
+            header('Location: ../index.php');
             exit();
         }
+
+        $_SESSION['reset_error'] = 'Failed to update password';
+        header('Location: ../reset_password.php?token=' . $token);
+        exit();
     }
 
-    //generic error dont reveal if account exists
-    //failed attempts with password
-    //$_SESSION['login_attempts']++;
-    $_SESSION['login_error'] = "Invalid username or password";
+    // Regular Login Flow
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (empty($username) || empty($password)) {
+        header('Location: ../index.php?error=auth');
+        exit();
+    }
+
+    $auth = new AuthHandler();
+    $auth->cleanExpiredSessions();
+    $result = $auth->login($username, $password);
+
+    if ($result['success']) {
+        $redirectUrl = "$baseUrl/views/home.php";
+        header("Location: $redirectUrl");
+        exit();
+    }
+
+    $_SESSION['login_error'] = $result['message'];
     $_SESSION['attempted_username'] = $username;
-    //sleep(min(3, $_SESSION['login_attempts'])); 
-    header('Location: ../index.php');
+    header("Location: $baseUrl/index.php");
     exit();
-} catch (PDOException $e) {
-    error_log("Database error: " . $e->getMessage());
-    header('Location: ../index.php?error=db_error');
+} catch (Exception $e) {
+    error_log("Error: " . $e->getMessage());
+    $_SESSION['login_error'] = "System error occurred. Please try again.";
+    header("Location: $baseUrl/index.php");
     exit();
 }

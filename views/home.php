@@ -1,3 +1,11 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('both');
+?>
+
 <!doctype html>
 <html lang="en">
 
@@ -208,6 +216,16 @@
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
     <script>
+        // Sidebar Toggle
+        $(".xp-menubar").on('click', function() {
+            $('#sidebar').toggleClass('active');
+            $('#content').toggleClass('active');
+        });
+
+        $(".xp-menubar,.body-overlay").on('click', function() {
+            $('#sidebar,.body-overlay').toggleClass('show-nav');
+        });
+
         // Revenue
         const ctxRevenue = document.getElementById('revenueChart');
         new Chart(ctxRevenue, {
@@ -225,7 +243,11 @@
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } }
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
             }
         });
 
@@ -242,9 +264,14 @@
             },
             options: {
                 responsive: true,
-                plugins: { legend: { position: 'bottom' } }
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
             }
         });
     </script>
 </body>
+
 </html>
