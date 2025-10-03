@@ -207,9 +207,6 @@ $userSession = $auth->requireAuth('both');
                         </div>
                     </div>
                 </div>
-
-                <!-- Footer -->
-                <?php include __DIR__ . '/../layout/footer.php'; ?>
             </div>
         </div>
     </div>
@@ -219,6 +216,16 @@ $userSession = $auth->requireAuth('both');
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
     <script>
+        // Sidebar Toggle
+        $(".xp-menubar").on('click', function() {
+            $('#sidebar').toggleClass('active');
+            $('#content').toggleClass('active');
+        });
+
+        $(".xp-menubar,.body-overlay").on('click', function() {
+            $('#sidebar,.body-overlay').toggleClass('show-nav');
+        });
+
         // Revenue
         const ctxRevenue = document.getElementById('revenueChart');
         new Chart(ctxRevenue, {
@@ -236,7 +243,11 @@ $userSession = $auth->requireAuth('both');
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } }
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
             }
         });
 
@@ -253,9 +264,14 @@ $userSession = $auth->requireAuth('both');
             },
             options: {
                 responsive: true,
-                plugins: { legend: { position: 'bottom' } }
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
             }
         });
     </script>
 </body>
+
 </html>

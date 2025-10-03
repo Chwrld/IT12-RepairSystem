@@ -58,7 +58,6 @@ $userSession = $auth->requireAuth('both');
         }
     }
 
-    /* Password Validation Styles */
     .password-field {
         transition: border 0.3s ease;
     }
@@ -78,7 +77,7 @@ $userSession = $auth->requireAuth('both');
         display: none;
     }
 
-    /* Status badge styles */
+
     .status-badge {
         display: inline-block;
         padding: 0.25em 1em;
@@ -98,6 +97,40 @@ $userSession = $auth->requireAuth('both');
 
     .status-inactive {
         background: #dc3545 !important;
+    }
+    
+    .filter-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+    
+    .filter-controls select {
+        min-width: 150px;
+    }
+    
+    .sort-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .sort-controls .form-group {
+        margin-bottom: 0;
+    }
+    
+    .sort-controls label {
+        margin-bottom: 0;
+        margin-right: 5px;
+        font-weight: 500;
+    }
+    
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 </style>
 
@@ -128,6 +161,37 @@ $userSession = $auth->requireAuth('both');
                                 </button>
                             </div>
                             <div class="card-body">
+                                <!-- Sorting and Filtering Controls -->
+                                <div class="filter-controls">
+                                    <!-- Sort Controls -->
+                                    <div class="sort-controls">
+                                        <div class="form-group d-flex align-items-center">
+                                            <label for="dateSort">Sort by:</label>
+                                            <select id="dateSort" class="form-control w-auto">
+                                                <option value="">Select</option>
+                                                <option value="latest">Latest</option>
+                                                <option value="oldest">Oldest</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group d-flex align-items-center">
+                                            <label for="roleSort">Role:</label>
+                                            <select id="roleSort" class="form-control">
+                                                <option value="">Select</option>
+                                                <option value="manager">Manager</option>
+                                                <option value="technician">Technician</option>
+                                                <option value="cashier">Cashier</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Filter By Status -->
+                                    <select id="filterBy" class="form-control w-auto">
+                                        <option value="all">Status</option>
+                                        <option value="Active">Active Only</option>
+                                        <option value="Inactive">Inactive Only</option>
+                                    </select>
+                                </div>
+                                
                                 <div class="table-responsive">
                                     <table class="table table-striped">
                                         <thead>
@@ -323,9 +387,6 @@ $userSession = $auth->requireAuth('both');
                     </div>
                 </div>
             </div>
-
-            <!-- Footer -->
-            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 
@@ -516,6 +577,9 @@ $userSession = $auth->requireAuth('both');
 
     <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/staff_api.php';
+        
+        // Store all staff for filtering/sorting
+        let allStaffs = [];
 
         function showAlert(type, message) {
             $('.alert-notification').remove();
@@ -544,6 +608,11 @@ $userSession = $auth->requireAuth('both');
 
             $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+
+            // Sort and filter event listeners
+            $('#dateSort, #roleSort, #filterBy').change(function() {
+                applySortingAndFiltering();
             });
 
             //checkbox change password
@@ -585,7 +654,10 @@ $userSession = $auth->requireAuth('both');
                             if (staffs.length === 0) {
                                 console.warn(message);
                             }
-                            renderStaffs(staffs);
+                            
+                            // Store all staff for filtering/sorting
+                            allStaffs = staffs;
+                            applySortingAndFiltering();
                         } else {
                             const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
 
@@ -602,6 +674,39 @@ $userSession = $auth->requireAuth('both');
                         );
                     }
                 });
+            }
+            
+            // Apply sorting and filtering
+            function applySortingAndFiltering() {
+                let filteredStaffs = [...allStaffs];
+                
+                // Apply filter
+                const filterValue = $('#filterBy').val();
+                if (filterValue !== 'all') {
+                    filteredStaffs = filteredStaffs.filter(staff => 
+                        staff.Status === filterValue
+                    );
+                }
+                
+                // Apply sorting
+                const dateSortValue = $('#dateSort').val();
+                const roleSortValue = $('#roleSort').val();
+                
+                // Date sorting
+                if (dateSortValue === 'latest') {
+                    filteredStaffs.sort((a, b) => new Date(b.Date_Created) - new Date(a.Date_Created));
+                } else if (dateSortValue === 'oldest') {
+                    filteredStaffs.sort((a, b) => new Date(a.Date_Created) - new Date(b.Date_Created));
+                }
+                
+                // Role sorting
+                if (roleSortValue) {
+                    filteredStaffs = filteredStaffs.filter(staff => 
+                        staff.Role.toLowerCase() === roleSortValue.toLowerCase()
+                    );
+                }
+                
+                renderStaffs(filteredStaffs);
             }
 
             function renderStaffs(staffs) {
@@ -632,6 +737,11 @@ $userSession = $auth->requireAuth('both');
                         } else {
                             statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
                         }
+                        
+                        // Format dates for better display
+                        const dateCreated = staff.Date_Created ? new Date(staff.Date_Created).toLocaleDateString() : '';
+                        const lastLogin = staff.Last_Login ? new Date(staff.Last_Login).toLocaleString() : '';
+                        
                         return `
                             <tr>
                                 <td>${staff.StaffID || ''}</td>
@@ -640,8 +750,8 @@ $userSession = $auth->requireAuth('both');
                                 <td>${staff.Email || ''}</td>
                                 <td>${staff.Role || ''}</td>
                                 <td>${statusSpan}</td>
-                                <td>${staff.Date_Created || ''}</td>
-                                <td>${staff.Last_Login || ''}</td>
+                                <td>${dateCreated}</td>
+                                <td>${lastLogin}</td>
                                 <td>
                                     <span>
                                         <a href="#" class="edit-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#editStaffModal">

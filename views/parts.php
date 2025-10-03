@@ -193,8 +193,6 @@ $userSession = $auth->requireAuth('both');
                 </div>
             </div>
 
-            <!-- Footer -->
-            <?php include __DIR__ . '/../layout/footer.php'; ?>
         </div>
     </div>
 

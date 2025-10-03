@@ -197,6 +197,12 @@ a:focus {
 #sidebar ul li.active > a {
   color: #4c7cf3;
   background-color: #dbe5fd;
+  position: relative;
+  z-index: 1;
+}
+
+#sidebar ul li.active > a i {
+  color: #4c7cf3;
 }
 
 #sidebar ul li.active > a i {

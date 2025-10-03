@@ -16,8 +16,17 @@ session_start();
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
-<body class="d-flex align-items-center" style="min-height: 100vh; background: rgb(74, 82, 99);">
-    <div class="container">
+<body class="d-flex align-items-center" style="min-height: 100vh; position: relative; background: rgb(74, 82, 99);">
+    <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0;">
+        <img src="img/101_repairshop_image.jpg" alt="Background" style="width: 100vw; height: 100vh; object-fit: cover; opacity: 0.5;">
+        <div style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(74, 82, 99, 0.85);"></div>
+    </div>
+
+
+
+
+    <?php session_start(); ?>
+    <div class="container" style="position: relative; z-index: 1;">
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-5">
                 <div class="card shadow-sm border-0 mt-5" style="border-radius: 1.5rem;">
@@ -82,6 +91,8 @@ session_start();
             }
         });
     </script>
+
+
 </body>
 
 </html>
