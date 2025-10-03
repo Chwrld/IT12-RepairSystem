@@ -3,8 +3,9 @@ require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('both');
+$userSession = $auth->requireAuth('admin');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -168,7 +169,7 @@ $userSession = $auth->requireAuth('both');
                                         <div class="form-group d-flex align-items-center">
                                             <label for="dateSort">Sort by:</label>
                                             <select id="dateSort" class="form-control w-auto">
-                                                <option value="">Select</option>
+                                                <option value="">All</option>
                                                 <option value="latest">Latest</option>
                                                 <option value="oldest">Oldest</option>
                                             </select>
@@ -176,7 +177,7 @@ $userSession = $auth->requireAuth('both');
                                         <div class="form-group d-flex align-items-center">
                                             <label for="roleSort">Role:</label>
                                             <select id="roleSort" class="form-control">
-                                                <option value="">Select</option>
+                                                <option value="">All</option>
                                                 <option value="manager">Manager</option>
                                                 <option value="technician">Technician</option>
                                                 <option value="cashier">Cashier</option>
@@ -186,7 +187,7 @@ $userSession = $auth->requireAuth('both');
 
                                     <!-- Filter By Status -->
                                     <select id="filterBy" class="form-control w-auto">
-                                        <option value="all">Status</option>
+                                        <option value="all">All</option>
                                         <option value="Active">Active Only</option>
                                         <option value="Inactive">Inactive Only</option>
                                     </select>
@@ -639,28 +640,23 @@ $userSession = $auth->requireAuth('both');
                         let staffs = [];
                         let message = 'No staffs found';
 
-                        if (response && response.success) {
-                            if (response.data && response.data.success && Array.isArray(response.data.data)) {
-                                staffs = response.data.data;
-                                message = response.data.message || 'Staffs loaded successfully';
-                            } else if (Array.isArray(response.data)) {
-                                staffs = response.data;
+                        if(response && response.success) {
+                            if (response.data && response.data.data && response.data.data.staffs && Array.isArray(response.data.data.staffs)) {
+                                staffs = response.data.data.staffs;
                                 message = response.message || 'Staffs loaded successfully';
                             } else {
                                 console.warn("Unexpected response format:", response);
                                 message = 'Unexpected data format received';
                             }
 
-                            if (staffs.length === 0) {
+                            if(staffs.length === 0) {
                                 console.warn(message);
                             }
 
-                            // Store all staff for filtering/sorting
                             allStaffs = staffs;
                             applySortingAndFiltering();
                         } else {
-                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
-
+                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unknown error';
                             console.error("API Error:", errorMsg);
                             $('#staffsTableBody').html(
                                 '<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>'
