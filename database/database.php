@@ -9,17 +9,5 @@ $config = [
   'dbname' => 'repairsystem', // Ensure this matches your database name
 ];
 
-//for PDO sa seeder
+//for PDO and mysqli
 return $config;
-
-//for mysqli productions
-$mysqli = new mysqli(
-    $config['host'],
-    $config['username'],
-    $config['password'],
-    $config['dbname']
-);
-
-if ($mysqli->connect_error) {
-  die("MySQLi Connection failed: " . $mysqli->connect_error);
-}
