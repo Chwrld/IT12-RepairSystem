@@ -624,6 +624,7 @@ $userSession = $auth->requireAuth('both');
                             if (customers.length === 0) {
                                 console.warn(message);
                             }
+                    
                             renderCustomers(customers);
 
                         } else {
@@ -703,19 +704,19 @@ $userSession = $auth->requireAuth('both');
                 try {
                     const html = customers.map(customer => {
                         return `<tr>
-                                    <td>${customer.CustomerID || ''}</td>
-                                    <td>${customer.FullName || (customer.First_name + ' ' + customer.Last_name) || ''}</td>
-                                    <td>${customer.Address || ''}</td>
-                                    <td>${customer.Phone_no || ''}</td>
+                                    <td>${customer.customer_id || ''}</td>
+                                    <td>${customer.FullName || (customer.first_name + ' ' + customer.last_name) || ''}</td>
+                                    <td>${customer.address || ''}</td>
+                                    <td>${customer.phone_no || ''}</td>
                                     <td>
                                         <span class='d-inline-flex'>
-                                            <a href='#' class='view-appliances mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#viewAppliancesModal' title='ViewAppliances'>
+                                            <a href='#' class='view-appliances mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#viewAppliancesModal' title='ViewAppliances'>
                                                 <i class='material-icons'>devices_other</i>
                                             </a>
-                                            <a href='#' class='edit-customer mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
+                                            <a href='#' class='edit-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
                                                 <i class='material-icons'>&#xE254;</i>    
                                             </a>
-                                            <a href='#' class='delete-customer mr-2' data-id='${customer.CustomerID}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
+                                            <a href='#' class='delete-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
                                                 <i class='material-icons'>&#xE872</i>
                                             </a>
                                         </span>
@@ -741,31 +742,31 @@ $userSession = $auth->requireAuth('both');
                 }
 
                 const rows = appliances.map(appliance => `
-                                                        <tr data-appliance-id="${appliance.ApplianceID}">
-                                                            <td>${appliance.Brand || '-'}</td>
-                                                            <td>${appliance.Product || '-'}</td>
-                                                            <td>${appliance.Model_No || '-'}</td>
-                                                            <td>${appliance.Serial_No || '-'}</td>
-                                                            <td>${appliance.Category || '-'}</td>
-                                                            <td>${appliance.Date_in || '-'}</td>
-                                                            <td>${appliance.Warranty_end || '-'}</td>
+                                                        <tr data-appliance-id="${appliance.appliance_id}">
+                                                            <td>${appliance.brand || '-'}</td>
+                                                            <td>${appliance.product || '-'}</td>
+                                                            <td>${appliance.model_no || '-'}</td>
+                                                            <td>${appliance.serial_no || '-'}</td>
+                                                            <td>${appliance.category || '-'}</td>
+                                                            <td>${appliance.date_in || '-'}</td>
+                                                            <td>${appliance.warranty_end || '-'}</td>
                                                             <td>
                                                                 <button class="btn btn-primary btn-sm edit-appliance-btn d-flex align-items-center justify-content-center" 
-                                                                    data-id="${appliance.ApplianceID}"
-                                                                    data-brand="${appliance.Brand}"
-                                                                    data-product="${appliance.Product}"
-                                                                    data-model_no="${appliance.Model_No}"
-                                                                    data-serial_no="${appliance.Serial_No}"
-                                                                    data-date_in="${appliance.Date_in}"
-                                                                    data-warranty_end="${appliance.Warranty_end}"
-                                                                    data-category="${appliance.Category}"
-                                                                    data-status="${appliance.Status || 'Active'}"
+                                                                    data-id="${appliance.appliance_id}"
+                                                                    data-brand="${appliance.brand}"
+                                                                    data-product="${appliance.product}"
+                                                                    data-model_no="${appliance.model_no}"
+                                                                    data-serial_no="${appliance.serial_no}"
+                                                                    data-date_in="${appliance.date_in}"
+                                                                    data-warranty_end="${appliance.warranty_end}"
+                                                                    data-category="${appliance.category}"
+                                                                    data-status="${appliance.status || 'Active'}"
                                                                     title="Edit"
                                                                     style="width:32px; height:32px; padding:0; margin-right:4px;">
                                                                     <span class="material-icons" style="font-size: 1.2em;">edit</span>
                                                                 </button>
                                                                 <button class="btn btn-danger btn-sm delete-appliance-btn d-flex align-items-center justify-content-center" 
-                                                                    data-id="${appliance.ApplianceID}" title="Delete"
+                                                                    data-id="${appliance.appliance_id}" title="Delete"
                                                                     style="width:32px; height:32px; padding:0;">
                                                                     <span class="material-icons" style="font-size: 1.2em;">delete</span>
                                                                 </button>
@@ -809,11 +810,11 @@ $userSession = $auth->requireAuth('both');
                         dataType: 'json',
                         success: function(response) {
                             if (response && response.success) {
-                                $('#edit_customer_id').val(response.data.CustomerID);
-                                $('#edit_first_name').val(response.data.First_name);
-                                $('#edit_last_name').val(response.data.Last_name);
-                                $('#edit_address').val(response.data.Address);
-                                $('#edit_phone_no').val(response.data.Phone_no);
+                                $('#edit_customer_id').val(response.data.customer_id);
+                                $('#edit_first_name').val(response.data.first_name);
+                                $('#edit_last_name').val(response.data.last_name);
+                                $('#edit_address').val(response.data.address);
+                                $('#edit_phone_no').val(response.data.phone_no);
                             }
                         }
                     });

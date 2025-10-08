@@ -80,12 +80,12 @@ try {
                 sendResponse(false, null, 'Method is incorrect', 405);
             }
 
-            $db->autocommit(false);
+            $db->autocommit(false); 
             try {
 
                 error_log("Received input data: " . print_r($input, true));
 
-                $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
+                $required = ['customer_name', 'appliance_name', 'date_in', 'status', 'dop'];
                 foreach ($required as $field) {
                     if (empty($input[$field])) {
                         sendResponse(false, null, "Missing required field: $field", 400);
@@ -98,32 +98,32 @@ try {
                 // Verify parts quantities before proceeding
                 if (!empty($input['parts'])) {
                     foreach ($input['parts'] as $part) {
-                        $partId = isset($part['partId']) ? $part['partId'] : null;
+                        $partId = isset($part['part_id']) ? $part['part_id'] : null;
                         if (!$partId) {
-                            $db->rollback();
-                            sendResponse(false, null, "Part ID not found for {$part['parts_name']}", 400);
+                            $db->rollback(); 
+                            sendResponse(false, null, "Part ID not found for {$part['part_name']}", 400);
                         }
                         
                         $partDetails = $partsHandler->getPartsById($partId);
                         if (!$partDetails) {
-                            $db->rollback();
+                            $db->rollback(); 
                             sendResponse(false, null, "Part not found with ID: {$partId}", 400);
                         }
                         
-                        if ($partDetails['Quantity_Stock'] < $part['parts_quantity']) {
-                            $db->rollback();
-                            sendResponse(false, null, "Insufficient quantity for part {$part['parts_name']}. Available: {$partDetails['Quantity_Stock']}", 400);
+                        if ($partDetails['quantity_stock'] < $part['quantity']) {
+                            $db->rollback(); 
+                            sendResponse(false, null, "Insufficient quantity for part {$part['part_name']}. Available: {$partDetails['quantity_stock']}", 400);
                         }
                     }
                 }
 
                 $report = new Service_report(
-                    $input['customer_fullname'],
+                    $input['customer_name'],
                     $input['appliance_name'],
                     new DateTime($input['date_in']),
                     $input['status'],
                     $input['dealer'] ?? '',
-                    new DateTime($input['DOP']),
+                    new DateTime($input['dop']),
                     !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
                     $input['findings'] ?? '',
                     $input['remarks'] ?? '',
@@ -132,14 +132,14 @@ try {
                 error_log("Service report object created");
 
                 $detail = new Service_detail(
-                    $input['service_type'] ?? ['repair'], //default to repair if nor specified
-                    (float)($input['total_serviceCharge'] ?? 0),
+                    $input['service_types'] ?? ['repair'], //default to repair if nor specified
+                    (float)($input['service_charge'] ?? 0),
                     !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
                     !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
                     $input['complaint'] ?? '',
                     (float)($input['labor'] ?? 0),
                     (float)($input['pullout_delivery'] ?? 0),
-                    (float)($input['parts_TotalCharge'] ?? 0),
+                    (float)($input['parts_total_charge'] ?? 0),
                     (float)($input['total_amount'] ?? 0),
                     $input['receptionist'] ?? '',
                     $input['manager'] ?? '',
@@ -152,9 +152,9 @@ try {
                 if (!empty($input['parts'])) {
                     foreach ($input['parts'] as $part) {
                         $partsData[] = [
-                            'parts_name' => $part['Part_Name'] ?? $part['parts_name'] ?? '',
-                            'parts_quantity' => (int)($part['Quantity'] ?? $part['parts_quantity'] ?? 0),
-                            'parts_unitPrice' => (float)($part['Unit_Price'] ?? $part['parts_unitPrice'] ?? 0)
+                            'part_name' => $part['Part_Name'] ?? $part['part_name'] ?? '',
+                            'quantity' => (int)($part['Quantity'] ?? $part['quantity'] ?? 0),
+                            'unit_price' => (float)($part['Unit_Price'] ?? $part['unit_price'] ?? 0)
                         ];
                     }
                 }
@@ -164,7 +164,7 @@ try {
                 error_log("Create result: " . print_r($result, true));
 
                 if (!$report || !$detail || !$partsUsed) {
-                    $db->rollback();
+                    $db->rollback(); 
                     sendResponse(false, null, 'Failed to create service objects', 400);
                 }
 
@@ -173,20 +173,20 @@ try {
                     foreach ($input['parts'] as $part) {
                         try {
                             // Get the part ID from the selected option value
-                            $partId = isset($part['partId']) ? $part['partId'] : null;
+                            $partId = isset($part['part_id']) ? $part['part_id'] : null;
                             if (!$partId) {
                                 error_log("Missing partId in input: " . print_r($part, true));
-                                throw new Exception("Part ID not found for {$part['parts_name']}");
+                                throw new Exception("Part ID not found for {$part['part_name']}");
                             }
-                            $partsHandler->deductQuantity($partId, $part['parts_quantity']);
+                            $partsHandler->deductQuantity($partId, $part['quantity']);
                         } catch (Exception $e) {
-                            $db->rollback();
-                            sendResponse(false, null, "Failed to update quantity for part {$part['parts_name']}: " . $e->getMessage(), 500);
+                            $db->rollback(); 
+                            sendResponse(false, null, "Failed to update quantity for part {$part['part_name']}: " . $e->getMessage(), 500);
                         }
                     }
                 }
 
-                $db->commit();
+                $db->commit(); 
                 sendResponse(true, ['ReportID' => $result['data']], 'Service report created successfully', 201);
             } catch (Exception $e) {
                 error_log("Create API Error: " . $e->getMessage());
@@ -196,7 +196,7 @@ try {
             break;
 
         case 'update':
-            $db->autocommit(false);
+            // $db->autocommit(false); 
             try {
 
                 if ($method !== 'PUT') {
@@ -210,22 +210,22 @@ try {
                     sendResponse(false, null, 'Report ID required', 400);
                 }
 
-                $required = ['customer_fullname', 'appliance_name', 'date_in', 'status', 'DOP'];
+                $required = ['customer_name', 'appliance_name', 'date_in', 'status', 'dop'];
                 foreach ($required as $field) {
                     if (empty($input[$field])) {
-                        $db->rollback();
+                        // $db->rollback(); 
                         sendResponse(false, null, "Missing required field: $field", 400);
                     }
                 }
 
                 //update service report
                 $report = new Service_report(
-                    $input['customer_fullname'] ?? '',
+                    $input['customer_name'] ?? '',
                     $input['appliance_name'] ?? '',
                     !empty($input['date_in']) ? new DateTime($input['date_in']) : new DateTime(),
                     $input['status'] ?? '',
                     $input['dealer'] ?? '',
-                    !empty($input['DOP']) ? new DateTime($input['DOP']) : new DateTime(),
+                    !empty($input['dop']) ? new DateTime($input['dop']) : new DateTime(),
                     !empty($input['date_pulled_out']) ? new DateTime($input['date_pulled_out']) : null,
                     $input['findings'] ?? '',
                     $input['remarks'] ?? '',
@@ -240,14 +240,14 @@ try {
 
                 //update service details
                 $detail = new Service_detail(
-                    $input['service_type'] ?? ['repair'],
-                    (float)($input['total_serviceCharge'] ?? 0),
+                    $input['service_types'] ?? ['repair'],
+                    (float)($input['service_charge'] ?? 0),
                     !empty($input['date_repaired']) ? new DateTime($input['date_repaired']) : null,
                     !empty($input['date_delivered']) ? new DateTime($input['date_delivered']) : null,
                     $input['complaint'] ?? '',
                     (float)($input['labor'] ?? 0),
                     (float)($input['pullout_delivery'] ?? 0),
-                    (float)($input['parts_TotalCharge'] ?? 0),
+                    (float)($input['parts_total_charge'] ?? 0),
                     (float)($input['total_amount'] ?? 0),
                     $input['receptionist'] ?? '',
                     $input['manager'] ?? '',
@@ -265,9 +265,9 @@ try {
                 if (!empty($input['parts'])) {
                     foreach ($input['parts'] as $part) {
                         $partsData[] = [
-                            'parts_name' => $part['Part_Name'] ?? $part['parts_name'] ?? '',
-                            'parts_quantity' => (int)($part['Quantity'] ?? $part['parts_quantity'] ?? 0),
-                            'parts_unitPrice' => (float)($part['Unit_Price'] ?? $part['parts_unitPrice'] ?? 0)
+                            'part_name' => $part['Part_Name'] ?? $part['part_name'] ?? '',
+                            'quantity' => (int)($part['Quantity'] ?? $part['quantity'] ?? 0),
+                            'unit_price' => (float)($part['Unit_Price'] ?? $part['unit_price'] ?? 0)
                         ];
                     }
                 }

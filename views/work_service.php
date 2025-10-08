@@ -5,6 +5,7 @@ require __DIR__ . '/../backend/handlers/authHandler.php';
 $auth = new AuthHandler();
 $userSession = $auth->requireAuth('both');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -77,10 +78,7 @@ $userSession = $auth->requireAuth('both');
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
-                                <h5 class="card-title">Service Labor</h5>
-                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addWorkServiceModal" id="addWorkServiceBtn">
-                                    <i class="material-icons mr-2">&#xE147;</i> Add New Service
-                                </button>
+                                <h5 class="card-title">Service Price</h5>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
@@ -88,42 +86,13 @@ $userSession = $auth->requireAuth('both');
                                         <thead>
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Service Work</th>
-                                                <th>Labor Price</th>
+                                                <th>Service Name</th>
+                                                <th>Service Price</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody id="workServiceTableBody">
-                                            <tr>
-                                                <td>1</td>
-                                                <td>Diagnosis & Inspection</td>
-                                                <td>600.00</td>
-                                                <td class="actions-col">
-                                                    <span class='d-inline-flex'>
-                                                        <a href='#' class='edit-workservice mr-2' data-id='1' data-toggle='modal' data-target='#editWorkServiceModal' title='EditWorkService'>
-                                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                        </a>
-                                                        <a href="#" class="delete-workservice mr-2" data-id="1" data-toggle="modal" data-target="#deleteWorkServiceModal" title='DeleteWorkService'>
-                                                            <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                        </a>
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>General Cleaning</td>
-                                                <td>800.00</td>
-                                                <td class="actions-col">
-                                                    <span class='d-inline-flex'>
-                                                        <a href='#' class='edit-workservice mr-2' data-id='2' data-toggle='modal' data-target='#editWorkServiceModal' title='EditWorkService'>
-                                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                        </a>
-                                                        <a href="#" class="delete-workservice mr-2" data-id="2" data-toggle="modal" data-target="#deleteWorkServiceModal" title='DeleteWorkService'>
-                                                            <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                        </a>
-                                                    </span>
-                                                </td>
-                                            </tr>
+                                            <!--Data will be displayed here from the database-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -144,12 +113,12 @@ $userSession = $auth->requireAuth('both');
                             </div>
                             <div class="modal-body">
                                 <div class="form-group">
-                                    <label>Service Work</label>
-                                    <input type="text" name="service_work" class="form-control" required>
+                                    <label>Service Name</label>
+                                    <input type="text" name="service_name" class="form-control" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>Labor Price</label>
-                                    <input type="number" name="labor_price" class="form-control" step="0.01" required>
+                                    <label>Service Price</label>
+                                    <input type="number" name="service_price" class="form-control" step="0.01" min="0" required>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -167,18 +136,18 @@ $userSession = $auth->requireAuth('both');
                     <div class="modal-content">
                         <form method="post" id="editWorkServiceForm">
                             <div class="modal-header">
-                                <h4 class="modal-title">Edit Work Service</h4>
+                                <h4 class="modal-title">Edit Service Price</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="workservice_id" id="edit_workservice_id">
+                                <input type="hidden" name="service_id" id="edit_service_id">
                                 <div class="form-group">
-                                    <label>Service Work</label>
-                                    <input type="text" name="service_work" id="edit_service_work" class="form-control" required>
+                                    <label>Service Name</label>
+                                    <input type="text" name="service_name" id="edit_service_name" class="form-control" required readonly>
                                 </div>
                                 <div class="form-group">
-                                    <label>Labor Price</label>
-                                    <input type="number" name="labor_price" id="edit_labor_price" class="form-control" step="0.01" required>
+                                    <label>Service Price</label>
+                                    <input type="number" name="service_price" id="edit_service_price" class="form-control" step="0.01" min="0" required>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -196,12 +165,12 @@ $userSession = $auth->requireAuth('both');
                     <div class="modal-content">
                         <form method="post" id="deleteWorkServiceForm">
                             <div class="modal-header">
-                                <h4 class="modal-title">Delete Work Service</h4>
+                                <h4 class="modal-title">Delete Service Price</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="workservice_id" id="delete_workservice_id">
-                                <p>Are you sure you want to delete this work service?</p>
+                                <input type="hidden" name="service_id" id="delete_service_id">
+                                <p>Are you sure you want to delete this service price?</p>
                                 <p class="text-warning"><small>This action cannot be undone.</small></p>
                             </div>
                             <div class="modal-footer">
@@ -249,6 +218,205 @@ $userSession = $auth->requireAuth('both');
                 var id = $(this).data('id');
                 $('#delete_workservice_id').val(id);
             });
+        });
+    </script>
+
+    <script type="text/javascript">
+        const API_BASE_URL = '../../RepairSystem/backend/api/service_price_api.php';
+
+        function showAlert(type, message) {
+            $('.alert-notification').remove();
+
+            const alertHtml = `
+                <div class="alert-notification alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            `;
+
+            $('body').prepend(alertHtml);;
+
+            setTimeout(() => {
+                $('.alert-notification').alert('close');
+            }, 5000);
+        }
+
+        $(document).ready(function() {
+            loadServicePrices();
+
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            $(".xp-menubar, .body-overlay").on("click", function() {
+                $('#sidebar, .body-overlay').toggleClass('show-nav');
+            });
+        
+             // load service prices 
+            function loadServicePrices() {
+                $.ajax({
+                    url: API_BASE_URL + '?action=getAllForFrontend', 
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            renderServicePrices(response.data);
+                        } else {
+                            $('#workServiceTableBody').html(
+                                '<tr><td colspan="4" class="text-center">Error loading service prices</td></tr>'
+                            );
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error: ", status, error);
+                        $('#workServiceTableBody').html(
+                            '<tr><td colspan="4" class="text-center">Failed to load data</td></tr>'
+                        );
+                    }
+                });
+            }
+
+            function renderServicePrices(services) {
+                const $tableBody = $('#workServiceTableBody');
+                $tableBody.empty();
+
+                if(!Array.isArray(services) || services.length === 0) {
+                    $tableBody.html('<tr><td colspan="4" class="text-center">No service prices found</td></tr>');
+                    return;
+                }
+
+                const html = services.map(service => {
+                    return `
+                    <tr>
+                        <td>${service.service_id}</td>
+                        <td>${service.service_name.charAt(0).toUpperCase() + service.service_name.slice(1)}</td>
+                        <td>₱${parseFloat(service.service_price).toFixed(2)}</td>
+                        <td class="actions-col">
+                            <span class='d-inline-flex'>
+                                <a href='#' class='edit-work-service mr-2'
+                                    data-id='${service.service_id}'
+                                    data-name='${service.service_name}'
+                                    data-price='${service.service_price}'
+                                    data-toggle='modal' data-target='#editWorkServiceModal'>
+                                <i class="material-icons" title="Edit">&#xE254;</i>
+                                </a>
+                                <a href='#' class='delete-work-service mr-2'
+                                    data-id='${service.service_id}'
+                                    data-toggle='modal' data-target='#deleteWorkServiceModal'>
+                                
+                                <i class="material-icons" title="Delete">&#xE872;</i>
+                                </a>
+                            </span>
+                        </td>
+                    </tr>
+                    `;
+                }).join('');
+
+                $tableBody.html(html);
+                bindServiceEvents();
+            }
+
+            function bindServiceEvents() {
+                // edit service 
+                $('.edit-work-service').click(function() {
+                    const serviceId = $(this).data('id');
+                    const serviceName = $(this).data('name');
+                    const servicePrice = $(this).data('price');
+
+                    $('#edit_service_id').val(serviceId);
+                    $('#edit_service_name').val(serviceName);
+                    $('#edit_service_price').val(servicePrice);
+                });
+
+                // delete service 
+                $('.delete-work-service').click(function() {
+                    $('#delete_service_id').val($(this).data('id'));
+                });
+            }
+
+            // add service form submission 
+            $('#addWorkServiceForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = {
+                    service_name: $('input[name="service_name"]').val(),
+                    service_price: parseFloat($('input[name="service_price"]').val())
+                };
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=addService',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#addWorkServiceModal').modal('hide');
+                            $('#addWorkServiceForm')[0].reset();
+                            loadServicePrices();
+                            showAlert('success', 'Service price added successfully');
+                        } else {
+                            showAlert('danger', response.message || 'Failed to add service price');
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('danger', 'Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            // edit service form submission 
+            $('#editWorkServiceForm').submit(function(e) {
+                e.preventDefault();
+
+                const formData = {
+                    service_id: $('#edit_service_id').val(),
+                    service_price: parseFloat($('#edit_service_price').val())
+                };
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=updateService',
+                    type: 'POST',
+                    data: JSON.stringify(formData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#editWorkServiceModal').modal('hide');
+                            loadServicePrices();
+                            showAlert('success', 'Service price updated successfully');
+                        } else {
+                            showAlert('danger', response.message || 'Failed to update service price');
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('danger', 'Error: ' + xhr.responseText);
+                    }
+                });
+            });
+
+            // delete service form submission 
+            $('#deleteWorkServiceForm').submit(function(e) {
+                e.preventDefault();
+                const serviceId = $('#delete_service_id').val();
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=deleteService&id=' + serviceId,
+                    type: 'DELETE',
+                    dataType: 'json',
+                    success: function(response) {
+                        if(response && response.success) {
+                            $('#deleteWorkServiceModal').modal('hide');
+                            loadServicePrices();
+                            showAlert('success', 'Service price deleted successfully');
+                        } else {
+                            showAlert('danger', response.message || 'Failed to delete service price');
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('danger', 'Error: ' + xhr.responseText);
+                    }
+                });
+            }); 
         });
     </script>
 </body>

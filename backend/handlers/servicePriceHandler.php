@@ -1,0 +1,135 @@
+<?php
+
+class servicePriceHandler {
+    private $conn;
+    private $table_name = "service_prices";
+
+    private function formatResponse($success, $data = null, $message = '') {
+        return [
+            'success' => $success,
+            'data' => $data,
+            'message' => $message ?: ($success ? 'Operation successful' : 'Operation failed')
+        ];
+    }
+
+    public function __construct($db) {
+        $this->conn = $db;
+    }
+
+    public function getAllServicePrices() {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " ORDER BY service_name";
+            $result = $this->conn->query($query);
+
+            $prices = [];
+            while ($row = $result->fetch_assoc()) {
+                $prices[$row['service_name']] = (float)$row['service_price'];
+            }
+
+            return $this->formatResponse(true, $prices);
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
+    public function getAllServicePricesFrontend() {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " ORDER BY service_name";
+            $result = $this->conn->query($query);
+
+            $services = [];
+            while ($row = $result->fetch_assoc()) {
+                $services[] = $row;
+            }
+
+            return $this->formatResponse(true, $services);
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
+    public function getServicePriceById($service_id) {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " WHERE service_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param("i", $service_id);
+            $stmt->execute();
+
+            $result = $stmt->get_result();
+            $service = $result->fetch_assoc();
+
+            if(!$service) {
+                return $this->formatResponse(false, null, 'Service not found');
+            }
+
+            return $this->formatResponse(true, $service);
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
+    public function addServicePrice($service_name, $service_price) {
+        try {
+            // check if service name already exists in db 
+            $check_query = "SELECT service_id FROM " . $this->table_name . " WHERE service_name = ?";
+            $check_stmt = $this->conn->prepare($check_query);
+            $check_stmt->bind_param("s", $service_name);
+            $check_stmt->execute();
+
+            if($check_stmt->get_result()->num_rows > 0) {
+                return $this->formatResponse(false, null, 'Service name already exists');
+            }
+
+            $query = "INSERT INTO " . $this->table_name . " (service_name, service_price) VALUES (?, ?)";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param("sd", $service_name, $service_price);
+
+            if($stmt->execute()) {
+                return $this->formatResponse(true, ['id' => $stmt->insert_id], 'Service price added successfully');
+            } else {
+                return $this->formatResponse(false, null, 'Failed to add service price');
+            }
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
+    public function updateServicePrice($service_id, $service_price) {
+        try {
+            $query = "UPDATE " . $this->table_name . " SET service_price = ? WHERE service_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param("di", $service_price, $service_id);
+
+            if($stmt->execute()) {
+                return $this->formatResponse(true, null, 'Service price updated successfully');
+            } else {
+                return $this->formatResponse(false, null, 'Failed to update service price');
+            }
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
+    public function deleteServicePrice($service_id) {
+        try {
+            $query = "DELETE FROM " . $this->table_name . " WHERE service_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param("i", $service_id);
+
+            if($stmt->execute()) {
+                return $this->formatResponse(true, null, 'Service price deleted successfully');
+            } else {
+                return $this->formatResponse(false, null, 'Failed to delete service price');
+            }
+
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+}
+?>

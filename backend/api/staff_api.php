@@ -227,3 +227,4 @@ try {
 } catch (Exception $e) {
     sendResponse(false, null, $e->getMessage(), 400);
 }
+?>

@@ -88,8 +88,6 @@ try {
 
         error_log("Redirecting user type '{$result['user_type']}' to: $redirectUrl");
         header("Location: $redirectUrl");
-        /*$redirectUrl = "$baseUrl/views/home.php";
-        header("Location: $redirectUrl");*/
         exit();
     }
 

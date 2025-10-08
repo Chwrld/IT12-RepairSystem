@@ -39,7 +39,7 @@ class PartsHandler
 
     public function getPartsById($id)
     {
-        $query = "SELECT * FROM " . $this->table_name . " WHERE PartID = ?";
+        $query = "SELECT * FROM " . $this->table_name . " WHERE part_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         $stmt->execute();
@@ -51,7 +51,7 @@ class PartsHandler
     public function addParts($parts_no, $description, $price, $quantity_stock)
     {
         $query = "INSERT INTO " . $this->table_name . "
-                 (Part_No, Description, Price, Quantity_Stock) VALUES (?, ?, ?, ?)";
+                 (part_no, description, price, quantity_stock) VALUES (?, ?, ?, ?)";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssdi', $parts_no, $description, $price, $quantity_stock);
@@ -65,8 +65,8 @@ class PartsHandler
     public function updateParts($id, $parts_no, $description, $price, $quantity_stock)
     {
         $query = "UPDATE " . $this->table_name . " 
-                  SET Part_No = ?, Description = ?, Price = ?, Quantity_Stock = ? 
-                  WHERE PartID = ?";
+                  SET part_no = ?, description = ?, price = ?, quantity_stock = ? 
+                  WHERE part_id = ?";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssdii', $parts_no, $description, $price, $quantity_stock, $id);
@@ -80,7 +80,7 @@ class PartsHandler
             $this->conn->begin_transaction();
 
             // Get current quantity
-            $query = "SELECT PartID, Quantity_Stock FROM " . $this->table_name . " WHERE PartID = ? FOR UPDATE";
+            $query = "SELECT part_id, quantity_stock FROM " . $this->table_name . " WHERE part_id = ? FOR UPDATE";
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param('i', $partId);
             $stmt->execute();
@@ -91,15 +91,15 @@ class PartsHandler
                 throw new Exception("Part not found");
             }
 
-            if ($part['Quantity_Stock'] < $quantity) {
+            if ($part['quantity_stock'] < $quantity) {
                 throw new Exception("Insufficient quantity in stock");
             }
 
             // Update quantity
-            $new_quantity = $part['Quantity_Stock'] - $quantity;
-            $update_query = "UPDATE " . $this->table_name . " SET Quantity_Stock = ? WHERE PartID = ?";
+            $new_quantity = $part['quantity_stock'] - $quantity;
+            $update_query = "UPDATE " . $this->table_name . " SET quantity_stock = ? WHERE part_id = ?";
             $stmt = $this->conn->prepare($update_query);
-            $stmt->bind_param('ii', $new_quantity, $part['PartID']);
+            $stmt->bind_param('ii', $new_quantity, $part['part_id']);
             $result = $stmt->execute();
 
             if (!$result) {
@@ -116,20 +116,21 @@ class PartsHandler
 
     public function getCurrentQuantity($part_no)
     {
-        $query = "SELECT Quantity_Stock FROM " . $this->table_name . " WHERE Part_No = ?";
+        $query = "SELECT quantity_stock FROM " . $this->table_name . " WHERE part_no = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('s', $part_no);
         $stmt->execute();
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
-        return $row ? $row['Quantity_Stock'] : 0;
+        return $row ? $row['quantity_stock'] : 0;
     }
 
     public function deleteParts($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE PartID = ?";
+        $query = "DELETE FROM " . $this->table_name . " WHERE part_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         return $stmt->execute();
     }
 }
+?>

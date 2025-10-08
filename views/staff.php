@@ -664,7 +664,7 @@ $userSession = $auth->requireAuth('admin');
                         }
                     },
                     error: function(xhr, status, error) {
-                        console.erroor("AJAX Error:", status, error);
+                        console.error("AJAX Error:", status, error);
                         $('#staffsTableBody').html(
                             '<tr><td colspan="10">Failed to load data. Check console.</td></tr>'
                         );
@@ -680,7 +680,7 @@ $userSession = $auth->requireAuth('admin');
                 const filterValue = $('#filterBy').val();
                 if (filterValue !== 'all') {
                     filteredStaffs = filteredStaffs.filter(staff =>
-                        staff.Status === filterValue
+                        staff.status && staff.status.toLowerCase() === filterValue.toLowerCase()
                     );
                 }
 
@@ -690,15 +690,15 @@ $userSession = $auth->requireAuth('admin');
 
                 // Date sorting
                 if (dateSortValue === 'latest') {
-                    filteredStaffs.sort((a, b) => new Date(b.Date_Created) - new Date(a.Date_Created));
+                    filteredStaffs.sort((a, b) => new Date(b.date_created) - new Date(a.date_created));
                 } else if (dateSortValue === 'oldest') {
-                    filteredStaffs.sort((a, b) => new Date(a.Date_Created) - new Date(b.Date_Created));
+                    filteredStaffs.sort((a, b) => new Date(a.date_created) - new Date(b.date_created));
                 }
 
                 // Role sorting
                 if (roleSortValue) {
                     filteredStaffs = filteredStaffs.filter(staff =>
-                        staff.Role.toLowerCase() === roleSortValue.toLowerCase()
+                        staff.role && staff.role.toLowerCase() === roleSortValue.toLowerCase()
                     );
                 }
 
@@ -724,7 +724,7 @@ $userSession = $auth->requireAuth('admin');
 
                 try {
                     const html = staffs.map(staff => {
-                        let statusText = staff.Status || '';
+                        let statusText = staff.status || '';
                         let statusSpan = '';
                         if (statusText.toLowerCase() === 'active') {
                             statusSpan = '<span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span>';
@@ -735,25 +735,25 @@ $userSession = $auth->requireAuth('admin');
                         }
 
                         // Format dates for better display
-                        const dateCreated = staff.Date_Created ? new Date(staff.Date_Created).toLocaleDateString() : '';
-                        const lastLogin = staff.Last_Login ? new Date(staff.Last_Login).toLocaleString() : '';
+                        const dateCreated = staff.date_created || '';
+                        const lastLogin = staff.last_login || '';
 
                         return `
                             <tr>
-                                <td>${staff.StaffID || ''}</td>
-                                <td>${staff.Fullname || ''}</td>
-                                <td>${staff.Username || ''}</td>
-                                <td>${staff.Email || ''}</td>
-                                <td>${staff.Role || ''}</td>
+                                <td>${staff.staff_id || ''}</td>
+                                <td>${staff.full_name || ''}</td>
+                                <td>${staff.username || ''}</td>
+                                <td>${staff.email || ''}</td>
+                                <td>${staff.role || ''}</td>
                                 <td>${statusSpan}</td>
                                 <td>${dateCreated}</td>
                                 <td>${lastLogin}</td>
                                 <td>
                                     <span>
-                                        <a href="#" class="edit-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#editStaffModal">
+                                        <a href="#" class="edit-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#editStaffModal">
                                             <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
                                         </a>
-                                        <a href="#" class="delete-staff" data-id="${staff.StaffID}" data-toggle="modal" data-target="#deleteStaffModal">
+                                        <a href="#" class="delete-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#deleteStaffModal">
                                             <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
                                         </a>
                                     </span>
@@ -781,12 +781,12 @@ $userSession = $auth->requireAuth('admin');
                         dataType: 'json',
                         success: function(response) {
                             if (response && response.success) {
-                                $('#edit_staff_id').val(response.data.StaffID);
-                                $('#edit_full_name').val(response.data.Fullname);
-                                $('#edit_username').val(response.data.Username);
-                                $('#edit_email').val(response.data.Email);
-                                $('#edit_role').val(response.data.Role);
-                                $('#edit_status').val(response.data.Status);
+                                $('#edit_staff_id').val(response.data.staff_id);
+                                $('#edit_full_name').val(response.data.full_name);
+                                $('#edit_username').val(response.data.username);
+                                $('#edit_email').val(response.data.email);
+                                $('#edit_role').val(response.data.role);
+                                $('#edit_status').val(response.data.status);
                             }
                         }
                     });
@@ -949,7 +949,7 @@ $userSession = $auth->requireAuth('admin');
                     error: function(xhr) {
                         alert('Error: ' + xhr.responseText);
                     }
-                });
+                }); 
             }
 
             //delete staff

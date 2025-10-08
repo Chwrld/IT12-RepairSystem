@@ -16,27 +16,27 @@ class AuthHandler {
     public function login($username, $password) {
         try {
             $stmt = $this->pdo->prepare("
-                SELECT * FROM staff WHERE Username = ? AND Status = 'active'
+                SELECT * FROM staffs WHERE username = ? AND status = 'active'
             ");
             $stmt->execute([$username]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($user && password_verify($password, $user['Password'])) {
-                error_log("Password verified for staff: " . $user['StaffID']);
-                $userType = $this->mapRoleToUserType($user['Role']);
-                error_log("Role mapping: {$user['Role']} => {$userType}");
+            if ($user && password_verify($password, $user['password'])) {
+                error_log("Password verified for staff: " . $user['staff_id']);
+                $userType = $this->mapRoleToUserType($user['role']);
+                error_log("Role mapping: {$user['role']} => {$userType}");
 
                 //generare session token
                 $sessionToken = bin2hex(random_bytes(32));
 
                 //store session in dv
                 $stmt = $this->pdo->prepare("
-                    INSERT INTO user_sessions (UserID, SessionToken, ExpiresAt, IPAddress, UserAgent)
+                    INSERT INTO user_sessions (staff_id, session_token, expires_at, ip_address, user_agent)
                     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 8 HOUR), ?, ?)
                 ");
 
                 $insertResult = $stmt->execute([
-                    $user['StaffID'],
+                    $user['staff_id'],
                     $sessionToken,
                     $_SERVER['REMOTE_ADDR'],
                     $_SERVER['HTTP_USER_AGENT']
@@ -44,31 +44,31 @@ class AuthHandler {
 
                 error_log("Session insert result: " . ($insertResult ? 'SUCCESS' : 'FAILED'));
                 error_log("Session token generated: " . $sessionToken);
-                error_log("StaffID: " . $user['StaffID']); 
+                error_log("StaffID: " . $user['staff_id']); 
 
                 // check if session was actually inserted
-                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE SessionToken = ?");
+                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE session_token = ?");
                 $checkStmt->execute([$sessionToken]);
                 $insertedSession = $checkStmt->fetch(PDO::FETCH_ASSOC);
                 error_log("Session verification: " . ($insertedSession ? 'FOUND' : 'NOT FOUND'));
                 
                 if ($insertedSession) {
-                    error_log("Session ID: " . $insertedSession['SessionID']);
-                    error_log("Session Expires: " . $insertedSession['ExpiresAt']);
-                    error_log("Session IsActive: " . $insertedSession['IsActive']);
+                    error_log("Session ID: " . $insertedSession['session_id']);
+                    error_log("Session Expires: " . $insertedSession['expires_at']);
+                    error_log("Session IsActive: " . $insertedSession['is_active']);
                 }
 
                 // update last login 
-                $stmt = $this->pdo->prepare("UPDATE staff SET Last_Login = NOW() WHERE StaffID = ?");
-                $stmt->execute([$user['StaffID']]);
+                $stmt = $this->pdo->prepare("UPDATE staffs SET last_login = NOW() WHERE staff_id = ?");
+                $stmt->execute([$user['staff_id']]);
 
                 // set session variables 
                 $_SESSION['user'] = [
-                    'user_id' => $user['StaffID'],
-                    'username' => $user['Username'],
+                    'user_id' => $user['staff_id'],
+                    'username' => $user['username'],
                     'user_type' => $userType,
-                    'full_name' => $user['Fullname'],
-                    'original_role' => $user['Role'],
+                    'full_name' => $user['full_name'],
+                    'original_role' => $user['role'],
                     'session_token' => $sessionToken,
                     'login_time' => time()
                 ];
@@ -78,7 +78,7 @@ class AuthHandler {
                 return [
                     'success' => true,
                     'user_type' => $userType,
-                    'original_role' => $user['Role'],
+                    'original_role' => $user['role'],
                     'message' => 'Login successful'
                 ];
             }
@@ -103,32 +103,32 @@ class AuthHandler {
             error_log("Validating token: " . substr($sessionToken, 0, 16) . "...");
 
             $stmt = $this->pdo->prepare("
-                SELECT us.*, s.Fullname, s.Role, s.Status, s.Username
+                SELECT us.*, s.full_name, s.role, s.status, s.username
                 FROM user_sessions us
-                JOIN staff s ON us.UserID = s.StaffID
-                WHERE us.SessionToken = ? AND us.IsActive = TRUE AND us.ExpiresAt > NOW()
+                JOIN staffs s ON us.staff_id = s.staff_id
+                WHERE us.session_token = ? AND us.is_active = TRUE AND us.expires_at > NOW()
             ");
             $stmt->execute([$sessionToken]);
             $session = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($session) {
-                error_log("Session found in DB, Status: " . $session['Status']);
-                error_log("Session details - ID: " . $session['SessionID'] . ", StaffID: " . $session['UserID'] . ", IsActive: " . $session['IsActive'] . ", ExpiresAt: " . $session['ExpiresAt']);
-                error_log("Staff Role: " . $session['Role']);
+                error_log("Session found in DB, Status: " . $session['status']);
+                error_log("Session details - ID: " . $session['session_id'] . ", staff_id: " . $session['staff_id'] . ", is_active: " . $session['is_active'] . ", expires_at: " . $session['expires_at']);
+                error_log("Staff Role: " . $session['role']);
 
-                if(strtolower($session['Status']) == 'active') {
-                    $userType = $this->mapRoleToUserType($session['Role']);
-                    error_log("Mapped role to user type: {$session['Role']} => {$userType}");
+                if(strtolower($session['status']) == 'active') {
+                    $userType = $this->mapRoleToUserType($session['role']);
+                    error_log("Mapped role to user type: {$session['role']} => {$userType}");
                     
                     $newExpires = date('Y-m-d H:i:s', strtotime('+8 hours'));
                     $stmt = $this->pdo->prepare("
-                        UPDATE user_sessions SET ExpiresAt = ? WHERE SessionToken = ?
+                        UPDATE user_sessions SET expires_at = ? WHERE session_token = ?
                     ");
                     $stmt->execute([$newExpires, $sessionToken]);
 
                     // update session with current role mapping 
                     $_SESSION['user']['user_type'] = $userType;
-                    $_SESSION['user']['original_role'] = $session['Role'];
+                    $_SESSION['user']['original_role'] = $session['role'];
 
                     error_log("Session validated successfully");
                     return $session;
@@ -139,12 +139,12 @@ class AuthHandler {
                 error_log("No active session found in database");
 
                 // check if session exists at all 
-                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE SessionToken ?");
+                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE session_token ?");
                 $anySession = $checkStmt->fetch(PDO::FETCH_ASSOC);
                 error_log("Any session with this token: " . ($anySession ? 'EXISTS' : 'NOT EXISTS'));
 
                 if($anySession) {
-                    error_log("But session is IsActive: " . $anySession['IsActive'] . ", ExpiresAt: " . $anySession['ExpiresAt']);
+                    error_log("But session is is_active: " . $anySession['is_active'] . ", expires_at: " . $anySession['expires_at']);
                 }
             }
             return false;
@@ -160,7 +160,7 @@ class AuthHandler {
             try {
                 //mark session as inactive in database
                 $stmt = $this->pdo->prepare("
-                    UPDATE user_sessions SET IsActive = FALSE WHERE SessionToken = ?
+                    UPDATE user_sessions SET is_active = FALSE WHERE session_token = ?
                 ");
                 $stmt->execute([$_SESSION['user']['session_token']]);
            
@@ -221,7 +221,7 @@ class AuthHandler {
     public function cleanExpiredSessions() {
         try {
             $stmt = $this->pdo->prepare("
-                UPDATE user_sessions SET IsActive = FALSE WHERE ExpiresAt < NOW()
+                UPDATE user_sessions SET is_active = FALSE WHERE expires_at < NOW()
             ");
             $stmt->execute();
         } catch (PDOException $e) {
@@ -236,9 +236,9 @@ class AuthHandler {
 
         try {
             $stmt = $this->pdo->prepare("
-                SELECT TIMESTAMPDIFF(SECOND, NOW(), ExpiresAt) as seconds_left
+                SELECT TIMESTAMPDIFF(SECOND, NOW(), expires_at) as seconds_left
                 FROM user_sessions
-                WHERE SessionToken = ? AND IsActive = TRUE
+                WHERE session_token = ? AND is_active = TRUE
             ");
             $stmt->execute([$_SESSION['user']['session_token']]);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -257,8 +257,8 @@ class AuthHandler {
 
         try {
             $stmt = $this->pdo->prepare("
-                UPDATE user_sessions SET ExpiresAt = DATE_ADD(NOW(), INTERVAL 8 HOUR)
-                WHERE SessionToken = ?
+                UPDATE user_sessions SET expires_at = DATE_ADD(NOW(), INTERVAL 8 HOUR)
+                WHERE session_token = ?
             ");
             return $stmt->execute([$_SESSION['user']['session_token']]);
         } catch (PDOException $e) {
@@ -277,3 +277,4 @@ class AuthHandler {
         }
     }
 }
+?>
