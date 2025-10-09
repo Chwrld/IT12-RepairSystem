@@ -398,8 +398,14 @@ $userSession = $auth->requireAuth('admin');
                                 <h5 class="modal-title mb-0" id="transactionFormModalLabel">Transaction Form</h5>
                             </div>
                             <div class="d-flex align-items-center no-print">
-                                 <button type="button" class="btn btn-light border mr-2 no-print print-btn" style="font-weight: 500;">
+                                <button type="button" class="btn btn-warning border mr-2 no-print edit-btn" style="font-weight: 500;">
+                                    <i class="material-icons align-middle">edit</i> Edit Report
+                                </button>
+                                <button type="button" class="btn btn-light border mr-2 no-print print-btn" style="font-weight: 500;">
                                     <i class="material-icons align-middle">print</i> Print
+                                </button>
+                                <button type="button" class="btn btn-success border mr-2 no-print finalize-edit-btn" style="font-weight: 500; display: none;">
+                                    <i class="material-icons align-middle">save</i> Finalize Edit
                                 </button>
                             </div>
                             <button type="button" class="close no-print" data-dismiss="modal" aria-label="Close">
@@ -413,19 +419,23 @@ $userSession = $auth->requireAuth('admin');
                                     <div class="row mb-2">
                                         <div class="col-md-3">
                                             <label>Customer</label>
-                                            <input type="text" class="form-control" name="customer" readonly>
+                                            <input type="text" class="form-control" name="customer" id="customer-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Appliance</label>
-                                            <input type="text" class="form-control" name="appliance" readonly>
+                                            <input type="text" class="form-control" name="appliance" id="appliance-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Date In</label>
-                                            <input type="text" class="form-control" name="date_in" readonly>
+                                            <input type="text" class="form-control" name="date_in" id="date-in-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Status</label>
-                                            <input type="text" class="form-control" name="status" readonly>
+                                            <!-- <input type="text" class="form-control" name="status" readonly>  -->
+                                             <select name="status" id="status-field" class="form-control" readonly>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Completed">Completed</option>
+                                             </select>
                                         </div>
                                     </div>
                                     <div class="row mb-2">
@@ -456,15 +466,15 @@ $userSession = $auth->requireAuth('admin');
                                             <div class="text-center">Out WTY</div>
                                         </div>
                                         <div class="findings-row">
-                                            <input type="text" class="form-control" name="findings" readonly>
+                                            <input type="text" class="form-control" name="findings" id="findings-field" readonly>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" id="shop" disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="shop" id="shop-field" disabled>
                                             </div>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" id="field" disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="field" id="field-field" disabled>
                                             </div>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" id="out_wty" disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="out_wty" id="out_wty-field" disabled>
                                             </div>
                                         </div>
                                     </div>
@@ -484,13 +494,13 @@ $userSession = $auth->requireAuth('admin');
                                     <div id="parts-container">
                                         <div class="row mb-2 align-items-center g-2 parts-row">
                                             <div class="col-md-3 pe-1">
-                                                <input type="text" class="form-control" readonly>
+                                                <input type="text" class="form-control" name="part_name[]" readonly>
                                             </div>
                                             <div class="col-md-2 px-1">
-                                                <input type="text" class="form-control" readonly>
+                                                <input type="text" class="form-control" name="quantity[]" readonly>
                                             </div>
                                             <div class="col-md-2 px-1">
-                                                <input type="text" class="form-control" readonly>
+                                                <input type="text" class="form-control" name="part_amount[]" readonly>
                                             </div>
                                         </div>
                                     </div>
@@ -498,20 +508,20 @@ $userSession = $auth->requireAuth('admin');
                                         <div class="col-md-12">
                                             <div class="d-flex flex-row" style="gap: 2rem;">
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="installation" disabled>
-                                                    <label class="form-check-label" for="installation">Installation</label>
+                                                    <input class="form-check-input" type="checkbox" name="installation" id="installation-field" disabled>
+                                                    <label class="form-check-label" for="installation-field">Installation</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="repair" disabled>
-                                                    <label class="form-check-label" for="repair">Repair</label>
+                                                    <input class="form-check-input" type="checkbox" name="repair" id="repair-field" disabled>
+                                                    <label class="form-check-label" for="repair-field">Repair</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="cleaning" disabled>
-                                                    <label class="form-check-label" for="cleaning">Cleaning</label>
+                                                    <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning-field" disabled>
+                                                    <label class="form-check-label" for="cleaning-field">Cleaning</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="checkup" disabled>
-                                                    <label class="form-check-label" for="checkup">Check-Up</label>
+                                                    <input class="form-check-input" type="checkbox" name="checkup"id="checkup-field" disabled>
+                                                    <label class="form-check-label" for="checkup-field">Check-Up</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -548,22 +558,22 @@ $userSession = $auth->requireAuth('admin');
                                         <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
                                             <span class="input-group-text">₱</span>
                                             <label class="mb-1">Labor:</label>
-                                            <input type="text" class="form-control" id="labor-amount" readonly>
+                                            <input type="text" class="form-control" id="labor-amount" step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                             <span class="input-group-text">₱</span>
                                             <label class="mb-1">Pull-Out Delivery:</label>
-                                            <input type="text" class="form-control" id="pullout-delivery" readonly>
+                                            <input type="text" class="form-control" id="pullout-delivery"  step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
                                             <span class="input-group-text">₱</span>
                                             <label class="mb-1">Total:</label>
-                                            <input type="text" class="form-control" id="total-serviceCharge" readonly>
+                                            <input type="text" class="form-control" id="total-serviceCharge"  step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
                                             <span class="input-group-text">₱</span>
                                             <label class="mb-1">Parts Charge:</label>
-                                            <input type="text" class="form-control" name="parts_charge" readonly>
+                                            <input type="text" class="form-control" name="parts_charge"  id="parts-charge" step="1" min="0" readonly>
                                         </div>
                                     </div>
                                     <div class="row mb-4"></div>
@@ -654,88 +664,88 @@ $userSession = $auth->requireAuth('admin');
 
   
 // Load staff for payment modal - fixed version
-function loadStaffForPaymentModal() {
-    $.ajax({
-        url: '../backend/api/staff_api.php?action=getStaffsByRole',
-        method: 'GET',
-        dataType: 'json',
-        success: function(response) {
-            console.log('Staff API Response:', response);
-            
-            const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
-            $staffSelect.empty().append('<option value="">Select Staff</option>');
-            
-            if(!response.success) {
-                console.error('API returned failure:', response.message);
-                $staffSelect.append('<option value="">Error: ' + response.message + '</option>');
-                return;
-            }
-            
-            let staffArray = null;
-            
-            // Check for staff data in the response structure
-            if (response.data) {
-                // Your actual case: response.data.staffs contains the array
-                if (response.data.staffs && Array.isArray(response.data.staffs)) {
-                    staffArray = response.data.staffs;
-                    console.log('Found staff data in response.data.staffs:', staffArray.length, 'items');
-                }
-                // If staffs is not found, try other possible locations
-                else if (Array.isArray(response.data)) {
-                    staffArray = response.data;
-                    console.log('Found staff data in response.data (direct array)');
-                }
-                else if (response.data.data && Array.isArray(response.data.data)) {
-                    staffArray = response.data.data;
-                    console.log('Found staff data in response.data.data');
-                }
-            }
-            
-            // If we found staff data, populate the dropdown
-            if (staffArray && Array.isArray(staffArray)) {
-                console.log('Processing staff array with', staffArray.length, 'items');
+    function loadStaffForPaymentModal() {
+        $.ajax({
+            url: '../backend/api/staff_api.php?action=getStaffsByRole',
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                console.log('Staff API Response:', response);
                 
-                staffArray.forEach(staff => {
-                    if (staff && staff.staff_id) {
-                        const displayName = staff.full_name || staff.username || 'Unknown';
-                        const role = staff.role || 'No Role';
-                        
-                        $staffSelect.append(
-                            $('<option></option>')
-                                .val(staff.staff_id)
-                                .text(`${displayName} (${role})`)
-                        );
-                    }
-                });
+                const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
+                $staffSelect.empty().append('<option value="">Select Staff</option>');
                 
-                if (staffArray.length === 0) {
-                    $staffSelect.append('<option value="">No staff members found</option>');
-                } else {
-                    console.log('Successfully populated staff dropdown with', staffArray.length, 'options');
+                if(!response.success) {
+                    console.error('API returned failure:', response.message);
+                    $staffSelect.append('<option value="">Error: ' + response.message + '</option>');
+                    return;
                 }
-            } else {
-                console.error('Could not find staff data in any expected location.');
-                console.error('Response data structure:', response.data);
-                $staffSelect.append('<option value="">No staff data available</option>');
                 
-                // Debug: Show what's actually in the response
+                let staffArray = null;
+                
+                // Check for staff data in the response structure
                 if (response.data) {
-                    console.log('Available keys in response.data:', Object.keys(response.data));
-                    if (response.data.staffs) {
-                        console.log('response.data.staffs exists but is not array:', typeof response.data.staffs, response.data.staffs);
+                    // Your actual case: response.data.staffs contains the array
+                    if (response.data.staffs && Array.isArray(response.data.staffs)) {
+                        staffArray = response.data.staffs;
+                        console.log('Found staff data in response.data.staffs:', staffArray.length, 'items');
+                    }
+                    // If staffs is not found, try other possible locations
+                    else if (Array.isArray(response.data)) {
+                        staffArray = response.data;
+                        console.log('Found staff data in response.data (direct array)');
+                    }
+                    else if (response.data.data && Array.isArray(response.data.data)) {
+                        staffArray = response.data.data;
+                        console.log('Found staff data in response.data.data');
                     }
                 }
+                
+                // If we found staff data, populate the dropdown
+                if (staffArray && Array.isArray(staffArray)) {
+                    console.log('Processing staff array with', staffArray.length, 'items');
+                    
+                    staffArray.forEach(staff => {
+                        if (staff && staff.staff_id) {
+                            const displayName = staff.full_name || staff.username || 'Unknown';
+                            const role = staff.role || 'No Role';
+                            
+                            $staffSelect.append(
+                                $('<option></option>')
+                                    .val(staff.staff_id)
+                                    .text(`${displayName} (${role})`)
+                            );
+                        }
+                    });
+                    
+                    if (staffArray.length === 0) {
+                        $staffSelect.append('<option value="">No staff members found</option>');
+                    } else {
+                        console.log('Successfully populated staff dropdown with', staffArray.length, 'options');
+                    }
+                } else {
+                    console.error('Could not find staff data in any expected location.');
+                    console.error('Response data structure:', response.data);
+                    $staffSelect.append('<option value="">No staff data available</option>');
+                    
+                    // Debug: Show what's actually in the response
+                    if (response.data) {
+                        console.log('Available keys in response.data:', Object.keys(response.data));
+                        if (response.data.staffs) {
+                            console.log('response.data.staffs exists but is not array:', typeof response.data.staffs, response.data.staffs);
+                        }
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading staff:', error);
+                console.error('Response text:', xhr.responseText);
+                
+                const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
+                $staffSelect.append('<option value="">Error loading staff list</option>');
             }
-        },
-        error: function(xhr, status, error) {
-            console.error('Error loading staff:', error);
-            console.error('Response text:', xhr.responseText);
-            
-            const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
-            $staffSelect.append('<option value="">Error loading staff list</option>');
-        }
-    });
-}
+        });
+    }
 
     // Update payment status
     function updatePaymentStatus() {
@@ -793,6 +803,7 @@ function loadStaffForPaymentModal() {
                     if (typeof updateTransactionStats === 'function') {
                          updateTransactionStats(allTransactions);
                     }
+            
                 } else {
                     throw new Error(response.message || 'Failed to load transactions');
                 }
@@ -937,9 +948,22 @@ function loadStaffForPaymentModal() {
             method: 'GET',
             dataType: 'json',
             success: function(response) {
+                console.log('Full API response:', response);
+                
                 if(response.success && response.data) {
-                    populateTransactionForm(response.data);
-                    showAlert('success', 'Service report data loaded successfully');
+                    // Handle both array and object responses
+                    let transactionData;
+                    if (Array.isArray(response.data)) {
+                        console.log('Data is an array, taking first element:', response.data[0]);
+                        transactionData = response.data[0];
+                    } else {
+                        transactionData = response.data;
+                    }
+                    
+                    console.log('Transaction data to populate:', transactionData);
+                    console.log('Parts data:', transactionData.parts);
+                    
+                    populateTransactionForm(transactionData);
                 } else {
                     throw new Error(response.message || 'Failed to load service report data');
                 }
@@ -957,67 +981,107 @@ function loadStaffForPaymentModal() {
     function populateTransactionForm(data) {
         console.log('Populating transaction form with: ', data);
 
+        const totalAmount = parseFloat(data.total_amount || 0);
+
+        // Basic fields
         $('input[name="customer"]').val(data.customer_name || '');
         $('input[name="appliance"]').val(data.appliance_name || '');
         $('input[name="date_in"]').val(data.date_in || '');
-        $('input[name="status"]').val(data.status || '');
+        $('#status-field').val(data.status || '');
         $('input[name="dealer"]').val(data.dealer || '');
         $('input[name="dop"]').val(data.dop || '');
         $('input[name="date_pulled_out"]').val(data.date_pulled_out || '');
-        $('input[name="findings"]').val(data.findings || '');
+        $('#findings-field').val(data.findings || '');
         $('input[name="remarks"]').val(data.remarks || '');
 
+        // Location checkboxes
         const location = Array.isArray(data.location) ? data.location : JSON.parse(data.location || '[]');
-        $('#shop').prop('checked', location.includes('shop'));
-        $('#field').prop('checked', location.includes('field'));
-        $('#out_wty').prop('checked', location.includes('out_wty'));
-  
+        $('#shop-field').prop('checked', location.includes('shop'));
+        $('#field-field').prop('checked', location.includes('field'));
+        $('#out_wty-field').prop('checked', location.includes('out_wty'));
+
+        // Service type checkboxes
+        let serviceTypes = [];
+        if (data.service_types) {
+            serviceTypes = Array.isArray(data.service_types) ? data.service_types : JSON.parse(data.service_types || '[]');
+        } else if (data.service_type) {
+            serviceTypes = Array.isArray(data.service_type) ? data.service_type : JSON.parse(data.service_type || '[]');
+        }
+        $('#installation-field').prop('checked', serviceTypes.includes('installation'));
+        $('#repair-field').prop('checked', serviceTypes.includes('repair'));
+        $('#cleaning-field').prop('checked', serviceTypes.includes('cleaning'));
+        $('#checkup-field').prop('checked', serviceTypes.includes('checkup'));
+
+        // Dates and other fields
         $('input[name="date_repaired"]').val(data.date_repaired || '');
         $('input[name="date_delivered"]').val(data.date_delivered || '');
         $('input[name="complaint"]').val(data.complaint || '');
 
-        const serviceTypes = Array.isArray(data.service_types) ? data.service_types : JSON.parse(data.service_types || '[]');
-        $('#installation').prop('checked', serviceTypes.includes('installation'));
-        $('#repair').prop('checked', serviceTypes.includes('repair'));
-        $('#cleaning').prop('checked', serviceTypes.includes('cleaning'));
-        $('#checkup').prop('checked', serviceTypes.includes('checkup'));
-        
-        $('#labor-amount').val(parseFloat(data.labor || 0).toFixed(2));
-        $('#pullout-delivery').val(parseFloat(data.pullout_delivery || 0).toFixed(2));
-        $('#total-serviceCharge').val(parseFloat(data.service_charge || 0).toFixed(2));
-        $('input[name="total_amount"]').val(parseFloat(data.total_amount || 0).toFixed(2));
-        $('input[name="parts_charge"]').val(parseFloat(data.parts_total_charge || 0).toFixed(2));
-
+        // Staff fields
         $('input[name="receptionist"]').val(data.receptionist || '');
         $('input[name="manager"]').val(data.manager || '');
         $('input[name="technician"]').val(data.technician || '');
         $('input[name="released_by"]').val(data.released_by || '');
 
+        $('#update_report_id').val(data.report_id);
+
+        // DIRECTLY USE THE VALUES FROM DATABASE - NO RECALCULATION NEEDED
+        $('#labor-amount').val(parseFloat(data.labor || 0).toFixed(2));
+        $('#pullout-delivery').val(parseFloat(data.pullout_delivery || 0).toFixed(2));
+        $('#total-serviceCharge').val(parseFloat(data.service_charge || 0).toFixed(2));
+        $('#parts-charge').val(parseFloat(data.parts_total_charge || 0).toFixed(2));
+        // $('input[name="total_amount"]').val(parseFloat(data.total_amount || 0).toFixed(2)); 
+        $('input[name="total_amount"]').val(totalAmount.toFixed(2));
+        
+        // Populate parts (this should not affect the total amount calculation)
         populatePartsUsed(data.parts || []);
 
-        $('#update_report_id').val(data.report_id);
+        console.log('Database values used:', {
+            labor: data.labor,
+            pullout_delivery: data.pullout_delivery,
+            service_charge: data.service_charge,
+            parts_total_charge: data.parts_total_charge,
+            total_amount: data.total_amount
+        });
+
+        disableFormEditing();
     }
 
     function populatePartsUsed(parts) {
+        console.log('Populating parts with data:', parts);
+        
+        // Clear all existing parts rows except the first one
         $('.parts-row:not(:first)').remove();
+        
+        // Clear the first row
+        $('.parts-row:first').find('input[name="part_name[]"]').val('');
+        $('.parts-row:first').find('input[name="quantity[]"]').val('');
+        $('.parts-row:first').find('input[name="part_amount[]"]').val('');
 
         if(parts && parts.length > 0) {
+            console.log('Parts data received:', parts);
+            
             parts.forEach((part, index) => {
                 let $row;
-
+                
                 if(index === 0) {
                     $row = $('.parts-row:first');
                 } else {
-                    $row = addPartRow();
+                    // Create new row for additional parts
+                    $row = $('.parts-row:first').clone(true, true);
+                    $('#parts-container').append($row);
                 }
 
-                $row.find('input').eq(0).val(part.part_name || '');
-                $row.find('input').eq(1).val(part.quantity || '');
-                $row.find('input').eq(2).val(parseFloat(part.unit_price * part.quantity).toFixed(2));
+                // Populate part data
+                $row.find('input[name="part_name[]"]').val(part.part_name || '');
+                $row.find('input[name="quantity[]"]').val(part.quantity || '');
+                
+                // Just display the part amount, don't recalculate
+                const totalAmount = parseFloat(part.parts_total || 0).toFixed(2);
+                $row.find('input[name="part_amount[]"]').val(totalAmount);
             });
         } else {
-            // Clear the first row if no parts
-            $('.parts-row:first').find('input').val('');
+            console.log('No parts data found');
         }
     }
 
@@ -1049,6 +1113,191 @@ function loadStaffForPaymentModal() {
             $element.removeClass('loading');
             $element.find('.loading-overlay').remove();
         }
+    }
+
+    let isEditing = false;
+    let originalFormData = {};
+
+    $('.edit-btn').click(function() {
+        enableFormEditing();
+    });
+
+    $('.finalize-edit-btn').click(function() {
+        finalizeEdit();
+    });
+
+    function enableFormEditing() {
+        if(isEditing) return;
+
+        isEditing = true;
+        originalFormData = gatherFormData();
+
+        // Enable form fields
+        $('#transactionForm input:not([type="hidden"])').prop('readonly', false);
+        $('#transactionForm select').prop('disabled', false);
+        $('#transactionForm textarea').prop('readonly', false);
+        $('#shop-field, #field-field, #out_wty-field').prop('disabled', false);
+        $('#installation-field, #repair-field, #cleaning-field, #checkup-field').prop('disabled', false);
+
+        // Remove all calculation event listeners since we're using database values
+        $('.edit-btn').hide();
+        $('.finalize-edit-btn').show();
+
+        $('#transactionForm input, #transactionForm select, #transactionForm textarea')
+            .not('[type="hidden"]')
+            .css('background-color', '#fff');
+        
+        showAlert('info', 'You can now edit the service report. Click "Finalize Edit" to save changes.');
+    }
+
+    function disableFormEditing() {
+        isEditing = false;
+
+        // Remove event listeners
+        $('#labor-amount, #pullout-delivery').off('input');
+        $(document).off('input', 'input[name="part_amount[]"]');
+        $(document).off('input', 'input[name="quantity[]"], input[name="part_amount[]"]');
+
+        // Disable form fields
+        $('#transactionForm input:not([type="hidden"])').prop('readonly', true);
+        $('#transactionForm select').prop('disabled', true);
+        $('#transactionForm textarea').prop('readonly', true);
+        $('#shop-field, #field-field, #out_wty-field').prop('disabled', true);
+        $('#installation-field, #repair-field, #cleaning-field, #checkup-field').prop('disabled', true);
+
+        $('.edit-btn').show();
+        $('.finalize-edit-btn').hide();
+
+        $('#transactionForm input, #transactionForm select, #transactionForm textarea')
+            .not('[type="hidden"]')
+            .css('background-color', '#f8f9fa');
+    }
+
+    function finalizeEdit() {
+        if(!isEditing) return;
+
+        const updatedData = gatherFormData();
+        const reportId = $('#update_report_id').val();
+
+        if(!reportId) {
+            showAlert('danger', 'No report ID found. Cannot update');
+            return;
+        }
+
+        if(!validateEditForm(updatedData)) {
+            return;
+        }
+
+        showLoading(true, '#transactionFormModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/service_api.php?action=update&id=' + reportId,
+            method: 'PUT',
+            dataType: 'json',
+            contentType: 'application/json',
+            data: JSON.stringify(updatedData),
+            success: function(response) {
+                if(response.success) {
+                    showAlert('success', 'Service report updated successfully');
+                    disableFormEditing();
+                    loadTransactionData($('#update_transaction_id').val());
+                } else {
+                    throw new Error(response.message || 'Failed to update service report');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error updating service report: ', error);
+                showAlert('danger', 'Failed to update service report: ' + (xhr.responseJSON.message || error));
+                populateFormData(originalFormData);
+            },
+            complete: function() {
+                showLoading(false, '#transactionFormModal .modal-body');
+            }
+        });
+    }
+
+    function gatherFormData() {
+        const formatDateForPHP = (dateStr) => {
+            if(!dateStr) return null;
+            return new Date(dateStr).toISOString().split('T')[0];
+        };
+
+        const formData = {
+            customer_name: $('#customer-field').val(),
+            appliance_name: $('#appliance-field').val(),
+            date_in: formatDateForPHP($('#date-in-field').val()),
+            status: $('#status-field').val(),
+            dealer: $('input[name="dealer"]').val(),
+            dop: formatDateForPHP($('input[name="dop"]').val()),
+            date_pulled_out: formatDateForPHP($('input[name="date_pulled_out"]').val()),
+            findings: $('#findings-field').val(),
+            remarks: $('input[name="remarks"]').val(),
+            location: [],
+
+            service_types: [],
+            date_repaired: formatDateForPHP($('input[name="date_repaired"]').val()),
+            date_delivered: formatDateForPHP($('input[name="date_delivered"]').val()),
+            complaint: $('input[name="complaint"]').val(),
+            labor: parseFloat($('#labor-amount').val()) || 0,
+            pullout_delivery: parseFloat($('#pullout-delivery').val()) || 0,
+            service_charge: parseFloat($('#total-serviceCharge').val()) || 0,
+            parts_total_charge: parseFloat($('#parts-charge').val()) || 0,
+            total_amount: parseFloat($('input[name="total_amount"]').val()) || 0,
+            receptionist: $('input[name="receptionist"]').val(),
+            manager: $('input[name="manager"]').val(),
+            technician: $('input[name="technician"]').val(),
+            released_by: $('input[name="released_by"]').val(),
+
+            parts: []
+        };
+
+        // Capture location checkboxes
+        if($('#shop-field').is(':checked')) formData.location.push('shop');
+        if($('#field-field').is(':checked')) formData.location.push('field');
+        if($('#out_wty-field').is(':checked')) formData.location.push('out_wty');
+
+        // Capture service type checkboxes
+        if($('#installation-field').is(':checked')) formData.service_types.push('installation');
+        if($('#repair-field').is(':checked')) formData.service_types.push('repair');
+        if($('#cleaning-field').is(':checked')) formData.service_types.push('cleaning');
+        if($('#checkup-field').is(':checked')) formData.service_types.push('checkup');
+
+        // Capture parts data
+        $('.parts-row').each(function() {
+            const partName = $(this).find('input[name="part_name[]"]').val();
+            const quantity = parseFloat($(this).find('input[name="quantity[]"]').val()) || 0;
+            const totalPrice = parseFloat($(this).find('input[name="part_amount[]"]').val()) || 0;
+            const unitPrice = quantity > 0 ? totalPrice / quantity : 0;
+
+            if(partName && quantity > 0) {
+                formData.parts.push({
+                    part_name: partName,
+                    quantity: quantity,
+                    unit_price: unitPrice,
+                    parts_total: totalPrice
+                });
+            }
+        });
+
+        return formData;
+    }
+
+    function validateEditForm(data) {
+        if(!data.customer_name) {
+            showAlert('danger', 'Customer name is required');
+        }
+        if(!data.appliance_name) {
+            showAlert('danger', 'Appliancem is required');
+        }
+        if (!data.date_in) {
+        showAlert('danger', 'Date in is required');
+        return false;
+        }
+        if (!data.status) {
+            showAlert('danger', 'Status is required');
+            return false;
+        }
+        return true;
     }
 </script>
 </body>

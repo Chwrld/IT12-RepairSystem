@@ -6,6 +6,7 @@ class transactionsHandlers {
     private $service_detail_table = "service_details";
     private $staff_table = "staffs";
     private $transaction_table = "transactions";
+    private $parts_used_table = "parts_used";
 
     public function __construct($db) {
         if(!$db instanceof mysqli) {
@@ -30,7 +31,7 @@ class transactionsHandlers {
                     t.report_id,
                     sr.customer_name,
                     sr.appliance_name,
-                    t.total_amount,
+                    sd.total_amount,
                     t.payment_status,
                     t.payment_date,
                     t.received_by,
@@ -46,6 +47,7 @@ class transactionsHandlers {
 
             $transactions = [];
             while($row = $result->fetch_assoc()) {
+                $row['total_amount'] = floatval($row['total_amount'] ?? 0);
                 $transactions[] = $row;
             }
 
@@ -63,7 +65,6 @@ class transactionsHandlers {
                 SELECT 
                     t.transaction_id as id,
                     t.report_id,
-                    t.total_amount,
                     t.payment_status,
                     t.payment_date,
                     t.received_by,
@@ -83,7 +84,8 @@ class transactionsHandlers {
                     sd.complaint, 
                     sd.labor, 
                     sd.pullout_delivery,
-                    sd.parts_total_charge, 
+                    sd.parts_total_charge,
+                    sd.total_amount, 
                     sd.receptionist, 
                     sd.manager, 
                     sd.technician, 
@@ -107,13 +109,34 @@ class transactionsHandlers {
                 return $this->formatResponse(false, null, 'Transaction not found');
             }
 
+            // ADD THIS PART: Fetch parts data from parts_used table
+            $partsStmt = $this->conn->prepare("
+                SELECT part_name, quantity, unit_price 
+                FROM {$this->parts_used_table} 
+                WHERE report_id = ?
+            ");
+            $partsStmt->bind_param("i", $transaction['report_id']);
+            $partsStmt->execute();
+            $partsResult = $partsStmt->get_result();
+            
+            $parts = [];
+            while($part = $partsResult->fetch_assoc()) {
+                $parts[] = $part;
+            }
+            $transaction['parts'] = $parts;
+
             $transaction['location'] = !empty($transaction['location']) ? json_decode($transaction['location'], true) : [];
             $transaction['service_types'] = !empty($transaction['service_types']) ? json_decode($transaction['service_types'], true) : [];
+
+            $transaction['total_amount'] = !empty($transaction['total_amount']) ? 
+            floatval($transaction['total_amount']) : 
+            (!empty($transaction['transaction_total_amount']) ? 
+                floatval($transaction['transaction_total_amount']) : 0);
 
             return $this->formatResponse(true, $transaction, 'Transaction loaded successfully');
 
         } catch (Exception $e){ 
-            error_log("TransactionHanlder Error: " . $e->getMessage());
+            error_log("TransactionHandler Error: " . $e->getMessage());
             return $this->formatResponse(false, null, 'Failed to load transaction: ' . $e->getMessage());
         }
     }
