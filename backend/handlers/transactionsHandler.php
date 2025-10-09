@@ -38,6 +38,7 @@ class transactionsHandlers {
                     s.full_name as received_by_name
                 FROM {$this->transaction_table} t
                 LEFT JOIN {$this->service_report_table} sr ON t.report_id = sr.report_id
+                LEFT JOIN {$this->service_detail_table} sd ON t.report_id = sd.report_id
                 LEFT JOIN {$this->staff_table} s ON t.received_by = s.staff_id
                 ORDER BY t.payment_date DESC, t.transaction_id DESC
             ");
@@ -79,6 +80,7 @@ class transactionsHandlers {
                     sr.remarks, 
                     sr.location,
                     sd.service_types,
+                    sd.service_charge,
                     sd.date_repaired, 
                     sd.date_delivered, 
                     sd.complaint, 

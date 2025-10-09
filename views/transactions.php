@@ -528,10 +528,10 @@ $userSession = $auth->requireAuth('admin');
                                     </div>
                                     <div class="row mb-2">
                                         <div class="col-md-8 pe-1">
-                                            <label>Total Amount</label>
+                                            <label>Total Service Charge</label>
                                             <div class="input-group mb-0">
                                                 <span class="input-group-text">₱</span>
-                                                <input type="text" class="form-control" name="total_amount" readonly>
+                                                <input type="text" class="form-control" id="total-serviceCharge-display" readonly>
                                             </div>
                                         </div>
                                         <div class="col-md-4 ps-1">
@@ -541,12 +541,21 @@ $userSession = $auth->requireAuth('admin');
                                     </div>
                                     <div class="row mb-2">
                                         <div class="col-md-8 pe-1">
-                                            <label>Complaint</label>
-                                            <input type="text" class="form-control" name="complaint" readonly>
+                                            <label>Total Amount</label>
+                                            <div class="input-group mb-0">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="text" class="form-control" name="total_amount" readonly>
+                                            </div>
                                         </div>
                                         <div class="col-md-4 ps-1">
                                             <label>Date Delivered</label>
                                             <input type="text" class="form-control" name="date_delivered" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-12">
+                                            <label>Complaint</label>
+                                            <input type="text" class="form-control" name="complaint" readonly>
                                         </div>
                                     </div>
                                     <div class="row mt-3 mb-1">
@@ -621,7 +630,8 @@ $userSession = $auth->requireAuth('admin');
             $('#sidebar,.body-overlay').toggleClass('show-nav');
         });
 
-        // Load transactions on page load
+        // Load service prices and transactions on page load
+        loadServicePrices();
         loadTransactions();
         loadStaffForPaymentModal();
 
@@ -1026,17 +1036,22 @@ $userSession = $auth->requireAuth('admin');
         $('#update_report_id').val(data.report_id);
 
         // DIRECTLY USE THE VALUES FROM DATABASE - NO RECALCULATION NEEDED
+        // These values were already calculated when the service report was created
         $('#labor-amount').val(parseFloat(data.labor || 0).toFixed(2));
         $('#pullout-delivery').val(parseFloat(data.pullout_delivery || 0).toFixed(2));
         $('#total-serviceCharge').val(parseFloat(data.service_charge || 0).toFixed(2));
         $('#parts-charge').val(parseFloat(data.parts_total_charge || 0).toFixed(2));
-        // $('input[name="total_amount"]').val(parseFloat(data.total_amount || 0).toFixed(2)); 
-        $('input[name="total_amount"]').val(totalAmount.toFixed(2));
+        
+        // Display the exact total amount from the database
+        $('input[name="total_amount"]').val(parseFloat(data.total_amount || 0).toFixed(2));
+        
+        // Display the service charge in the Total Service Charge field (same as service report)
+        $('#total-serviceCharge-display').val(parseFloat(data.service_charge || 0).toFixed(2));
         
         // Populate parts (this should not affect the total amount calculation)
         populatePartsUsed(data.parts || []);
 
-        console.log('Database values used:', {
+        console.log('Database values used (no recalculation):', {
             labor: data.labor,
             pullout_delivery: data.pullout_delivery,
             service_charge: data.service_charge,
@@ -1076,9 +1091,20 @@ $userSession = $auth->requireAuth('admin');
                 $row.find('input[name="part_name[]"]').val(part.part_name || '');
                 $row.find('input[name="quantity[]"]').val(part.quantity || '');
                 
-                // Just display the part amount, don't recalculate
-                const totalAmount = parseFloat(part.parts_total || 0).toFixed(2);
+                // Calculate the total amount for this part (quantity * unit_price)
+                const quantity = parseFloat(part.quantity || 0);
+                const unitPrice = parseFloat(part.unit_price || 0);
+                const totalAmount = (quantity * unitPrice).toFixed(2);
+                
                 $row.find('input[name="part_amount[]"]').val(totalAmount);
+                
+                console.log(`Part ${index + 1}:`, {
+                    name: part.part_name,
+                    quantity: quantity,
+                    unitPrice: unitPrice,
+                    totalAmount: totalAmount,
+                    rawData: part
+                });
             });
         } else {
             console.log('No parts data found');
@@ -1280,6 +1306,95 @@ $userSession = $auth->requireAuth('admin');
         });
 
         return formData;
+    }
+
+    // Service prices for calculation
+    let servicePrices = {};
+
+    // Load service prices from API
+    async function loadServicePrices() {
+        try {
+            const response = await $.ajax({
+                url: '../backend/api/service_price_api.php?action=getAll',
+                type: 'GET',
+                dataType: 'json'
+            });
+
+            if(response && response.success) {
+                servicePrices = response.data;
+                console.log('Loaded service prices: ', servicePrices);
+            } else {
+                // fallback to default prices 
+                servicePrices = {
+                    installation: 500,
+                    repair: 300,
+                    cleaning: 200,
+                    checkup: 150
+                };
+                console.warn('Using fallback service prices');
+            }
+
+        } catch (error) {
+            console.error('Failed to load service prices: ', error);
+
+            // fallback to default prices 
+            servicePrices = {
+                installation: 500,
+                repair: 300,
+                cleaning: 200,
+                checkup: 150
+            };
+            console.warn('Using fallback service prices');
+        }
+    }
+
+    function calculateTransactionTotal() {
+        const laborCharge = parseFloat($('#labor-amount').val()) || 0;
+        const deliveryCharge = parseFloat($('#pullout-delivery').val()) || 0;
+        const partsTotal = parseFloat($('#parts-charge').val()) || 0;
+
+        // Calculate service charge from selected service types
+        const serviceCharge = calculateServiceCharge();
+
+        // Total Service Charge = Only service charge from checkboxes
+        const totalServiceCharge = serviceCharge.toFixed(2);
+
+        // Calculate grand total (labor + delivery + service charge + parts)
+        const grandTotal = (
+            parseFloat(laborCharge.toFixed(2)) +
+            parseFloat(deliveryCharge.toFixed(2)) +
+            parseFloat(serviceCharge.toFixed(2)) +
+            parseFloat(partsTotal.toFixed(2))
+        ).toFixed(2);
+
+        // Update the total service charge field
+        $('#total-serviceCharge-display').val(totalServiceCharge);
+        
+        // Update the total amount field (grand total)
+        $('input[name="total_amount"]').val(grandTotal);
+        
+        // Update the total field in charged details section to match total amount
+        $('#total-serviceCharge').val(grandTotal);
+        
+        console.log('Calculated totals:', {
+            labor: laborCharge,
+            delivery: deliveryCharge,
+            service: serviceCharge,
+            totalServiceCharge: totalServiceCharge,
+            parts: partsTotal,
+            grandTotal: grandTotal
+        });
+    }
+
+    function calculateServiceCharge() {
+        let total = 0;
+
+        if ($('#installation-field').is(':checked')) total += servicePrices.installation;
+        if ($('#repair-field').is(':checked')) total += servicePrices.repair;
+        if ($('#cleaning-field').is(':checked')) total += servicePrices.cleaning;
+        if ($('#checkup-field').is(':checked')) total += servicePrices.checkup;
+
+        return parseFloat(total.toFixed(2));
     }
 
     function validateEditForm(data) {
