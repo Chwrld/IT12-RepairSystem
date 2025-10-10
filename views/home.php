@@ -13,7 +13,7 @@ require_once __DIR__ . '/../backend/handlers/staffsHandler.php';
 require_once __DIR__ . '/../backend/handlers/transactionHandler.php';
 
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('both');
+$userSession = $auth->requireAuth('admin');
 
 // Initialize variables with default values
 $totalCustomers = 0;

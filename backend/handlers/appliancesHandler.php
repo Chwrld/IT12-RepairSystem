@@ -20,7 +20,7 @@ class ApplianceHandler {
     }
 
     public function getAppliancesByCustomerId($customerId) {
-        $query = "SELECT * FROM " . $this->table_name . " WHERE CustomerID = ?";
+        $query = "SELECT * FROM " . $this->table_name . " WHERE customer_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("i", $customerId);
         $stmt->execute();
@@ -35,14 +35,14 @@ class ApplianceHandler {
 
     public function addAppliance($customerId, $brand, $product, $modelNo, $serialNo, $dateIn, $warrantyEnd, $category, $status) {
         $query = "INSERT INTO " . $this->table_name . " 
-                  (CustomerID, Brand, Product, Model_No, Serial_No, Warranty_end, Category, Status, Date_in) 
+                  (customer_id, brand, product, model_no, serial_no, date_in, warranty_end, category, status) 
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param(
             "issssssss", 
             $customerId, $brand, $product, $modelNo, 
-            $serialNo, $warrantyEnd, $category, $status, $dateIn
+            $serialNo, $dateIn, $warrantyEnd, $category, $status
         );
         
         if ($stmt->execute()) {
@@ -53,24 +53,25 @@ class ApplianceHandler {
 
     public function updateAppliance($applianceId, $brand, $product, $modelNo, $serialNo, $dateIn, $warrantyEnd, $category, $status) {
         $query = "UPDATE " . $this->table_name . " 
-                  SET Brand = ?, Product = ?, Model_No = ?, 
-                      Serial_No = ?, Warranty_end = ?, 
-                      Category = ?, Status = ?, Date_in = ?
-                  WHERE ApplianceID = ?";
+                  SET brand = ?, product = ?, model_no = ?, 
+                      serial_no = ?, warranty_end = ?, 
+                      category = ?, status = ?, date_in = ?
+                  WHERE appliance_id = ?";
         
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param(
             "ssssssssi",
-            $brand, $product, $modelNo, $serialNo, 
-            $warrantyEnd, $category, $status, $dateIn, $applianceId
+            $brand, $product, $modelNo, $serialNo, $dateIn,
+            $warrantyEnd, $category, $status, $applianceId
         );
         return $stmt->execute();
     }
 
     public function deleteAppliance($applianceId) {
-        $query = "DELETE FROM " . $this->table_name . " WHERE ApplianceID = ?";
+        $query = "DELETE FROM " . $this->table_name . " WHERE appliance_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("i", $applianceId);
         return $stmt->execute();
     }
 }
+?>

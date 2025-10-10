@@ -3,8 +3,9 @@ require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('both');
+$userSession = $auth->requireAuth('admin');
 ?>
+
 <!doctype html>
 <html lang="en">
 
@@ -184,7 +185,19 @@ $userSession = $auth->requireAuth('both');
                 font-weight: bold;
             }
         }
-        
+
+        /* Ensure all form elements are readonly by default */
+        #transactionForm input,
+        #transactionForm select,
+        #transactionForm textarea {
+            background-color: #f8f9fa;
+        }
+
+        #transactionForm input:not([readonly]),
+        #transactionForm select:not([readonly]),
+        #transactionForm textarea:not([readonly]) {
+            background-color: #ffffff;
+        }
         .status-badge {
             display: inline-block;
             padding: 0.25em 1em;
@@ -301,60 +314,7 @@ $userSession = $auth->requireAuth('both');
                                             </tr>
                                         </thead>
                                         <tbody id="transactionsTableBody">
-                                            <!-- Sample Data Row 1 -->
-                                            <tr>
-                                                <td>2001</td>
-                                                <td>Jun Antoni Reus Indino</td>
-                                                <td>Samsung Washing Machine</td>
-                                                <td>₱2,000.00</td>
-                                                <td><span class="status-badge status-paid">Paid</span></td>
-                                                <td>2024-07-01</td>
-                                                <td>Ren Indino</td>
-                                                <td class="no-print">
-                                                    <a href="#" class="update-payment" data-id="2001" data-toggle="modal" data-target="#updatePaymentModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
-                                                    </a>
-                                                    <a href="#" class="view-transaction" data-toggle="modal" data-target="#transactionFormModal" data-id="2001">
-                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <!-- Sample Data Row 2 -->
-                                            <tr>
-                                                <td>2002</td>
-                                                <td>Louise Juliet Henson</td>
-                                                <td>LG Refrigerator</td>
-                                                <td>₱3,500.00</td>
-                                                <td><span class="status-badge status-pending">Paid</span></td>
-                                                <td>2020-06-05</td>
-                                                <td>Era Dumangcas</td>
-                                                <td class="no-print">
-                                                    <a href="#" class="update-payment" data-id="2002" data-toggle="modal" data-target="#updatePaymentModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
-                                                    </a>
-                                                    <a href="#" class="view-transaction" data-id="2002">
-                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <!-- Sample Data Row 3 -->
-                                            <tr>
-                                                <td>2003</td>
-                                                <td>Ren ren Indino</td>
-                                                <td>Panasonic Air Conditioner</td>
-                                                <td>₱2,700.00</td>
-                                                <td><span class="status-badge status-paid">Paid</span></td>
-                                                <td>2024-07-02</td>
-                                                <td>Ren Indino</td>
-                                                <td class="no-print">
-                                                    <a href="#" class="update-payment" data-id="2003" data-toggle="modal" data-target="#updatePaymentModal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
-                                                    </a>
-                                                    <a href="#" class="view-transaction" data-id="2003">
-                                                        <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
-                                                    </a>
-                                                </td>
-                                            </tr>
+                                            <!-- Transactions will be loaded dynamically -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -398,7 +358,7 @@ $userSession = $auth->requireAuth('both');
             <div class="modal fade" id="updatePaymentModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form>
+                        <form id="updatePaymentForm">
                             <div class="modal-header">
                                 <h4 class="modal-title">Update Payment Status</h4>
                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -416,8 +376,7 @@ $userSession = $auth->requireAuth('both');
                                     <label>Received By</label>
                                     <select name="received_by" class="form-control" required>
                                         <option value="">Select Staff</option>
-                                        <option value="1">Era Dumangcas</option>
-                                        <option value="2">Ren Indino</option>
+                                        <!-- Staff options will be populated dynamically -->
                                     </select>
                                 </div>
                             </div>
@@ -433,55 +392,68 @@ $userSession = $auth->requireAuth('both');
             <!-- Transaction Form Modal -->
             <div class="modal fade" id="transactionFormModal" tabindex="-1" role="dialog" aria-labelledby="transactionFormModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-xxl" role="document">
-                    <div class="modal-content print-section">
+                    <div class="modal-content print-section">                   
                         <div class="modal-header bg-light d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #ccc;">
                             <div class="d-flex align-items-center w-100">
                                 <h5 class="modal-title mb-0" id="transactionFormModalLabel">Transaction Form</h5>
                             </div>
-                            <button type="button" class="btn btn-light border mr-2 no-print print-btn" style="font-weight: 500;">
-                                <i class="material-icons align-middle">print</i> Print
-                            </button>
+                            <div class="d-flex align-items-center no-print">
+                                <button type="button" class="btn btn-warning border mr-2 no-print edit-btn" style="font-weight: 500;">
+                                    <i class="material-icons align-middle">edit</i> Edit Report
+                                </button>
+                                <button type="button" class="btn btn-light border mr-2 no-print print-btn" style="font-weight: 500;">
+                                    <i class="material-icons align-middle">print</i> Print
+                                </button>
+                                <button type="button" class="btn btn-success border mr-2 no-print finalize-edit-btn" style="font-weight: 500; display: none;">
+                                    <i class="material-icons align-middle">save</i> Finalize Edit
+                                </button>
+                            </div>
                             <button type="button" class="close no-print" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
                         <div class="modal-body">
-                            <form>
+                            <form id="transactionForm">
+                            <input type="hidden" name="report_id" id="update_report_id">
                                 <div class="container-fluid">
                                     <div class="row mb-2">
                                         <div class="col-md-3">
                                             <label>Customer</label>
-                                            <input type="text" class="form-control" value="Jun Antoni Reus Indino" readonly>
+                                            <input type="text" class="form-control" name="customer" id="customer-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Appliance</label>
-                                            <input type="text" class="form-control" value="Samsung Washing Machine" readonly>
+                                            <input type="text" class="form-control" name="appliance" id="appliance-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Date In</label>
-                                            <input type="text" class="form-control" value="06/21/2025" readonly>
+                                            <input type="text" class="form-control" name="date_in" id="date-in-field" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Status</label>
-                                            <input type="text" class="form-control" value="Completed" readonly>
+                                            <!-- <input type="text" class="form-control" name="status" readonly>  -->
+                                             <select name="status" id="status-field" class="form-control" readonly>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Completed">Completed</option>
+                                             </select>
                                         </div>
                                     </div>
                                     <div class="row mb-2">
                                         <div class="col-md-3">
                                             <label>Dealer</label>
-                                            <input type="text" class="form-control" value="Imperial Appliance" readonly>
+                                            <input type="text" class="form-control" name="dealer" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Date</label>
-                                            <input type="text" class="form-control" value="03/23/2022" readonly>
+                                            <input type="text" class="form-control" name="dop" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Date Pulled - Out</label>
-                                            <input type="text" class="form-control" value="07/01/2025" readonly>
+                                            <input type="text" class="form-control" name="date_pulled_out" readonly>
                                         </div>
                                         <div class="col-md-3">
                                             <label>Service Type</label>
-                                            <input type="text" class="form-control" value="Repair" readonly>
+                                            <input type="text" class="form-control" name="service_type" readonly>
                                         </div>
                                     </div>
                                     
@@ -494,15 +466,15 @@ $userSession = $auth->requireAuth('both');
                                             <div class="text-center">Out WTY</div>
                                         </div>
                                         <div class="findings-row">
-                                            <input type="text" class="form-control" value="leaking water and draining problems" readonly>
+                                            <input type="text" class="form-control" name="findings" id="findings-field" readonly>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" checked disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="shop" id="shop-field" disabled>
                                             </div>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="field" id="field-field" disabled>
                                             </div>
                                             <div class="checkbox-container">
-                                                <input class="findings-checkbox" type="checkbox" disabled>
+                                                <input class="findings-checkbox" type="checkbox" name="out_wty" id="out_wty-field" disabled>
                                             </div>
                                         </div>
                                     </div>
@@ -510,7 +482,7 @@ $userSession = $auth->requireAuth('both');
                                     <div class="row mb-2">
                                         <div class="col-md-9">
                                             <label>Remarks</label>
-                                            <input type="text" class="form-control" value="" readonly>
+                                            <input type="text" class="form-control" name="remarks" readonly>
                                         </div>
                                     </div>
                                     <div class="row mb-1 mt-3">
@@ -518,49 +490,53 @@ $userSession = $auth->requireAuth('both');
                                             <h5 class="fw-bold mb-1">Part Used</h5>
                                         </div>
                                     </div>
-                                    <!-- Multiple Parts Used Example -->
-                                    <div class="row mb-2 align-items-center g-2 parts-row">
-                                        <div class="col-md-3 pe-1">
-                                            <input type="text" class="form-control" value="Drain Pump hose" readonly>
-                                        </div>
-                                        <div class="col-md-2 px-1">
-                                            <input type="text" class="form-control" value="1" readonly>
-                                        </div>
-                                        <div class="col-md-2 px-1">
-                                            <input type="text" class="form-control" value="1200" readonly>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center g-2 parts-row">
-                                        <div class="col-md-3 pe-1">
-                                            <input type="text" class="form-control" value="Water Inlet Valve" readonly>
-                                        </div>  
-                                        <div class="col-md-2 px-1">
-                                            <input type="text" class="form-control" value="2" readonly>
-                                        </div>
-                                        <div class="col-md-2 px-1">
-                                            <input type="text" class="form-control" value="500" readonly>
+                                    <!-- Parts Used Container -->
+                                    <div id="parts-container">
+                                        <div class="row mb-2 align-items-center g-2 parts-row">
+                                            <div class="col-md-3 pe-1">
+                                                <input type="text" class="form-control" name="part_name[]" readonly>
+                                            </div>
+                                            <div class="col-md-2 px-1">
+                                                <input type="text" class="form-control" name="quantity[]" readonly>
+                                            </div>
+                                            <div class="col-md-2 px-1">
+                                                <input type="text" class="form-control" name="part_amount[]" readonly>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row mb-3">
                                         <div class="col-md-12">
                                             <div class="d-flex flex-row" style="gap: 2rem;">
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="installation" disabled>
-                                                    <label class="form-check-label" for="installation">Installation</label>
+                                                    <input class="form-check-input" type="checkbox" name="installation" id="installation-field" disabled>
+                                                    <label class="form-check-label" for="installation-field">Installation</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="repair" checked disabled>
-                                                    <label class="form-check-label" for="repair">Repair</label>
+                                                    <input class="form-check-input" type="checkbox" name="repair" id="repair-field" disabled>
+                                                    <label class="form-check-label" for="repair-field">Repair</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="cleaning" disabled>
-                                                    <label class="form-check-label" for="cleaning">Cleaning</label>
+                                                    <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning-field" disabled>
+                                                    <label class="form-check-label" for="cleaning-field">Cleaning</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="checkup" disabled>
-                                                    <label class="form-check-label" for="checkup">Check-Up</label>
+                                                    <input class="form-check-input" type="checkbox" name="checkup"id="checkup-field" disabled>
+                                                    <label class="form-check-label" for="checkup-field">Check-Up</label>
                                                 </div>
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-8 pe-1">
+                                            <label>Total Service Charge</label>
+                                            <div class="input-group mb-0">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="text" class="form-control" id="total-serviceCharge-display" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 ps-1">
+                                            <label>Date Repaired</label>
+                                            <input type="text" class="form-control" name="date_repaired" readonly>
                                         </div>
                                     </div>
                                     <div class="row mb-2">
@@ -568,22 +544,18 @@ $userSession = $auth->requireAuth('both');
                                             <label>Total Amount</label>
                                             <div class="input-group mb-0">
                                                 <span class="input-group-text">₱</span>
-                                                <input type="text" class="form-control" value="2,000" readonly>
+                                                <input type="text" class="form-control" name="total_amount" readonly>
                                             </div>
                                         </div>
                                         <div class="col-md-4 ps-1">
-                                            <label>Date Repaired</label>
-                                            <input type="text" class="form-control" value="06/29/2025" readonly>
+                                            <label>Date Delivered</label>
+                                            <input type="text" class="form-control" name="date_delivered" readonly>
                                         </div>
                                     </div>
                                     <div class="row mb-2">
-                                        <div class="col-md-8 pe-1">
+                                        <div class="col-md-12">
                                             <label>Complaint</label>
-                                            <input type="text" class="form-control" value="washing machine's leaking water and draining problems" readonly>
-                                        </div>
-                                        <div class="col-md-4 ps-1">
-                                            <label>Date Delivered</label>
-                                            <input type="text" class="form-control" value="07/01/2025" readonly>
+                                            <input type="text" class="form-control" name="complaint" readonly>
                                         </div>
                                     </div>
                                     <div class="row mt-3 mb-1">
@@ -593,35 +565,43 @@ $userSession = $auth->requireAuth('both');
                                     </div>
                                     <div class="row mb-2 align-items-end">
                                         <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                            <span class="input-group-text">₱</span>
                                             <label class="mb-1">Labor:</label>
-                                            <input type="text" class="form-control" value="800" readonly>
+                                            <input type="text" class="form-control" id="labor-amount" step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <span class="input-group-text">₱</span>
                                             <label class="mb-1">Pull-Out Delivery:</label>
-                                            <input type="text" class="form-control" value="" readonly>
+                                            <input type="text" class="form-control" id="pullout-delivery"  step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <span class="input-group-text">₱</span>
                                             <label class="mb-1">Total:</label>
-                                            <input type="text" class="form-control" value="2,000" readonly>
+                                            <input type="text" class="form-control" id="total-serviceCharge"  step="1" min="0" readonly>
                                         </div>
                                         <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                            <span class="input-group-text">₱</span>
                                             <label class="mb-1">Parts Charge:</label>
-                                            <input type="text" class="form-control" value="1,200" readonly>
+                                            <input type="text" class="form-control" name="parts_charge"  id="parts-charge" step="1" min="0" readonly>
                                         </div>
                                     </div>
                                     <div class="row mb-4"></div>
                                     <div class="row mb-2">
                                         <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
-                                            <input type="text" class="form-control" value="Ren Indino" readonly>
+                                            <label class="mb-1">Receptionist:</label>
+                                            <input type="text" class="form-control" name="receptionist" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
-                                            <input type="text" class="form-control" value="Supervisor" readonly>
+                                            <label class="mb-1">Manager:</label>
+                                            <input type="text" class="form-control" name="manager" readonly>
                                         </div>
                                         <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
-                                            <input type="text" class="form-control" value="Era Dumangcas" readonly>
+                                            <label class="mb-1">Technician:</label>
+                                            <input type="text" class="form-control" name="technician" readonly>
                                         </div>
                                         <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
-                                            <input type="text" class="form-control" value="Ren Indino" readonly>
+                                            <label class="mb-1">Released By:</label>
+                                            <input type="text" class="form-control" name="released_by" readonly>
                                         </div>
                                     </div>
                                 </div>
@@ -638,188 +618,834 @@ $userSession = $auth->requireAuth('both');
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
-
     <script type="text/javascript">
-        $(document).ready(function() {
-            // Toggle sidebar
-            $(".xp-menubar").on('click', function() {
-                $('#sidebar').toggleClass('active');
-                $('#content').toggleClass('active');
-            });
+    $(document).ready(function() {
+        // Toggle sidebar
+        $(".xp-menubar").on('click', function() {
+            $('#sidebar').toggleClass('active');
+            $('#content').toggleClass('active');
+        });
 
-            $(".xp-menubar,.body-overlay").on('click', function() {
-                $('#sidebar,.body-overlay').toggleClass('show-nav');
-            });
+        $(".xp-menubar,.body-overlay").on('click', function() {
+            $('#sidebar,.body-overlay').toggleClass('show-nav');
+        });
 
-            // Set transaction ID for payment update
-            $('.update-payment').click(function() {
-                $('#update_transaction_id').val($(this).data('id'));
-            });
+        // Load service prices and transactions on page load
+        loadServicePrices();
+        loadTransactions();
+        loadStaffForPaymentModal();
 
-            // Show 'No Transaction Found' if table is empty
-            var tbody = $(".table tbody");
-            if (tbody.children('tr').length === 0) {
-                tbody.append('<tr><td colspan="8" class="text-center">No Transaction Found</td></tr>');
-            }
-            
-            // Print for transaction form
-            $('.print-btn').click(function() {
-                window.print();
-            });
-            
-            // Print for transaction list
-            $('.print-transactions-btn').click(function() {
-                prepareTransactionListPrint();
-                window.print();
-            });
-            
-            // Prepare transaction list for printing
-            function prepareTransactionListPrint() {
-                // Set current date
-                const now = new Date();
-                $('#print-date').text(now.toLocaleDateString() + ' ' + now.toLocaleTimeString());
+        // Set transaction ID for payment update
+        $('.update-payment').click(function() {
+            $('#update_transaction_id').val($(this).data('id'));
+        });
+
+        $('.view-transaction').click(function() {
+            const transactionId = $(this).data('id');
+            loadTransactionData(transactionId);
+        })
+
+        // Show 'No Transaction Found' if table is empty
+        var tbody = $(".table tbody");
+        if (tbody.children('tr').length === 0) {
+            tbody.append('<tr><td colspan="8" class="text-center">No Transaction Found</td></tr>');
+        }
+        
+        // Print for transaction form
+        $('.print-btn').click(function() {
+            window.print();
+        });
+        
+        // Print for transaction list
+        $('.print-transactions-btn').click(function() {
+            prepareTransactionListPrint();
+            window.print();
+        });
+
+        // Update payment form submission
+        $('#updatePaymentForm').submit(function(e) {
+            e.preventDefault();
+            updatePaymentStatus();
+        });
+    });
+
+    // Global variables
+    let allTransactions = [];
+
+  
+// Load staff for payment modal - fixed version
+    function loadStaffForPaymentModal() {
+        $.ajax({
+            url: '../backend/api/staff_api.php?action=getStaffsByRole',
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                console.log('Staff API Response:', response);
                 
-                // Copy all transactions to print table
-                const $printBody = $('#transactionsPrintTableBody');
-                $printBody.empty();
+                const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
+                $staffSelect.empty().append('<option value="">Select Staff</option>');
                 
-                // Get all current transactions from the main table
-                $('#transactionsTableBody tr').each(function() {
-                    const $row = $(this);
-                    const cells = $row.find('td');
-                    
-                    if (cells.length > 0) {
-                        const printRow = `
-                            <tr>
-                                <td>${$(cells[0]).text()}</td>
-                                <td>${$(cells[1]).text()}</td>
-                                <td>${$(cells[2]).text()}</td>
-                                <td>${$(cells[3]).text()}</td>
-                                <td>${$(cells[4]).text()}</td>
-                                <td>${$(cells[5]).text()}</td>
-                                <td>${$(cells[6]).text()}</td>
-                            </tr>
-                        `;
-                        $printBody.append(printRow);
-                    }
-                });
-            }
-            
-            // Sorting and Filtering functionality
-            let allTransactions = [
-                {
-                    id: 2001,
-                    customer: "Jun Antoni Reus Indino",
-                    appliance: "Samsung Washing Machine",
-                    totalAmount: 2000,
-                    paymentStatus: "Paid",
-                    paymentDate: "2024-07-01",
-                    receivedBy: "Ren Indino"
-                },
-                {
-                    id: 2002,
-                    customer: "Louise Juliet Henson",
-                    appliance: "LG Refrigerator",
-                    totalAmount: 3500,
-                    paymentStatus: "Pending",
-                    paymentDate: "2020-06-05",
-                    receivedBy: "Era Dumangcas"
-                },
-                {
-                    id: 2003,
-                    customer: "Ren ren Indino",
-                    appliance: "Panasonic Air Conditioner",
-                    totalAmount: 2700,
-                    paymentStatus: "Paid",
-                    paymentDate: "2024-07-02",
-                    receivedBy: "Ren Indino"
-                }
-            ];
-            
-            // Apply sorting and filtering
-            function applySortingAndFiltering() {
-                let filteredTransactions = [...allTransactions];
-                
-                // Apply filter
-                const filterValue = $('#filterBy').val();
-                if (filterValue !== 'all') {
-                    filteredTransactions = filteredTransactions.filter(transaction => 
-                        transaction.paymentStatus === filterValue
-                    );
-                }
-                
-                // Apply sorting
-                const dateSortValue = $('#dateSort').val();
-                const amountSortValue = $('#amountSort').val();
-                
-                // Date sorting
-                if (dateSortValue === 'latest') {
-                    filteredTransactions.sort((a, b) => new Date(b.paymentDate) - new Date(a.paymentDate));
-                } else if (dateSortValue === 'oldest') {
-                    filteredTransactions.sort((a, b) => new Date(a.paymentDate) - new Date(b.paymentDate));
-                }
-                
-                // Amount sorting
-                if (amountSortValue === 'highest') {
-                    filteredTransactions.sort((a, b) => b.totalAmount - a.totalAmount);
-                } else if (amountSortValue === 'lowest') {
-                    filteredTransactions.sort((a, b) => a.totalAmount - b.totalAmount);
-                }
-                
-                renderTransactions(filteredTransactions);
-            }
-            
-            // Render transactions to table
-            function renderTransactions(transactions) {
-                const $tableBody = $('#transactionsTableBody');
-                $tableBody.empty();
-                
-                if (transactions.length === 0) {
-                    $tableBody.html('<tr><td colspan="8" class="text-center">No transactions found</td></tr>');
+                if(!response.success) {
+                    console.error('API returned failure:', response.message);
+                    $staffSelect.append('<option value="">Error: ' + response.message + '</option>');
                     return;
                 }
                 
-                const html = transactions.map(transaction => {
-                    const statusClass = transaction.paymentStatus === 'Paid' ? 'status-paid' : 'status-pending';
-                    const paymentDate = transaction.paymentDate || '-';
+                let staffArray = null;
+                
+                // Check for staff data in the response structure
+                if (response.data) {
+                    // Your actual case: response.data.staffs contains the array
+                    if (response.data.staffs && Array.isArray(response.data.staffs)) {
+                        staffArray = response.data.staffs;
+                        console.log('Found staff data in response.data.staffs:', staffArray.length, 'items');
+                    }
+                    // If staffs is not found, try other possible locations
+                    else if (Array.isArray(response.data)) {
+                        staffArray = response.data;
+                        console.log('Found staff data in response.data (direct array)');
+                    }
+                    else if (response.data.data && Array.isArray(response.data.data)) {
+                        staffArray = response.data.data;
+                        console.log('Found staff data in response.data.data');
+                    }
+                }
+                
+                // If we found staff data, populate the dropdown
+                if (staffArray && Array.isArray(staffArray)) {
+                    console.log('Processing staff array with', staffArray.length, 'items');
                     
-                    return `
-                        <tr>
-                            <td>${transaction.id}</td>
-                            <td>${transaction.customer}</td>
-                            <td>${transaction.appliance}</td>
-                            <td>₱${transaction.totalAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
-                            <td><span class="status-badge ${statusClass}">${transaction.paymentStatus}</span></td>
-                            <td>${paymentDate}</td>
-                            <td>${transaction.receivedBy}</td>
-                            <td class="no-print">
-                                <a href="#" class="update-payment" data-id="${transaction.id}" data-toggle="modal" data-target="#updatePaymentModal">
-                                    <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
-                                </a>
-                                <a href="#" class="view-transaction" data-toggle="modal" data-target="#transactionFormModal" data-id="${transaction.id}">
-                                    <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
-                                </a>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+                    staffArray.forEach(staff => {
+                        if (staff && staff.staff_id) {
+                            const displayName = staff.full_name || staff.username || 'Unknown';
+                            const role = staff.role || 'No Role';
+                            
+                            $staffSelect.append(
+                                $('<option></option>')
+                                    .val(staff.staff_id)
+                                    .text(`${displayName} (${role})`)
+                            );
+                        }
+                    });
+                    
+                    if (staffArray.length === 0) {
+                        $staffSelect.append('<option value="">No staff members found</option>');
+                    } else {
+                        console.log('Successfully populated staff dropdown with', staffArray.length, 'options');
+                    }
+                } else {
+                    console.error('Could not find staff data in any expected location.');
+                    console.error('Response data structure:', response.data);
+                    $staffSelect.append('<option value="">No staff data available</option>');
+                    
+                    // Debug: Show what's actually in the response
+                    if (response.data) {
+                        console.log('Available keys in response.data:', Object.keys(response.data));
+                        if (response.data.staffs) {
+                            console.log('response.data.staffs exists but is not array:', typeof response.data.staffs, response.data.staffs);
+                        }
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading staff:', error);
+                console.error('Response text:', xhr.responseText);
                 
-                $tableBody.html(html);
+                const $staffSelect = $('#updatePaymentForm select[name="received_by"]');
+                $staffSelect.append('<option value="">Error loading staff list</option>');
+            }
+        });
+    }
+
+    // Update payment status
+    function updatePaymentStatus() {
+        const formData = {
+            transaction_id: $('#update_transaction_id').val(),
+            payment_status: $('select[name="payment_status"]').val(),
+            received_by: $('select[name="received_by"]').val()
+        };
+
+        if (!formData.received_by) {
+            showAlert('danger', 'Please select staff who received the payment');
+            return;
+        }
+
+        showLoading(true, '#updatePaymentModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/transaction_api.php?action=updatePayment',
+            method: 'PUT',
+            dataType: 'json',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(response) {
+                if(response.success) {
+                    showAlert('success', 'Payment status updated successfully');
+                    $('#updatePaymentModal').modal('hide');
+                    loadTransactions();
+                } else {
+                    throw new Error(response.message || 'Failed to update payment status');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error updating payment:', error);
+                showAlert('danger', 'Failed to update payment status: ' + (xhr.responseJSON?.message || error));
+            },
+            complete: function() {
+                showLoading(false, '#updatePaymentModal .modal-body');
+            }
+        });
+    }
+
+    // Load all transactions
+    function loadTransactions() {
+        showLoading(true, '.card-body');
+        
+        $.ajax({
+            url: '../backend/api/transaction_api.php?action=getAll',
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                if(response.success && response.data && Array.isArray(response.data)) {
+                    allTransactions = response.data;
+                    applySortingAndFiltering();
+
+                    if (typeof updateTransactionStats === 'function') {
+                         updateTransactionStats(allTransactions);
+                    }
+            
+                } else {
+                    throw new Error(response.message || 'Failed to load transactions');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading transactions:', error);
+                console.error('Response:', xhr.responseText);
+                showAlert('danger', 'Failed to load transactions: ' + (xhr.responseJSON?.message || error));
+                $('#transactionsTableBody').html('<tr><td colspan="8" class="text-center">Error loading transactions</td></tr>');
+            },
+            complete: function() {
+                showLoading(false, '.card-body');
+            }
+        });
+    }
+
+    // Prepare transaction list for printing
+    function prepareTransactionListPrint() {
+        // Set current date
+        const now = new Date();
+        $('#print-date').text(now.toLocaleDateString() + ' ' + now.toLocaleTimeString());
+        
+        // Copy all transactions to print table
+        const $printBody = $('#transactionsPrintTableBody');
+        $printBody.empty();
+        
+        // Get all current transactions from the main table
+        $('#transactionsTableBody tr').each(function() {
+            const $row = $(this);
+            const cells = $row.find('td');
+            
+            if (cells.length > 0) {
+                const printRow = `
+                    <tr>
+                        <td>${$(cells[0]).text()}</td>
+                        <td>${$(cells[1]).text()}</td>
+                        <td>${$(cells[2]).text()}</td>
+                        <td>${$(cells[3]).text()}</td>
+                        <td>${$(cells[4]).text()}</td>
+                        <td>${$(cells[5]).text()}</td>
+                        <td>${$(cells[6]).text()}</td>
+                    </tr>
+                `;
+                $printBody.append(printRow);
+            }
+        });
+    }
+    
+    // Sorting and Filtering functionality
+    
+    // Apply sorting and filtering
+    function applySortingAndFiltering() {
+        let filteredTransactions = [...allTransactions];
+        
+        // Apply filter
+        const filterValue = $('#filterBy').val();
+        if (filterValue !== 'all') {
+            filteredTransactions = filteredTransactions.filter(transaction => 
+                transaction.payment_status === filterValue
+            );
+        }
+        
+        // Apply sorting
+        const dateSortValue = $('#dateSort').val();
+        const amountSortValue = $('#amountSort').val();
+        
+        // Date sorting
+        if (dateSortValue === 'latest') {
+            filteredTransactions.sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date));
+        } else if (dateSortValue === 'oldest') {
+            filteredTransactions.sort((a, b) => new Date(a.payment_date) - new Date(b.payment_date));
+        }
+        
+        // Amount sorting
+        if (amountSortValue === 'highest') {
+            filteredTransactions.sort((a, b) => b.total_amount - a.total_amount);
+        } else if (amountSortValue === 'lowest') {
+            filteredTransactions.sort((a, b) => a.total_amount - b.total_amount);
+        }
+        
+        renderTransactions(filteredTransactions);
+    }
+    
+    // Render transactions to table
+    function renderTransactions(transactions) {
+        const $tableBody = $('#transactionsTableBody');
+        $tableBody.empty();
+        
+        if (transactions.length === 0) {
+            $tableBody.html('<tr><td colspan="8" class="text-center">No transactions found</td></tr>');
+            return;
+        }
+        
+        const html = transactions.map(transaction => {
+            const statusClass = transaction.payment_status === 'Paid' ? 'status-paid' : 'status-pending';
+            const paymentDate = transaction.payment_date || '-';
+            
+            return `
+                <tr>
+                    <td>${transaction.id}</td>
+                    <td>${transaction.customer_name}</td>
+                    <td>${transaction.appliance_name}</td>
+                    <td>₱${parseFloat(transaction.total_amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                    <td><span class="status-badge ${statusClass}">${transaction.payment_status}</span></td>
+                    <td>${paymentDate}</td>
+                    <td>${transaction.received_by_name || transaction.received_by}</td>
+                    <td class="no-print">
+                        <a href="#" class="update-payment" data-id="${transaction.id}" data-toggle="modal" data-target="#updatePaymentModal">
+                            <i class="material-icons" data-toggle="tooltip" title="Update Payment">payment</i>
+                        </a>
+                        <a href="#" class="view-transaction" data-toggle="modal" data-target="#transactionFormModal" data-id="${transaction.id}">
+                            <i class="material-icons" data-toggle="tooltip" title="View">visibility</i>
+                        </a>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+        $tableBody.html(html);
+        
+        // Re-bind events after rendering
+        $('.update-payment').click(function() {
+            $('#update_transaction_id').val($(this).data('id'));
+        });
+
+        $('.view-transaction').click(function() {
+            const transactionId = $(this).data('id');
+            loadTransactionData(transactionId);
+        });
+    }
+    
+    // Initialize sorting and filtering
+    $('#dateSort, #amountSort, #filterBy').change(function() {
+        applySortingAndFiltering();
+    });
+
+    function loadTransactionData(transactionId) {
+        showLoading(true, '#transactionFormModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/transaction_api.php?action=getById&id=' + transactionId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                console.log('Full API response:', response);
                 
-                // Re-bind events after rendering
-                $('.update-payment').click(function() {
-                    $('#update_transaction_id').val($(this).data('id'));
+                if(response.success && response.data) {
+                    // Handle both array and object responses
+                    let transactionData;
+                    if (Array.isArray(response.data)) {
+                        console.log('Data is an array, taking first element:', response.data[0]);
+                        transactionData = response.data[0];
+                    } else {
+                        transactionData = response.data;
+                    }
+                    
+                    console.log('Transaction data to populate:', transactionData);
+                    console.log('Parts data:', transactionData.parts);
+                    
+                    populateTransactionForm(transactionData);
+                } else {
+                    throw new Error(response.message || 'Failed to load service report data');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading service report:', error);
+                showAlert('danger', 'Failed to load service report: ' + (xhr.responseJSON?.message || error));
+            },
+            complete: function() {
+                showLoading(false, '#transactionFormModal .modal-body');
+            }
+        });
+    }
+
+    function populateTransactionForm(data) {
+        console.log('Populating transaction form with: ', data);
+
+        const totalAmount = parseFloat(data.total_amount || 0);
+
+        // Basic fields
+        $('input[name="customer"]').val(data.customer_name || '');
+        $('input[name="appliance"]').val(data.appliance_name || '');
+        $('input[name="date_in"]').val(data.date_in || '');
+        $('#status-field').val(data.status || '');
+        $('input[name="dealer"]').val(data.dealer || '');
+        $('input[name="dop"]').val(data.dop || '');
+        $('input[name="date_pulled_out"]').val(data.date_pulled_out || '');
+        $('#findings-field').val(data.findings || '');
+        $('input[name="remarks"]').val(data.remarks || '');
+
+        // Location checkboxes
+        const location = Array.isArray(data.location) ? data.location : JSON.parse(data.location || '[]');
+        $('#shop-field').prop('checked', location.includes('shop'));
+        $('#field-field').prop('checked', location.includes('field'));
+        $('#out_wty-field').prop('checked', location.includes('out_wty'));
+
+        // Service type checkboxes
+        let serviceTypes = [];
+        if (data.service_types) {
+            serviceTypes = Array.isArray(data.service_types) ? data.service_types : JSON.parse(data.service_types || '[]');
+        } else if (data.service_type) {
+            serviceTypes = Array.isArray(data.service_type) ? data.service_type : JSON.parse(data.service_type || '[]');
+        }
+        $('#installation-field').prop('checked', serviceTypes.includes('installation'));
+        $('#repair-field').prop('checked', serviceTypes.includes('repair'));
+        $('#cleaning-field').prop('checked', serviceTypes.includes('cleaning'));
+        $('#checkup-field').prop('checked', serviceTypes.includes('checkup'));
+
+        // Dates and other fields
+        $('input[name="date_repaired"]').val(data.date_repaired || '');
+        $('input[name="date_delivered"]').val(data.date_delivered || '');
+        $('input[name="complaint"]').val(data.complaint || '');
+
+        // Staff fields
+        $('input[name="receptionist"]').val(data.receptionist || '');
+        $('input[name="manager"]').val(data.manager || '');
+        $('input[name="technician"]').val(data.technician || '');
+        $('input[name="released_by"]').val(data.released_by || '');
+
+        $('#update_report_id').val(data.report_id);
+
+        // DIRECTLY USE THE VALUES FROM DATABASE - NO RECALCULATION NEEDED
+        // These values were already calculated when the service report was created
+        $('#labor-amount').val(parseFloat(data.labor || 0).toFixed(2));
+        $('#pullout-delivery').val(parseFloat(data.pullout_delivery || 0).toFixed(2));
+        $('#total-serviceCharge').val(parseFloat(data.service_charge || 0).toFixed(2));
+        $('#parts-charge').val(parseFloat(data.parts_total_charge || 0).toFixed(2));
+        
+        // Display the exact total amount from the database
+        $('input[name="total_amount"]').val(parseFloat(data.total_amount || 0).toFixed(2));
+        
+        // Display the service charge in the Total Service Charge field (same as service report)
+        $('#total-serviceCharge-display').val(parseFloat(data.service_charge || 0).toFixed(2));
+        
+        // Populate parts (this should not affect the total amount calculation)
+        populatePartsUsed(data.parts || []);
+
+        console.log('Database values used (no recalculation):', {
+            labor: data.labor,
+            pullout_delivery: data.pullout_delivery,
+            service_charge: data.service_charge,
+            parts_total_charge: data.parts_total_charge,
+            total_amount: data.total_amount
+        });
+
+        disableFormEditing();
+    }
+
+    function populatePartsUsed(parts) {
+        console.log('Populating parts with data:', parts);
+        
+        // Clear all existing parts rows except the first one
+        $('.parts-row:not(:first)').remove();
+        
+        // Clear the first row
+        $('.parts-row:first').find('input[name="part_name[]"]').val('');
+        $('.parts-row:first').find('input[name="quantity[]"]').val('');
+        $('.parts-row:first').find('input[name="part_amount[]"]').val('');
+
+        if(parts && parts.length > 0) {
+            console.log('Parts data received:', parts);
+            
+            parts.forEach((part, index) => {
+                let $row;
+                
+                if(index === 0) {
+                    $row = $('.parts-row:first');
+                } else {
+                    // Create new row for additional parts
+                    $row = $('.parts-row:first').clone(true, true);
+                    $('#parts-container').append($row);
+                }
+
+                // Populate part data
+                $row.find('input[name="part_name[]"]').val(part.part_name || '');
+                $row.find('input[name="quantity[]"]').val(part.quantity || '');
+                
+                // Calculate the total amount for this part (quantity * unit_price)
+                const quantity = parseFloat(part.quantity || 0);
+                const unitPrice = parseFloat(part.unit_price || 0);
+                const totalAmount = (quantity * unitPrice).toFixed(2);
+                
+                $row.find('input[name="part_amount[]"]').val(totalAmount);
+                
+                console.log(`Part ${index + 1}:`, {
+                    name: part.part_name,
+                    quantity: quantity,
+                    unitPrice: unitPrice,
+                    totalAmount: totalAmount,
+                    rawData: part
+                });
+            });
+        } else {
+            console.log('No parts data found');
+        }
+    }
+
+    function addPartRow() {
+        const newRow = $('.parts-row').first().clone(true, true);
+        newRow.find('input').val('');
+        $('#parts-container').append(newRow);
+        return newRow;
+    }
+
+    function showAlert(type, message) {
+        $('.alert-notification').remove();
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+                ${message}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        `;
+        $('body').prepend(alertHtml);
+        setTimeout(() => $('.alert').alert('close'), 5000);
+    }
+
+    function showLoading(show, element) {
+        const $element = $(element);
+        if (show) {
+            $element.addClass('loading');
+            $element.append('<div class="loading-overlay"><div class="spinner-border"></div></div>');
+        } else {
+            $element.removeClass('loading');
+            $element.find('.loading-overlay').remove();
+        }
+    }
+
+    let isEditing = false;
+    let originalFormData = {};
+
+    $('.edit-btn').click(function() {
+        enableFormEditing();
+    });
+
+    $('.finalize-edit-btn').click(function() {
+        finalizeEdit();
+    });
+
+    function enableFormEditing() {
+        if(isEditing) return;
+
+        isEditing = true;
+        originalFormData = gatherFormData();
+
+        // Enable form fields
+        $('#transactionForm input:not([type="hidden"])').prop('readonly', false);
+        $('#transactionForm select').prop('disabled', false);
+        $('#transactionForm textarea').prop('readonly', false);
+        $('#shop-field, #field-field, #out_wty-field').prop('disabled', false);
+        $('#installation-field, #repair-field, #cleaning-field, #checkup-field').prop('disabled', false);
+
+        // Remove all calculation event listeners since we're using database values
+        $('.edit-btn').hide();
+        $('.finalize-edit-btn').show();
+
+        $('#transactionForm input, #transactionForm select, #transactionForm textarea')
+            .not('[type="hidden"]')
+            .css('background-color', '#fff');
+        
+        showAlert('info', 'You can now edit the service report. Click "Finalize Edit" to save changes.');
+    }
+
+    function disableFormEditing() {
+        isEditing = false;
+
+        // Remove event listeners
+        $('#labor-amount, #pullout-delivery').off('input');
+        $(document).off('input', 'input[name="part_amount[]"]');
+        $(document).off('input', 'input[name="quantity[]"], input[name="part_amount[]"]');
+
+        // Disable form fields
+        $('#transactionForm input:not([type="hidden"])').prop('readonly', true);
+        $('#transactionForm select').prop('disabled', true);
+        $('#transactionForm textarea').prop('readonly', true);
+        $('#shop-field, #field-field, #out_wty-field').prop('disabled', true);
+        $('#installation-field, #repair-field, #cleaning-field, #checkup-field').prop('disabled', true);
+
+        $('.edit-btn').show();
+        $('.finalize-edit-btn').hide();
+
+        $('#transactionForm input, #transactionForm select, #transactionForm textarea')
+            .not('[type="hidden"]')
+            .css('background-color', '#f8f9fa');
+    }
+
+    function finalizeEdit() {
+        if(!isEditing) return;
+
+        const updatedData = gatherFormData();
+        const reportId = $('#update_report_id').val();
+
+        if(!reportId) {
+            showAlert('danger', 'No report ID found. Cannot update');
+            return;
+        }
+
+        if(!validateEditForm(updatedData)) {
+            return;
+        }
+
+        showLoading(true, '#transactionFormModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/service_api.php?action=update&id=' + reportId,
+            method: 'PUT',
+            dataType: 'json',
+            contentType: 'application/json',
+            data: JSON.stringify(updatedData),
+            success: function(response) {
+                if(response.success) {
+                    disableFormEditing();
+                    reloadServiceReportData(reportId);
+                } else {
+                    throw new Error(response.message || 'Failed to update service report');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error updating service report: ', error);
+                showAlert('danger', 'Failed to update service report: ' + (xhr.responseJSON.message || error));
+                populateFormData(originalFormData);
+            },
+            complete: function() {
+                showLoading(false, '#transactionFormModal .modal-body');
+            }
+        });
+    }
+
+    function reloadServiceReportData(reportId) {
+        showLoading(true, '#transactionFormModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/service_api.php?action=getById&id=' + reportId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                if(response.success && response.data) {
+                    let serviceData;
+                    if (Array.isArray(response.data)) {
+                        serviceData = response.data[0];
+                    } else {
+                        serviceData = response.data;
+                    }
+                    
+                    populateTransactionForm(serviceData);
+                    showAlert('success', 'Service report updated and reloaded successfully');
+                } else {
+                    throw new Error(response.message || 'Failed to reload service report data');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error reloading service report:', error);
+                // Don't show error alert here since the update was successful
+                // Just log it and close the loading indicator
+            },
+            complete: function() {
+                showLoading(false, '#transactionFormModal .modal-body');
+            }
+        });
+    }
+
+    function gatherFormData() {
+        const formatDateForPHP = (dateStr) => {
+            if(!dateStr) return null;
+            return new Date(dateStr).toISOString().split('T')[0];
+        };
+
+        const formData = {
+            customer_name: $('#customer-field').val(),
+            appliance_name: $('#appliance-field').val(),
+            date_in: formatDateForPHP($('#date-in-field').val()),
+            status: $('#status-field').val(),
+            dealer: $('input[name="dealer"]').val(),
+            dop: formatDateForPHP($('input[name="dop"]').val()),
+            date_pulled_out: formatDateForPHP($('input[name="date_pulled_out"]').val()),
+            findings: $('#findings-field').val(),
+            remarks: $('input[name="remarks"]').val(),
+            location: [],
+
+            service_types: [],
+            date_repaired: formatDateForPHP($('input[name="date_repaired"]').val()),
+            date_delivered: formatDateForPHP($('input[name="date_delivered"]').val()),
+            complaint: $('input[name="complaint"]').val(),
+            labor: parseFloat($('#labor-amount').val()) || 0,
+            pullout_delivery: parseFloat($('#pullout-delivery').val()) || 0,
+            service_charge: parseFloat($('#total-serviceCharge').val()) || 0,
+            parts_total_charge: parseFloat($('#parts-charge').val()) || 0,
+            total_amount: parseFloat($('input[name="total_amount"]').val()) || 0,
+            receptionist: $('input[name="receptionist"]').val(),
+            manager: $('input[name="manager"]').val(),
+            technician: $('input[name="technician"]').val(),
+            released_by: $('input[name="released_by"]').val(),
+
+            parts: []
+        };
+
+        // Capture location checkboxes
+        if($('#shop-field').is(':checked')) formData.location.push('shop');
+        if($('#field-field').is(':checked')) formData.location.push('field');
+        if($('#out_wty-field').is(':checked')) formData.location.push('out_wty');
+
+        // Capture service type checkboxes
+        if($('#installation-field').is(':checked')) formData.service_types.push('installation');
+        if($('#repair-field').is(':checked')) formData.service_types.push('repair');
+        if($('#cleaning-field').is(':checked')) formData.service_types.push('cleaning');
+        if($('#checkup-field').is(':checked')) formData.service_types.push('checkup');
+
+        // Capture parts data
+        $('.parts-row').each(function() {
+            const partName = $(this).find('input[name="part_name[]"]').val();
+            const quantity = parseFloat($(this).find('input[name="quantity[]"]').val()) || 0;
+            const totalPrice = parseFloat($(this).find('input[name="part_amount[]"]').val()) || 0;
+            const unitPrice = quantity > 0 ? totalPrice / quantity : 0;
+
+            if(partName && quantity > 0) {
+                formData.parts.push({
+                    part_name: partName,
+                    quantity: quantity,
+                    unit_price: unitPrice,
+                    parts_total: totalPrice
                 });
             }
-            
-            // Initialize sorting and filtering
-            $('#dateSort, #amountSort, #filterBy').change(function() {
-                applySortingAndFiltering();
-            });
-            
-            // Initial render
-            applySortingAndFiltering();
         });
-    </script>
+
+        return formData;
+    }
+
+    // Service prices for calculation
+    let servicePrices = {};
+
+    // Load service prices from API
+    async function loadServicePrices() {
+        try {
+            const response = await $.ajax({
+                url: '../backend/api/service_price_api.php?action=getAll',
+                type: 'GET',
+                dataType: 'json'
+            });
+
+            if(response && response.success) {
+                servicePrices = response.data;
+                console.log('Loaded service prices: ', servicePrices);
+            } else {
+                // fallback to default prices 
+                servicePrices = {
+                    installation: 500,
+                    repair: 300,
+                    cleaning: 200,
+                    checkup: 150
+                };
+                console.warn('Using fallback service prices');
+            }
+
+        } catch (error) {
+            console.error('Failed to load service prices: ', error);
+
+            // fallback to default prices 
+            servicePrices = {
+                installation: 500,
+                repair: 300,
+                cleaning: 200,
+                checkup: 150
+            };
+            console.warn('Using fallback service prices');
+        }
+    }
+
+    function calculateTransactionTotal() {
+        const laborCharge = parseFloat($('#labor-amount').val()) || 0;
+        const deliveryCharge = parseFloat($('#pullout-delivery').val()) || 0;
+        const partsTotal = parseFloat($('#parts-charge').val()) || 0;
+
+        // Calculate service charge from selected service types
+        const serviceCharge = calculateServiceCharge();
+
+        // Total Service Charge = Only service charge from checkboxes
+        const totalServiceCharge = serviceCharge.toFixed(2);
+
+        // Calculate grand total (labor + delivery + service charge + parts)
+        const grandTotal = (
+            parseFloat(laborCharge.toFixed(2)) +
+            parseFloat(deliveryCharge.toFixed(2)) +
+            parseFloat(serviceCharge.toFixed(2)) +
+            parseFloat(partsTotal.toFixed(2))
+        ).toFixed(2);
+
+        // Update the total service charge field
+        $('#total-serviceCharge-display').val(totalServiceCharge);
+        
+        // Update the total amount field (grand total)
+        $('input[name="total_amount"]').val(grandTotal);
+        
+        // Update the total field in charged details section to match total amount
+        $('#total-serviceCharge').val(grandTotal);
+        
+        console.log('Calculated totals:', {
+            labor: laborCharge,
+            delivery: deliveryCharge,
+            service: serviceCharge,
+            totalServiceCharge: totalServiceCharge,
+            parts: partsTotal,
+            grandTotal: grandTotal
+        });
+    }
+
+    function calculateServiceCharge() {
+        let total = 0;
+
+        if ($('#installation-field').is(':checked')) total += servicePrices.installation;
+        if ($('#repair-field').is(':checked')) total += servicePrices.repair;
+        if ($('#cleaning-field').is(':checked')) total += servicePrices.cleaning;
+        if ($('#checkup-field').is(':checked')) total += servicePrices.checkup;
+
+        return parseFloat(total.toFixed(2));
+    }
+
+    function validateEditForm(data) {
+        if(!data.customer_name) {
+            showAlert('danger', 'Customer name is required');
+        }
+        if(!data.appliance_name) {
+            showAlert('danger', 'Appliancem is required');
+        }
+        if (!data.date_in) {
+        showAlert('danger', 'Date in is required');
+        return false;
+        }
+        if (!data.status) {
+            showAlert('danger', 'Status is required');
+            return false;
+        }
+        return true;
+    }
+</script>
 </body>
 </html>

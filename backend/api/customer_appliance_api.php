@@ -158,7 +158,11 @@ try {
                 }
             }
 
-            $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
+            // $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
+            $warranty_end = null;
+            if(isset($input['warranty_end']) && $input['warranty_end'] !== '' && $input['warranty_end'] !== 'Other') {
+                $warranty_end = $input['warranty_end'];
+            }
 
             $result = $applianceHandler->addAppliance(
                 $input['customer_id'],
@@ -188,7 +192,11 @@ try {
                 }
             }
 
-            $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
+            // $warranty_end = isset($input['warranty_end']) && $input['warranty_end'] !== '' ? $input['warranty_end'] : null;
+            $warranty_end = null;
+            if(isset($input['warranty_end']) && $input['warranty_end'] !== '' && $input['warranty_end'] !== 'Other') {
+                $warranty_end = $input['warranty_end'];
+            }
 
             $result = $applianceHandler->updateAppliance(
                 $input['appliance_id'],

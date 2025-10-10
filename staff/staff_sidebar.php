@@ -44,7 +44,7 @@ $parts_active = ($current_page == 'parts_management.php') ? 'active' : '';
             </a>
         </li>
         <li>
-            <a href="logout.php" class="logout-sidebar">
+            <a href="../authentication/logout.php" class="logout-sidebar">
                 <span class="material-icons">logout</span>
                 <span>Logout</span>
             </a>

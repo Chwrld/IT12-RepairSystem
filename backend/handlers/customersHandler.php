@@ -3,7 +3,7 @@
 class CustomerHandler
 {
     private $conn;
-    private $table_name = "customer";
+    private $table_name = "customers";
 
     private function formatResponse($success, $data = null, $message = '')
     {
@@ -39,10 +39,10 @@ class CustomerHandler
     {
         try {
             $query = "SELECT 
-                    CustomerID, 
-                    CONCAT(First_name, ' ', Last_name) as FullName, 
-                    Address, 
-                    Phone_no 
+                    customer_id, 
+                    CONCAT(first_name, ' ', last_name) as FullName, 
+                    address, 
+                    phone_no 
                     FROM " . $this->table_name;
 
             $result = $this->conn->query($query);
@@ -62,7 +62,7 @@ class CustomerHandler
 
     public function getCustomerById($id)
     {
-        $query = "SELECT * FROM " . $this->table_name . " WHERE CustomerID = ?";
+        $query = "SELECT * FROM " . $this->table_name . " WHERE customer_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("i", $id);
         $stmt->execute();
@@ -74,7 +74,7 @@ class CustomerHandler
     public function addCustomer($first_name, $last_name, $address, $phone_no)
     {
         $query = "INSERT INTO " . $this->table_name . " 
-                  (First_name, Last_name, Address, Phone_no) 
+                  (first_name, last_name, address, phone_no) 
                   VALUES (?, ?, ?, ?)";
 
         $stmt = $this->conn->prepare($query);
@@ -89,8 +89,8 @@ class CustomerHandler
     public function updateCustomer($id, $first_name, $last_name, $address, $phone_no)
     {
         $query = "UPDATE " . $this->table_name . " 
-                  SET First_name = ?, Last_name = ?, Address = ?, Phone_no = ?
-                  WHERE CustomerID = ?";
+                  SET first_name = ?, last_name = ?, address = ?, phone_no = ?
+                  WHERE customer_id = ?";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("ssssi", $first_name, $last_name, $address, $phone_no, $id);
@@ -99,9 +99,10 @@ class CustomerHandler
 
     public function deleteCustomer($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE CustomerID = ?";
+        $query = "DELETE FROM " . $this->table_name . " WHERE customer_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("i", $id);
         return $stmt->execute();
     }
 }
+?>

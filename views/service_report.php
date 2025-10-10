@@ -3,8 +3,9 @@ require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('both'); 
+$userSession = $auth->requireAuth('admin'); 
 ?>
+
 <!doctype html>
 <html lang="en">
 
@@ -114,6 +115,48 @@ $userSession = $auth->requireAuth('both');
         .badge-warning {
             background-color: #ffc107;
             color: #212529;
+        }
+
+        .actions-col a {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 8px;
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .actions-col a:hover {
+            background-color: #f8f9fa;
+        }
+
+        .actions-col a span {
+            margin-left: 4px;
+            font-size: 12px;
+        }
+
+        .actions-col a.edit-report-completed {
+            color: #28a745;
+        }
+
+        .actions-col a.edit-report-completed:hover {
+            background-color: #e8f5e8;
+        }
+
+        .actions-col a.edit-report {
+            color: #007bff;
+        }
+
+        .actions-col a.edit-report:hover {
+            background-color: #e3f2fd;
+        }
+
+        .actions-col a.delete-report {
+            color: #dc3545;
+        }
+
+        .actions-col a.delete-report:hover {
+            background-color: #fde8e8;
         }
     </style>
 </head>
@@ -373,7 +416,7 @@ $userSession = $auth->requireAuth('both');
                                         <div class="d-flex justify-content-end mt-4" style="gap: 1rem;">
                                             <button type="button" class="btn btn-secondary px-4" id="cancel-button">Cancel</button>
                                             <input type="hidden" name="report_id" id="report_id">
-                                            <button type="submit" class="btn btn-primary px-4" style="background-color: #0066e6; border: none;">Submit Report</button>
+                                            <button type="submit" class="btn btn-primary px-4" id="submit-report-btn" style="background-color: #0066e6; border: none;">Create Report</button>
                                         </div>
                                     </div>
                                 </form>
@@ -480,10 +523,11 @@ $userSession = $auth->requireAuth('both');
 
     <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/';
-        const CUSTOMER_APPLIANCE_API_URL = API_BASE_URL + 'customer_appliance_api.php';
-        const PARTS_API_URL = API_BASE_URL + 'parts_api.php';
-        const SERVICES_API_URL = API_BASE_URL + 'service_api.php';
-        const STAFF_API_URL = API_BASE_URL + 'staff_api.php';
+            const CUSTOMER_APPLIANCE_API_URL = API_BASE_URL + 'customer_appliance_api.php';
+            const PARTS_API_URL = API_BASE_URL + 'parts_api.php';
+            const SERVICES_API_URL = API_BASE_URL + 'service_api.php';
+            const STAFF_API_URL = API_BASE_URL + 'staff_api.php';
+            const SERVICE_PRICE_API_URL = API_BASE_URL + 'service_price_api.php';
 
         $(document).ready(function() {
             initializeServiceReport();
@@ -502,6 +546,7 @@ $userSession = $auth->requireAuth('both');
 
         async function initializeServiceReport() {
             try {
+                await loadServicePrices();
                 bindEventHandlers();
                 await loadInitialData();
             } catch (error) {
@@ -542,6 +587,13 @@ $userSession = $auth->requireAuth('both');
             $('#cancel-button').click(resetForm);
 
             $('#serviceReportListModal').on('show.bs.modal', loadServiceReports);
+
+            $('select[name="status"]').on('change', function() {
+                const reportId = $('#report_id').val();
+                if (reportId) {
+                    updateSubmitButton($(this).val(), reportId);
+                }
+            });
         }
 
 
@@ -662,26 +714,26 @@ $userSession = $auth->requireAuth('both');
 
             const formData = {
                 //service report 
-                customer_fullname: $('#customer-select option:selected').text(),
+                customer_name: $('#customer-select option:selected').text(),
                 appliance_name: $('#appliance-select option:selected').text(),
                 date_in: formatDateForPHP($('#date-in').val()),
                 status: $('select[name="status"]').val(),
                 dealer: $('input[name="dealer"]').val(),
-                DOP: formatDateForPHP($('input[name="dop"]').val()),
+                dop: formatDateForPHP($('input[name="dop"]').val()),
                 date_pulled_out: formatDateForPHP($('input[name="date_pulled_out"]').val()),
                 findings: $('input[name="findings"]').val(),
                 remarks: $('input[name="remarks"]').val(),
                 location: [],
 
                 //service detials
-                service_type: [],
+                service_types: [],
                 date_repaired: formatDateForPHP($('input[name="date_repaired"]').val()),
                 date_delivered: formatDateForPHP($('input[name="date_delivered"]').val()),
                 complaint: $('textarea[name="complaint"]').val(),
                 labor: parseFloat($('#labor-amount').val()) || 0,
                 pullout_delivery: parseFloat($('#pullout-delivery').val()) || 0,
-                parts_TotalCharge: parseFloat($('input[name="parts_charge"]').val()) || 0,
-                total_serviceCharge: parseFloat($('#total-serviceCharge').val()) || 0,
+                parts_total_charge: parseFloat($('input[name="parts_charge"]').val()) || 0,
+                service_charge: parseFloat($('#total-serviceCharge').val()) || 0,
                 total_amount: parseFloat($('#total-amount-2').val()) || 0,
                 receptionist: $('#receptionist-select option:selected').text(),
                 manager: $('#manager-select option:selected').text(),
@@ -695,10 +747,10 @@ $userSession = $auth->requireAuth('both');
             if ($('#field').is(':checked')) formData.location.push('field');
             if ($('#out_wty').is(':checked')) formData.location.push('out_wty');
 
-            if ($('#installation').is(':checked')) formData.service_type.push('installation');
-            if ($('#repair').is(':checked')) formData.service_type.push('repair');
-            if ($('#cleaning').is(':checked')) formData.service_type.push('cleaning');
-            if ($('#checkup').is(':checked')) formData.service_type.push('checkup');
+            if ($('#installation').is(':checked')) formData.service_types.push('installation');
+            if ($('#repair').is(':checked')) formData.service_types.push('repair');
+            if ($('#cleaning').is(':checked')) formData.service_types.push('cleaning');
+            if ($('#checkup').is(':checked')) formData.service_types.push('checkup');
 
             $('.parts-row').each(function() {
                 const $partSelect = $(this).find('.part-select');
@@ -710,11 +762,11 @@ $userSession = $auth->requireAuth('both');
 
                 if (partName && quantity > 0) {
                     formData.parts.push({
-                        parts_name: partName,
-                        parts_quantity: quantity,
-                        parts_unitPrice: unitPrice,
+                        part_name: partName,
+                        quantity: quantity,
+                        unit_price: unitPrice,
                         parts_total: quantity * unitPrice,
-                        partId: $partSelect.val() // Add the part ID from the select element
+                        part_id: $partSelect.val() // Add the part ID from the select element
                     });
                 }
             });
@@ -728,6 +780,16 @@ $userSession = $auth->requireAuth('both');
 
         //create process
         async function handleFormSubmit(e) {
+            const $submitBtn = $('#submit-report-btn');
+            if ($submitBtn.text().includes('Create Transaction')) {
+                e.preventDefault();
+                const reportId = $('#report_id').val();
+                if (reportId) {
+                    await createTransactionFromReport(reportId);
+                }
+                return;
+            }
+
             e.preventDefault();
             const isValid = await validateForm();
             if (!isValid) return;
@@ -735,27 +797,35 @@ $userSession = $auth->requireAuth('both');
             try {
                 showLoading(true);
                 const formData = gatherFormData();
-                const action = $('#report_id').val() ? 'update' : 'create';
 
-                console.log('Submitting form data:', formData);
+                let action = 'create';
+                const reportId = $('#report_id').val();
 
-                const response = await callServiceAPI(action, formData, $('#report_id').val());
-                console.log('API Response:', response);
-
-                if (!response || !response.success) {
-                    throw new Error(response?.message || 'Failed to process service report');
+                if(reportId) {
+                    action = 'update';
                 }
 
-                if (!formData.report_id && response.data?.ReportID) {
-                    $('#report_id').val(response.data.ReportID);
+                console.log('Submitting form data: ', formData);
+                const response = await callServiceAPI(action, formData, reportId);
+                
+                if(!response || !response.success) {
+                    throw new Error(response?.message || 'Failed to process report');
                 }
 
-                showAlert('success', `Report ${formData.report_id ? 'updated' : 'created'} successfully`);
+                if(!reportId && response.data?.report_id) {
+                    $('#report_id').val(response.data.report_id);
+                }
 
-                // Refresh parts dropdown to show updated quantities
+                updateSubmitButton(formData.status, $('#report_id').val());
+
+                let successMessage = reportId ? 'Report updated successfully' : 'Report created successfully';
+                showAlert('success', successMessage);
+
                 await loadDropdown('parts', '.part-select');
                 
-                resetForm();
+                if (!reportId) {
+                    resetForm();
+                }
                 await loadServiceReports();
 
             } catch (error) {
@@ -832,7 +902,7 @@ $userSession = $auth->requireAuth('both');
                         url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers';
 
                         transformFn = item => ({
-                            value: item.CustomerID,
+                            value: item.customer_id,
                             text: `${item.FullName}`
                         });
                         break;
@@ -843,8 +913,8 @@ $userSession = $auth->requireAuth('both');
                             url = CUSTOMER_APPLIANCE_API_URL + `?action=getAppliancesByCustomerId&customerId=${customerId}`;
 
                             transformFn = item => ({
-                                value: item.ApplianceID,
-                                text: `${item.Brand} (${item.Category || 'No Model'})`
+                                value: item.appliance_id,
+                                text: `${item.brand} (${item.category || 'No Model'})`
                             });
                             dependent = true;
                         } else {
@@ -852,8 +922,8 @@ $userSession = $auth->requireAuth('both');
                             url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllAppliances';
 
                             transformFn = item => ({
-                                value: item.ApplianceID,
-                                text: `${item.Brand} (${item.Category})`
+                                value: item.appliance_id,
+                                text: `${item.brand} (${item.category})`
                             });
                         }
                         break;
@@ -862,9 +932,9 @@ $userSession = $auth->requireAuth('both');
                         url = PARTS_API_URL + '?action=getAllParts';
 
                         transformFn = item => ({
-                            value: item.PartID,
-                            text: `${item.Part_No} (${item.Quantity_Stock} available - ₱${item.Price})`,
-                            price: item.Price
+                            value: item.part_id,
+                            text: `${item.part_no} (${item.quantity_stock} available - ₱${item.price})`,
+                            price: item.price
                         });
                         break;
 
@@ -877,8 +947,8 @@ $userSession = $auth->requireAuth('both');
                         }
 
                         transformFn = item => ({
-                            value: item.StaffID,
-                            text: `${item.FullName || item.Username} (${item.Role})`
+                            value: item.staff_id,
+                            text: `${item.full_name || item.username} (${item.role})`
                         });
                         break;
 
@@ -953,40 +1023,42 @@ $userSession = $auth->requireAuth('both');
                 resetForm();
 
                 //basic report info
-                $('#report_id').val(report.ReportID);
-                $('#date-in').val(report.Date_In);
-                $('select[name="status"]').val(report.Status);
-                $('input[name="dealer"]').val(report.Dealer || '');
-                $('input[name="dop"]').val(report.DOP || '');
-                $('input[name="date_pulled_out"]').val(report.Date_pulled_out || '');
-                $('input[name="findings"]').val(report.Findings || '');
-                $('input[name="remarks"]').val(report.Remarks || '');
-                $('textarea[name="complaint"]').val(report.Complaint || '');
+                $('#report_id').val(report.report_id);
+                $('#date-in').val(report.date_in);
+                $('select[name="status"]').val(report.status);
+                $('input[name="dealer"]').val(report.dealer || '');
+                $('input[name="dop"]').val(report.dop || '');
+                $('input[name="date_pulled_out"]').val(report.date_pulled_out || '');
+                $('input[name="findings"]').val(report.findings || '');
+                $('input[name="remarks"]').val(report.remarks || '');
+                $('textarea[name="complaint"]').val(report.complaint || '');
+
+                updateSubmitButton(report.status, reportId);
 
                 //location checkbox
-                const location = Array.isArray(report.Location) ? report.Location : JSON.parse(report.Location || '[]');
+                const location = Array.isArray(report.location) ? report.location : JSON.parse(report.location || '[]');
                 $('#shop').prop('checked', location.includes('shop'));
                 $('#field').prop('checked', location.includes('field'));
                 $('#out_wty').prop('checked', location.includes('out_wty'));
 
                 //service checkbox
-                const serviceTypes = Array.isArray(report.Service_Types) ? report.Service_Types : JSON.parse(report.Service_Types || '[]');
+                const serviceTypes = Array.isArray(report.service_types) ? report.service_types : JSON.parse(report.service_types || '[]');
                 $('#installation').prop('checked', serviceTypes.includes('installation'));
                 $('#repair').prop('checked', serviceTypes.includes('repair'));
                 $('#cleaning').prop('checked', serviceTypes.includes('cleaning'));
                 $('#checkup').prop('checked', serviceTypes.includes('checkup'));
 
                 //numeric fields
-                $('#labor-amount').val(report.Labor || '0.00');
-                $('#pullout-delivery').val(report.PullOut_Delivery || '0.00');
-                $('#total-serviceCharge').val(report.Service_Charge || '0.00');
-                $('#total-amount').val(report.Total_Amount || '0.00');
-                $('#total-amount-2').val(report.Total_Amount || '0.00');
-                $('input[name="parts_charge"]').val(report.parts_TotalCharge || '0.00');
+                $('#labor-amount').val(report.labor || '0.00');
+                $('#pullout-delivery').val(report.pullout_delivery || '0.00');
+                $('#total-serviceCharge').val(report.service_charge || '0.00');
+                $('#total-amount').val(report.total_amount || '0.00');
+                $('#total-amount-2').val(report.total_amount || '0.00');
+                $('input[name="parts_charge"]').val(report.parts_total_charge || '0.00');
 
                 //dates
-                $('input[name="date_repaired"]').val(report.Date_Repaired || '');
-                $('input[name="date_delivered"]').val(report.Date_Delivered || '');
+                $('input[name="date_repaired"]').val(report.date_repaired || '');
+                $('input[name="date_delivered"]').val(report.date_delivered || '');
 
                 await Promise.all([
                     loadDropdown('customer', '.customer-select'),
@@ -1000,20 +1072,20 @@ $userSession = $auth->requireAuth('both');
                 //small delay to ensure DOM is update
                 await new Promise(resolve => setTimeout(resolve, 100));
 
-                setDropdownValue('#customer-select', report.CustomerName);
-                if (report.CustomerName) {
+                setDropdownValue('#customer-select', report.customer_name);
+                if (report.customer_name) {
                     const customerVal = $('#customer-select').val();
                     if (customerVal) {
                         await loadDropdown('appliance', '.appliance-select', customerVal);
                         await new Promise(resolve => setTimeout(resolve, 100));
                     }
                 }
-                setDropdownValue('#appliance-select', report.ApplianceName);
+                setDropdownValue('#appliance-select', report.appliance_name);
 
-                setDropdownValue('#receptionist-select', report.Receptionist);
-                setDropdownValue('#manager-select', report.Manager);
-                setDropdownValue('#technician-select', report.Technician);
-                setDropdownValue('#released-by-select', report.Released_By);
+                setDropdownValue('#receptionist-select', report.receptionist);
+                setDropdownValue('#manager-select', report.manager);
+                setDropdownValue('#technician-select', report.technician);
+                setDropdownValue('#released-by-select', report.released_by);
 
                 if (report.parts && report.parts.length > 0) {
                     $('#parts-container .parts-row:not(:first)').remove();
@@ -1029,19 +1101,19 @@ $userSession = $auth->requireAuth('both');
                         }
 
                         const $select = $row.find('.part-select');
-                        let $option = $select.find(`option:contains("${part.Part_Name}")`);
+                        let $option = $select.find(`option:contains("${part.part_name}")`);
 
                         if ($option.length === 0) {
                             $select.append(`
-                                <option value="custom" selected data-price="${part.Unit_Price}">
-                                    ${part.Part_Name} - ₱${part.Unit_Price}
+                                <option value="custom" selected data-price="${part.unit_price}">
+                                    ${part.part_name} - ₱${part.unit_price}
                                 </option>`);
                             $option = $select.find('option:last');
                         }
 
                         $option.prop('selected', true);
-                        $row.find('.quantity-input').val(part.Quantity);
-                        $row.find('.amount-input').val((part.Quantity * part.Unit_Price).toFixed(2));
+                        $row.find('.quantity-input').val(part.quantity);
+                        $row.find('.amount-input').val((part.quantity * part.unit_price).toFixed(2));
                     }
                 }
 
@@ -1134,38 +1206,43 @@ $userSession = $auth->requireAuth('both');
                 response.data.forEach(report => {
                     let serviceTypes = 'N/A';
 
-                    if (report.Service_Types && Array.isArray(report.Service_Types)) {
-                        serviceTypes = report.Service_Types.join(', ');
-                    } else if (typeof report.Service_Types === 'string') {
-                        serviceTypes = report.Service_Types;
+                    if (report.service_types && Array.isArray(report.service_types)) {
+                        serviceTypes = report.service_types.join(', ');
+                    } else if (typeof report.service_types === 'string') {
+                        serviceTypes = report.service_types;
                     }
 
-                    const dateIn = report.Date_In ? new Date(report.Date_In).toLocaleDateString() : 'N/A';
-                    const statusBadge = report.Status === 'Completed' ?
+                    const dateIn = report.date_in ? new Date(report.date_in).toLocaleDateString() : 'N/A';
+                    const statusBadge = report.status === 'Completed' ?
                         '<span class="badge badge-success">Completed</span>' :
                         '<span class="badge badge-warning">Pending</span>';
 
-                    const totalAmount = parseFloat(report.Total_Amount || 0);
+                    const totalAmount = parseFloat(report.total_amount || 0);
 
                     $tbody.append(`
                         <tr>
-                            <td>${report.ReportID}</td>
-                            <td>${report.CustomerName}</td>
-                            <td>${report.ApplianceName}</td>
+                            <td>${report.report_id}</td>
+                            <td>${report.customer_name}</td>
+                            <td>${report.appliance_name}</td>
                             <td>${serviceTypes}</td>
                             <td>${dateIn}</td>
                             <td>${statusBadge}</td>
                             <td>${totalAmount.toFixed(2)}</td>
                             <td class="actions-col">
-                                <a href="#" class="edit-report" data-id="${report.ReportID}">
+                                <a href="#" class="edit-report" data-id="${report.report_id}">
                                     <i class="material-icons text-primary">edit</i>
                                 </a>
-                                <a href="#" class="delete-report" data-id="${report.ReportID}">
+                                <a href="#" class="delete-report" data-id="${report.report_id}">
                                     <i class="material-icons text-danger">delete</i>
                                 </a>
                             </td>
                         </tr>
                     `);
+                });
+
+                $('.create-transaction').off('click').on('click', function(e) {
+                    e.preventDefault();
+                    createTransactionFromReport($(this).data('id'));
                 });
 
                 $('#report-badge').toggle(response.data.length > 0);
@@ -1186,6 +1263,25 @@ $userSession = $auth->requireAuth('both');
             } finally {
                 showLoading(false, '#serviceReportListModal .modal-body');
             }
+        }
+
+        function updateSubmitButton(status, reportId = '') {
+            const $submitBtn = $('#submit-report-btn');
+
+            if(status === 'Completed' && reportId) {
+                $submitBtn.html('Submit Report');
+                $submitBtn.removeClass('btn-primary').addClass('btn-success');
+
+                $submitBtn.off('click').on('click', function(e) {
+                    e.preventDefault();
+                    createTransactionFromReport(reportId);
+                });
+            } else {
+                const buttonText = reportId ? 'Update Report' : 'Create Report';
+                $submitBtn.html(buttonText);
+                $submitBtn.removeClass('btn-success').addClass('btn-primary');
+            }
+            
         }
 
         function addPartRow(partData = {}) {
@@ -1255,7 +1351,7 @@ $userSession = $auth->requireAuth('both');
                     type: 'GET',
                     success: function(response) {
                         if (response.success && response.data) {
-                            const availableStock = response.data.Quantity_Stock;
+                            const availableStock = response.data.quantity_stock;
 
                             if (quantity > availableStock) {
                                 showAlert('warning', `Quantity exceeds available stock (${availableStock})`);
@@ -1298,14 +1394,46 @@ $userSession = $auth->requireAuth('both');
         }
 
 
-        function calculateServiceCharge() {
-            const servicePrices = {
-                installation: 500,
-                repair: 300,
-                cleaning: 200,
-                checkup: 150
-            };
+        let servicePrices = {};
 
+        async function loadServicePrices() {
+            try {
+                const response = await $.ajax({
+                    url: SERVICE_PRICE_API_URL + '?action=getAll',
+                    type: 'GET',
+                    dataType: 'json'
+                });
+
+                if(response && response.success) {
+                    servicePrices = response.data;
+                    console.log('Loaded service prices: ', servicePrices);
+                } else {
+                    // fallback to default prices 
+                    servicePrices = {
+                        installation: 500,
+                        repair: 300,
+                        cleaning: 200,
+                        checkup: 150
+                    };
+                    console.warn('Using fallback service prices');
+                }
+
+            } catch (error) {
+                console.error('Failed to load service prices: ', error);
+
+                // fallback to default prices 
+                servicePrices = {
+                    installation: 500,
+                    repair: 300,
+                    cleaning: 200,
+                    checkup: 150
+                };
+                console.warn('Using fallback service prices');
+            }
+        }
+
+
+        function calculateServiceCharge() {
             let total = 0;
 
             if ($('#installation').is(':checked')) total += servicePrices.installation;
@@ -1361,6 +1489,8 @@ $userSession = $auth->requireAuth('both');
             $('.staff-select').val('');
             $('input[type="checkbox"]').prop('checked', false);
             $('#report_id').val('');
+           
+            updateSubmitButton('', '');
             calculateTotals();
             updateRemoveButtons();
         }
@@ -1448,7 +1578,7 @@ $userSession = $auth->requireAuth('both');
                     });
 
                     if (response.success && response.data) {
-                        const availableStock = response.data.Quantity_Stock;
+                        const availableStock = response.data.quantity_stock;
                         if (part.quantity > availableStock) {
                             showAlert('danger', `Insufficient stock for ${part.name}. Available: ${availableStock}`);
                             isValid = false;
@@ -1476,6 +1606,69 @@ $userSession = $auth->requireAuth('both');
                 }
             });
             return used;
+        }
+
+        async function createTransactionFromReport(reportId) {
+            try {
+                showLoading(true, '#serviceReportListModal .modal-body');
+
+                // First check if transaction already exists
+                const checkResponse = await $.ajax({
+                    url: '../backend/api/transaction_api.php?action=getAll',
+                    method: 'GET',
+                    dataType: 'json'
+                });
+
+                if (checkResponse.success && checkResponse.data) {
+                    const existingTransaction = checkResponse.data.find(t => t.report_id == reportId);
+                    if (existingTransaction) {
+                        showAlert('info', 'Transaction already exists for this report');
+                        return;
+                    }
+                }
+
+                // first get the complete report data 
+                const response = await callServiceAPI('getById', null, reportId);
+                if(!response.success || !response.data) {
+                    throw new Error('Failed to load report data');
+                }
+
+                const reportData = response.data;
+
+                const transactionData = {
+                    report_id: reportId,
+                    customer_name: reportData.customer_name,
+                    appliance_name: reportData.appliance_name,
+                    total_amount: reportData.total_amount || 0,
+                    service_types: reportData.service_types || [],
+                    payment_status: 'Pending' 
+                };
+
+                const transactionResponse = await $.ajax({
+                    url: '../backend/api/transaction_api.php?action=createFromReport',
+                    method: 'POST',
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    data: JSON.stringify(transactionData),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if(!transactionResponse.success) {
+                    throw new Error(transactionResponse.message || 'Failed to create transaction');
+                }
+
+                    showAlert('success', 'Transaction created successfully');
+                    // Update button after successful creation
+                    updateSubmitButton('Completed', reportId);
+
+            } catch (error) {
+                console.error('Error creating transaction:', error);
+                showAlert('danger', 'Failed to create transaction: ' + error.message);
+            } finally {
+                showLoading(false, '#serviceReportListModal .modal-body');
+            }
         }
     </script>
 

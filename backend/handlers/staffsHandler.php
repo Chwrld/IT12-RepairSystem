@@ -3,11 +3,11 @@
 class StaffsHandler
 {
     private $conn;
-    private $table_name = "staff";
+    private $table_name = "staffs";
 
     public function getTotalTechnicians()
     {
-        $query = "SELECT COUNT(*) as total FROM {$this->table_name} WHERE role = 'Technician'";
+        $query = "SELECT COUNT(*) as total FROM {$this->table_name} WHERE role = 'technician'";
         $result = $this->conn->query($query);
         if ($result) {
             $row = $result->fetch_assoc();
@@ -48,7 +48,7 @@ class StaffsHandler
     {
         try {
             error_log("Searching for staff with email: " . $email);
-            $stmt = $this->conn->prepare("SELECT * FROM " . $this->table_name . " WHERE Email = ?");
+            $stmt = $this->conn->prepare("SELECT * FROM " . $this->table_name . " WHERE email = ?");
             if (!$stmt) {
                 error_log("Prepare failed: " . $this->conn->error);
                 return false;
@@ -77,7 +77,7 @@ class StaffsHandler
         try {
             error_log("Updating reset token for staff ID: " . $staffId);
 
-            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = ?, reset_token_expiry = ? WHERE StaffID = ?");
+            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = ?, reset_token_expiry = ? WHERE staff_id = ?");
             if (!$stmt) {
                 error_log("Prepare failed: " . $this->conn->error);
                 return false;
@@ -104,7 +104,7 @@ class StaffsHandler
         try {
             error_log("Clearing reset token for staff ID: " . $staffId);
 
-            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = NULL, reset_token_expiry = NULL WHERE StaffID = ?");
+            $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " SET reset_token = NULL, reset_token_expiry = NULL WHERE staff_id = ?");
             if (!$stmt) {
                 error_log("Prepare failed: " . $this->conn->error);
                 return false;
@@ -137,7 +137,7 @@ class StaffsHandler
             
             // Add search condition if search term is provided
             if (!empty($search)) {
-                $baseQuery .= " WHERE Fullname LIKE ? OR Username LIKE ? OR Email LIKE ? OR Role LIKE ?";
+                $baseQuery .= " WHERE full_name LIKE ? OR username LIKE ? OR email LIKE ? OR role LIKE ?";
             }
             
             // Get total count for pagination
@@ -157,7 +157,7 @@ class StaffsHandler
             $total = $totalRow['total'];
             
             // Get paginated data
-            $query = "SELECT * " . $baseQuery . " ORDER BY Date_Created DESC LIMIT ? OFFSET ?";
+            $query = "SELECT * " . $baseQuery . " ORDER BY date_created DESC LIMIT ? OFFSET ?";
             
             if (!empty($search)) {
                 $stmt = $this->conn->prepare($query);
@@ -173,8 +173,8 @@ class StaffsHandler
             
             $staffs = [];
             while ($row = $result->fetch_assoc()) {
-                $row['Last_Login'] = $this->formatTime($row['Last_Login']);
-                $row['Date_Created'] = $this->formatDate($row['Date_Created']);
+                $row['last_login'] = $this->formatTime($row['last_login']);
+                $row['date_created'] = $this->formatDate($row['date_created']);
                 $staffs[] = $row;
             }
             
@@ -195,7 +195,7 @@ class StaffsHandler
 
     public function getStaffsById($id)
     {
-        $query = "SELECT * FROM " . $this->table_name . " WHERE StaffID = ?";
+        $query = "SELECT * FROM " . $this->table_name . " WHERE staff_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         $stmt->execute();
@@ -208,7 +208,7 @@ class StaffsHandler
     public function addStaffs($fullname, $username, $email, $password, $role, $status)
     {
         //check first if username exists
-        $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ?";
+        $checkQuery = "SELECT staff_id FROM " . $this->table_name . " WHERE username = ?";
         $checkStmt = $this->conn->prepare($checkQuery);
         $checkStmt->bind_param('s', $username);
         $checkStmt->execute();
@@ -220,7 +220,7 @@ class StaffsHandler
         $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
         $query = "INSERT INTO " . $this->table_name . " 
-                    (Fullname, Username, Email, Password, Role, Status) VALUES (?, ?, ?, ?, ?, ?)";
+                    (full_name, username, email, password, role, status) VALUES (?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssssss', $fullname, $username, $email, $hashedpassword, $role, $status);
@@ -236,7 +236,7 @@ class StaffsHandler
     {
         try {
             //check if new username conflicts with others
-            $checkQuery = "SELECT StaffID FROM " . $this->table_name . " WHERE Username = ? AND StaffID != ?";
+            $checkQuery = "SELECT staff_id FROM " . $this->table_name . " WHERE username = ? AND staff_id != ?";
             $checkStmt = $this->conn->prepare($checkQuery);
             $checkStmt->bind_param('si', $username, $id);
             $checkStmt->execute();
@@ -248,14 +248,14 @@ class StaffsHandler
             if ($password !== null) {
                 $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
-                $query = "UPDATE " . $this->table_name . "  SET Fullname = ?, Username = ?, Email = ?, Password = ?, Role = ?, Status = ?
-                            WHERE StaffID = ?";
+                $query = "UPDATE " . $this->table_name . "  SET full_name = ?, username = ?, email = ?, password = ?, role = ?, status = ?
+                            WHERE staff_id = ?";
                 $stmt = $this->conn->prepare($query);
                 $stmt->bind_param('ssssssi', $fullname, $username, $email, $hashedpassword, $role, $status, $id);
             } else {
                 $query = "UPDATE " . $this->table_name . "
-                        SET Fullname = ?, Username = ?, Email = ?, Role = ?, Status = ?
-                        WHERE StaffID = ?";
+                        SET full_name = ?, username = ?, email = ?, role = ?, status = ?
+                        WHERE staff_id = ?";
                 $stmt = $this->conn->prepare($query);
                 $stmt->bind_param('sssssi', $fullname, $username, $email, $role, $status, $id);
             }
@@ -273,7 +273,7 @@ class StaffsHandler
     public function verifyCurrentPassword($staffId, $currentPassword)
     {
         try {
-            $query = "SELECT Password FROM " . $this->table_name . " WHERE StaffID = ?";
+            $query = "SELECT Password FROM " . $this->table_name . " WHERE staff_id = ?";
 
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param('i', $staffId);
@@ -308,7 +308,7 @@ class StaffsHandler
 
     public function deleteStaffs($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE StaffID = ?";
+        $query = "DELETE FROM " . $this->table_name . " WHERE staff_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('i', $id);
         return $stmt->execute();
@@ -318,11 +318,11 @@ class StaffsHandler
     public function getStaffsbyRole($role = null)
     {
         try {
-            $query = "SELECT StaffID, Username, Role FROM " . $this->table_name . " WHERE Status = 'Active'";
+            $query = "SELECT staff_id, username, role FROM " . $this->table_name . " WHERE status = 'Active'";
 
             //role filter if specified
             if ($role !== null) {
-                $query .= " AND Role = ?";
+                $query .= " AND role = ?";
                 $stmt = $this->conn->prepare($query);
                 $stmt->bind_param('s', $role);
             } else {
@@ -352,8 +352,8 @@ class StaffsHandler
         try {
             error_log("Validating reset token: " . $token);
 
-            $stmt = $this->conn->prepare("SELECT StaffID FROM " . $this->table_name . " 
-                WHERE reset_token = ? AND reset_token_expiry > NOW() AND Status = 'Active'");
+            $stmt = $this->conn->prepare("SELECT staff_id FROM " . $this->table_name . " 
+                WHERE reset_token = ? AND reset_token_expiry > NOW() AND status = 'Active'");
 
             if (!$stmt) {
                 error_log("Prepare failed: " . $this->conn->error);
@@ -371,10 +371,10 @@ class StaffsHandler
             $staff = $result->fetch_assoc();
 
             if ($staff) {
-                error_log("Valid token found for staff ID: " . $staff['StaffID']);
+                error_log("Valid token found for staff ID: " . $staff['staff_id']);
                 return [
                     'valid' => true,
-                    'staff_id' => $staff['StaffID']
+                    'staff_id' => $staff['staff_id']
                 ];
             }
 
@@ -394,7 +394,7 @@ class StaffsHandler
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
             $stmt = $this->conn->prepare("UPDATE " . $this->table_name . " 
-                SET Password = ? WHERE StaffID = ?");
+                SET password = ? WHERE staff_id = ?");
 
             if (!$stmt) {
                 error_log("Prepare failed: " . $this->conn->error);
@@ -416,3 +416,4 @@ class StaffsHandler
         }
     }
 }
+?>

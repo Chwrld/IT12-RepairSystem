@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__.'/../../backend/handlers/transactionHandler.php';
+require __DIR__.'/../../backend/handlers/transactionsHandler.php';
 require __DIR__.'/../../backend/handlers/Database.php';
 
 header("Content-Type: application/json");
@@ -24,21 +24,105 @@ $db = $database->getConnection();
 if($db->connect_error) {
     sendResponse(false, null, 'Database connection failed: ' . $db->connect_error, 500);
 }
-$transactionHandler = new TransactionHandler($db);
+$transactionHandler = new transactionsHandlers($db);
 
 $method = $_SERVER['REQUEST_METHOD'];
-
 $input = json_decode(file_get_contents('php://input'), true);
-if(($method === 'POST' || $method === 'PUT') && json_last_error() !== JSON_ERROR_NONE) {
-    sendResponse(false, null, 'Invalid JSON input', 400);
-}
+$action = $_GET['action'] ?? '';
 
 $action = $_GET['action'] ?? '';
 
 try {
     switch($action) {
+
         case 'getAll':
-            
+            if($method !== 'GET') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+
+            $result = $transactionHandler->getAllTransactions();
+            if(!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+
+        case 'getById':
+            if($method !== 'GET') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+
+            $id = $_GET['id'] ?? null;
+            if(!$id || !is_numeric($id)) {
+                sendResponse(false, null, 'Valid Transaction ID required', 400);
+            }
+
+            $result = $transactionHandler->getTransactionById($id);
+            if(!$result['success']) {
+                sendResponse(false, null, $result['message'], 404);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+
+        case 'createFromReport':
+            if($method !== 'POST') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+
+            $reportId = $input['report_id'] ?? null;
+            $customerName = $input['customer_name'] ?? null;
+            $applianceName = $input['appliance_name'] ?? null;
+            $totalAmount = $input['total_amount'] ?? null;
+
+            if(!$reportId || !$customerName || !$applianceName || !$totalAmount) {
+                sendResponse(false, null, 'All fields are required: report_id, customer_name, appliance_name, total_amount', 400);
+            }
+
+            $result = $transactionHandler->createTransactionFromReport($reportId, $customerName, $applianceName, $totalAmount);
+            if(!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+
+        case 'updatePayment':
+            if($method !== 'PUT') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+
+            $transactionId = $input['transaction_id'] ?? null;
+            $paymentStatus = $input['payment_status'] ?? null;
+            $receivedById = $input['received_by'] ?? null;
+
+            if(!$transactionId || !$paymentStatus) {
+                sendResponse(false, null, 'Transaction ID and payment are required', 400);
+            }
+
+            if(!in_array($paymentStatus, ['Paid', 'Pending'])) {
+                sendResponse(false, null, 'Invalid payment status', 400);
+            }
+
+            $result = $transactionHandler->updatePaymentStatus($transactionId, $paymentStatus, $receivedById);
+            if (!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+
+        case 'getStats':
+            if ($method !== 'GET') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+
+            $result = $transactionHandler->getTransactionStats();
+            if (!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
+            break;
+ 
+        default:
+            sendResponse(false, null, 'Invalid action specified', 400);
             break;
     }
 } catch(Exception $e) {

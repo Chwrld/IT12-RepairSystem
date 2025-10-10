@@ -3,8 +3,9 @@ require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('both');
+$userSession = $auth->requireAuth('admin');
 ?>
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -306,17 +307,17 @@ $userSession = $auth->requireAuth('both');
                 try {
                     const html = parts.map(part => {
                         return `<tr>
-                                    <td>${part.PartID || ''}</td>
-                                    <td>${part.Part_No || ''}</td>
-                                    <td>${part.Description || ''}</td>
-                                    <td>${part.Price || ''}</td>
-                                    <td>${part.Quantity_Stock || ''}</td>
+                                    <td>${part.part_id || ''}</td>
+                                    <td>${part.part_no || ''}</td>
+                                    <td>${part.description || ''}</td>
+                                    <td>${part.price || ''}</td>
+                                    <td>${part.quantity_stock || ''}</td>
                                     <td>
                                         <span class='d-inline-flex'>
-                                            <a href='#' class='edit-part mr-2' data-id='${part.PartID}' data-toggle='modal' data-target='#editPartModal' title='EditParts'>
+                                            <a href='#' class='edit-part mr-2' data-id='${part.part_id}' data-toggle='modal' data-target='#editPartModal' title='EditParts'>
                                                 <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
                                             </a>
-                                            <a href="#" class="delete-part mr-2" data-id="${part.PartID}" data-toggle="modal" data-target="#deletePartModal" title='DeleteParts'>
+                                            <a href="#" class="delete-part mr-2" data-id="${part.part_id}" data-toggle="modal" data-target="#deletePartModal" title='DeleteParts'>
                                                 <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
                                             </a>
                                         </span>
@@ -343,11 +344,11 @@ $userSession = $auth->requireAuth('both');
                         dataType: 'json',
                         success: function(response) {
                             if(response && response.success) {
-                                $('#edit_part_id').val(response.data.PartID);
-                                $('#edit_part_no').val(response.data.Part_No);
-                                $('#edit_description').val(response.data.Description);
-                                $('#edit_price').val(response.data.Price);
-                                $('#edit_qty').val(response.data.Quantity_Stock);
+                                $('#edit_part_id').val(response.data.part_id);
+                                $('#edit_part_no').val(response.data.part_no);
+                                $('#edit_description').val(response.data.description);
+                                $('#edit_price').val(response.data.price);
+                                $('#edit_qty').val(response.data.quantity_stock);
                             }
                         }
                     });

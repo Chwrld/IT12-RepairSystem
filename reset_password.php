@@ -22,7 +22,7 @@ if (!empty($token)) {
         $db = new Database();
         $conn = $db->getConnection();
 
-        $query = "SELECT StaffID, Email, reset_token, reset_token_expiry FROM staff WHERE reset_token = ? AND UNIX_TIMESTAMP(reset_token_expiry) > UNIX_TIMESTAMP()";
+        $query = "SELECT staff_id, email, reset_token, reset_token_expiry FROM staffs WHERE reset_token = ? AND UNIX_TIMESTAMP(reset_token_expiry) > UNIX_TIMESTAMP()";
         error_log("Query: " . $query);
 
         $stmt = $conn->prepare($query);
@@ -42,12 +42,12 @@ if (!empty($token)) {
         if ($result->num_rows > 0) {
             $valid = true;
             $staff = $result->fetch_assoc();
-            error_log("Found valid token for staff: " . $staff['Email']);
+            error_log("Found valid token for staff: " . $staff['email']);
             error_log("Token expiry: " . $staff['reset_token_expiry']);
         } else {
             // Check if token exists but is expired
             $stmt->close();
-            $stmt = $conn->prepare("SELECT reset_token_expiry FROM staff WHERE reset_token = ?");
+            $stmt = $conn->prepare("SELECT reset_token_expiry FROM staffs WHERE reset_token = ?");
             $stmt->bind_param("s", $token);
             $stmt->execute();
             $expiry_result = $stmt->get_result();

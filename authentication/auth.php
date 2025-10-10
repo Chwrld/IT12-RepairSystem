@@ -80,7 +80,13 @@ try {
     $result = $auth->login($username, $password);
 
     if ($result['success']) {
-        $redirectUrl = "$baseUrl/views/home.php";
+        if($result['user_type'] === 'admin') {
+            $redirectUrl = "$baseUrl/views/home.php";
+        } else {
+            $redirectUrl = "$baseUrl/staff/staff_dashboard.php";
+        }
+
+        error_log("Redirecting user type '{$result['user_type']}' to: $redirectUrl");
         header("Location: $redirectUrl");
         exit();
     }
