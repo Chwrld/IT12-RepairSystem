@@ -1224,9 +1224,8 @@ $userSession = $auth->requireAuth('admin');
             data: JSON.stringify(updatedData),
             success: function(response) {
                 if(response.success) {
-                    showAlert('success', 'Service report updated successfully');
                     disableFormEditing();
-                    loadTransactionData($('#update_transaction_id').val());
+                    reloadServiceReportData(reportId);
                 } else {
                     throw new Error(response.message || 'Failed to update service report');
                 }
@@ -1235,6 +1234,39 @@ $userSession = $auth->requireAuth('admin');
                 console.error('Error updating service report: ', error);
                 showAlert('danger', 'Failed to update service report: ' + (xhr.responseJSON.message || error));
                 populateFormData(originalFormData);
+            },
+            complete: function() {
+                showLoading(false, '#transactionFormModal .modal-body');
+            }
+        });
+    }
+
+    function reloadServiceReportData(reportId) {
+        showLoading(true, '#transactionFormModal .modal-body');
+
+        $.ajax({
+            url: '../backend/api/service_api.php?action=getById&id=' + reportId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(response) {
+                if(response.success && response.data) {
+                    let serviceData;
+                    if (Array.isArray(response.data)) {
+                        serviceData = response.data[0];
+                    } else {
+                        serviceData = response.data;
+                    }
+                    
+                    populateTransactionForm(serviceData);
+                    showAlert('success', 'Service report updated and reloaded successfully');
+                } else {
+                    throw new Error(response.message || 'Failed to reload service report data');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error reloading service report:', error);
+                // Don't show error alert here since the update was successful
+                // Just log it and close the loading indicator
             },
             complete: function() {
                 showLoading(false, '#transactionFormModal .modal-body');
