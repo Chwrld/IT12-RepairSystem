@@ -8,13 +8,14 @@ $userSession = $auth->requireAuth('admin');
 
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Parts - Repair Service</title>
     <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/custom.css">    
+    <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -22,32 +23,57 @@ $userSession = $auth->requireAuth('admin');
 </head>
 
 <style>
-     .actions-col {
-            min-width: 180px; /* Adjust as needed */
-        }
-        .actions-col a {
-            display: inline-block;
-            margin-right: 8px;
-            vertical-align: middle;
-        }
-        .actions-col a:last-child {
-            margin-right: 0;
+    .actions-col {
+        min-width: 180px;
+        /* Adjust as needed */
+    }
+
+    .actions-col a {
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .actions-col a:last-child {
+        margin-right: 0;
+    }
+
+    .alert-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        animation: slideIn 0.5s forwards;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
         }
 
-        .alert-notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            min-width: 300px;
-            animation: slideIn 0.5s forwards;
+        to {
+            transform: translateX(0);
+            opacity: 1;
         }
+    }
 
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
+    /* Pagination footer styling copied from archive_history.php */
+    .pagination .page-link {
+        color: #242424ff;
+        border-color: #dee2e6;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #242424ff;
+        border-color: #242424ff;
+        color: #fff;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+    }
 </style>
+
 <body>
     <div class="wrapper">
         <div class="body-overlay"></div>
@@ -57,10 +83,10 @@ $userSession = $auth->requireAuth('admin');
 
         <div id="content">
             <!-- Top Navbar -->
-            <?php 
-                $pageTitle = 'Parts';
-                $breadcrumb = 'Parts';
-                include __DIR__ . '/../layout/navbar.php'; 
+            <?php
+            $pageTitle = 'Parts';
+            $breadcrumb = 'Parts';
+            include __DIR__ . '/../layout/navbar.php';
             ?>
 
             <!-- Main Content -->
@@ -91,6 +117,14 @@ $userSession = $auth->requireAuth('admin');
                                             <!-- Add more static rows as needed -->
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                    <div class="text-muted">
+                                        <span id="partsPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                    </div>
+                                    <nav aria-label="Parts navigation">
+                                        <ul class="pagination pagination-sm mb-0" id="partsPagination"></ul>
+                                    </nav>
                                 </div>
                             </div>
                         </div>
@@ -203,8 +237,11 @@ $userSession = $auth->requireAuth('admin');
     <script src="../js/bootstrap.min.js"></script>
 
 
-    <script type="text/javascript">     
+    <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/parts_api.php';
+        let partsCurrentPage = 1;
+        let partsPageSize = 10;
+        let partsSearchTerm = '';
 
         function showAlert(type, message) {
             $('.alert-notification').remove();
@@ -221,85 +258,82 @@ $userSession = $auth->requireAuth('admin');
             setTimeout(() => {
                 $('.alert-notification').alert('close');
             }, 5000);
-        } 
+        }
 
         $(document).ready(function() {
-            loadParts();
+            loadParts(1);
 
-            $(".xp-menubar").on('click',function(){
+            // Initialize search functionality (server-side)
+            $('#searchInput').on('keyup', function() {
+                partsSearchTerm = ($(this).val() || '').toLowerCase().trim();
+                partsCurrentPage = 1;
+                loadParts(1);
+            });
+
+            $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
             });
-            
-            $(".xp-menubar,.body-overlay").on('click',function(){
+
+            // Server-side search; no DOM-only filter
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
 
-            function loadParts() {
+            function loadParts(page = 1) {
                 console.log("Attempting to load parts from:", API_BASE_URL);
 
+                const params = new URLSearchParams({
+                    action: 'getAllParts',
+                    page: String(page),
+                    itemsPerPage: String(partsPageSize),
+                    search: partsSearchTerm || ''
+                });
+
                 $.ajax({
-                   url: API_BASE_URL + '?action=getAllParts',
-                   type: 'GET',
-                   dataType: 'json',
-                   success: function(response) {
-                    console.log("Full API Response:", response);
-
-                    let parts = [];
-                    let message = 'No parts found';
-
-                    if(response && response.success) {
-                        if(response.data && response.data.success && Array.isArray(response.data.data)) {
-                            parts = response.data.data;
-                            message = response.data.message || 'Parts loaded successfully';
-                        }
-
-                        else if(Array.isArray(response.data)) {
-                            parts = response.data;
-                            message = response.message || 'Parts loaded successfully';
+                    url: API_BASE_URL + '?' + params.toString(),
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log("Full API Response:", response);
+                        if (response && response.success && response.data) {
+                            const payload = response.data; // {parts, currentPage, totalPages, totalItems, itemsPerPage}
+                            partsCurrentPage = Number(payload.currentPage) || 1;
+                            partsPageSize = Number(payload.itemsPerPage) || partsPageSize;
+                            const parts = Array.isArray(payload.parts) ? payload.parts : [];
+                            renderParts(parts);
+                            updatePartsPaginationInfo(payload.totalItems || 0, (partsCurrentPage - 1) * partsPageSize + 1, (partsCurrentPage - 1) * partsPageSize + parts.length);
+                            renderPartsPagination(payload.totalPages || 1);
                         } else {
-                            console.warn("Unexpected response format:", response);
-                            message = 'Unexpected data format received';
+                            const errorMsg = response?.message || 'Unknown error';
+                            console.error("API Error:", errorMsg);
+                            $('#partsTableBody').html('<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>');
                         }
-
-                        if(parts.length === 0) {
-                            console.warn(message);
-                        }
-                        renderParts(parts);
-
-                    } else {
-                        const errorMsg = response?.message || (response.data && response.data.message) || 'Unknown error';
-
-                        console.error("API Error:", errorMsg);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
                         $('#partsTableBody').html(
-                            '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
+                            '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
                         );
-
                     }
-                   },
-                   error: function(xhr, status, error) {
-                    console.error("AJAX Error:", status, error);
-                    $('#partsTableBody').html(
-                        '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
-                    );
-                   } 
                 });
             }
 
-             function renderParts(parts) {
+            function renderParts(parts) {
                 console.log("Rendering parts:", parts);
 
                 const $tableBody = $('#partsTableBody');
                 $tableBody.empty();
 
-                if(!Array.isArray(parts)) {
+                if (!Array.isArray(parts)) {
                     console.error("Invalid parts data - expected array:", parts);
                     $tableBody.html('<tr><td colspan="5">Error: Invalid data format</td></tr>');
                     return;
                 }
 
-                if(parts.length === 0) {
+                if (parts.length === 0) {
                     $tableBody.html('<tr><td colspan="6" class="text-center">No parts found</td></tr>');
                     return;
                 }
@@ -325,12 +359,62 @@ $userSession = $auth->requireAuth('admin');
                                 </tr>`;
                     }).join('');
 
-                        $('#partsTableBody').html(html);
-                        bindPartsEvents();
+                    $('#partsTableBody').html(html);
+                    bindPartsEvents();
                 } catch (error) {
                     console.error("Error rendering parts:", error);
                     $tableBody.html('<tr><td colspan="5">Error displaying part data</td></tr>');
                 }
+            }
+
+            function updatePartsPaginationInfo(totalItems, start, end) {
+                const $info = $('#partsPaginationInfo');
+                if (totalItems === 0) {
+                    $info.text('Showing 0 to 0 of 0 entries');
+                    return;
+                }
+                $info.text(`Showing ${start} to ${Math.min(end, totalItems)} of ${totalItems} entries`);
+            }
+
+            function renderPartsPagination(totalPages) {
+                const $pagination = $('#partsPagination');
+                $pagination.empty();
+
+                const prevDisabled = partsCurrentPage === 1 ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${partsCurrentPage - 1}">Previous</a></li>`);
+
+                const maxVisible = 5;
+                let start = Math.max(1, partsCurrentPage - Math.floor(maxVisible / 2));
+                let end = Math.min(totalPages, start + maxVisible - 1);
+                if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+
+                if (start > 1) {
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`);
+                    if (start > 2) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                }
+
+                for (let i = start; i <= end; i++) {
+                    const active = i === partsCurrentPage ? 'active' : '';
+                    $pagination.append(`<li class="page-item ${active}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
+                }
+
+                if (end < totalPages) {
+                    if (end < totalPages - 1) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`);
+                }
+
+                if (totalPages < 1) totalPages = 1;
+                const nextDisabled = partsCurrentPage === totalPages ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${partsCurrentPage + 1}">Next</a></li>`);
+
+                $pagination.find('.page-link').on('click', function(e) {
+                    e.preventDefault();
+                    const page = parseInt($(this).data('page'));
+                    if (!isNaN(page) && page !== partsCurrentPage) {
+                        partsCurrentPage = page;
+                        loadParts(partsCurrentPage);
+                    }
+                });
             }
 
             function bindPartsEvents() {
@@ -343,7 +427,7 @@ $userSession = $auth->requireAuth('admin');
                         type: 'GET',
                         dataType: 'json',
                         success: function(response) {
-                            if(response && response.success) {
+                            if (response && response.success) {
                                 $('#edit_part_id').val(response.data.part_id);
                                 $('#edit_part_no').val(response.data.part_no);
                                 $('#edit_description').val(response.data.description);
@@ -358,13 +442,13 @@ $userSession = $auth->requireAuth('admin');
                 $('.delete-part').click(function() {
                     $('#delete_part_id').val($(this).data('id'));
                     $('#deletePartModal').modal('show');
-                }); 
+                });
             }
 
             $.fn.serializeObject = function() {
                 const arr = $(this).serializeArray();
                 const obj = {};
-                for(let item of arr) {
+                for (let item of arr) {
                     obj[item.name] = item.value;
                 }
                 return obj;
@@ -387,7 +471,7 @@ $userSession = $auth->requireAuth('admin');
                     data: JSON.stringify(partsData),
                     contentType: 'application/json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#addPartModal').modal('hide');
                             $('#addPartsForm')[0].reset();
                             loadParts();
@@ -417,7 +501,7 @@ $userSession = $auth->requireAuth('admin');
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#editPartModal').modal('hide');
                             $('#editPartsForm')[0].reset();
                             loadParts();
@@ -442,7 +526,7 @@ $userSession = $auth->requireAuth('admin');
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#deletePartModal').modal('hide');
                             $('#deletePartsForm')[0].reset();
                             loadParts();
@@ -460,4 +544,5 @@ $userSession = $auth->requireAuth('admin');
     </script>
 
 </body>
+
 </html>

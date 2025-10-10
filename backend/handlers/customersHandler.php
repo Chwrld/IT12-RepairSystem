@@ -60,6 +60,68 @@ class CustomerHandler
         return $customers;
     }
 
+    public function getAllCustomersPaginated($page = 1, $itemsPerPage = 10, $search = '')
+    {
+        try {
+            $page = max(1, intval($page));
+            $itemsPerPage = max(1, intval($itemsPerPage));
+            $offset = ($page - 1) * $itemsPerPage;
+
+            $baseFrom = " FROM {$this->table_name} ";
+            $where = '';
+            $params = [];
+            $types = '';
+            if (!empty($search)) {
+                $where = " WHERE first_name LIKE ? OR last_name LIKE ? OR CONCAT(first_name,' ',last_name) LIKE ? OR address LIKE ? OR phone_no LIKE ?";
+                $like = "%{$search}%";
+                $params = [ $like, $like, $like, $like, $like ];
+                $types = 'sssss';
+            }
+
+            $countSql = "SELECT COUNT(*) as total" . $baseFrom . $where;
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($countSql);
+                $stmt->bind_param($types, ...$params);
+                $stmt->execute();
+                $countRes = $stmt->get_result();
+            } else {
+                $countRes = $this->conn->query($countSql);
+            }
+            $totalRow = $countRes->fetch_assoc();
+            $total = intval($totalRow['total'] ?? 0);
+
+            $dataSql = "SELECT customer_id, CONCAT(first_name,' ',last_name) as FullName, address, phone_no" . $baseFrom . $where . " ORDER BY customer_id DESC LIMIT ? OFFSET ?";
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($dataSql);
+                $types2 = $types . 'ii';
+                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $stmt->bind_param($types2, ...$params2);
+            } else {
+                $stmt = $this->conn->prepare($dataSql);
+                $stmt->bind_param('ii', $itemsPerPage, $offset);
+            }
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $customers = [];
+            while ($row = $result->fetch_assoc()) {
+                $customers[] = $row;
+            }
+
+            $totalPages = (int)ceil($total / $itemsPerPage);
+            return [
+                'customers' => $customers,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'totalItems' => $total,
+                'itemsPerPage' => $itemsPerPage
+            ];
+        } catch (Exception $e) {
+            error_log('Error in getAllCustomersPaginated: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     public function getCustomerById($id)
     {
         $query = "SELECT * FROM " . $this->table_name . " WHERE customer_id = ?";

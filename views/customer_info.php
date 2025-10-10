@@ -54,6 +54,20 @@ $userSession = $auth->requireAuth('both');
                 opacity: 1;
             }
         }
+
+        /* Pagination footer styling copied from archive_history.php */
+        .pagination .page-link {
+            color: #242424ff;
+            border-color: #dee2e6;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #242424ff;
+            border-color: #242424ff;
+            color: #fff;
+        }
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+        }
     </style>
 </head>
 
@@ -100,6 +114,14 @@ $userSession = $auth->requireAuth('both');
                                             <!--data will be populate by javascript-->
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                    <div class="text-muted">
+                                        <span id="custPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                    </div>
+                                    <nav aria-label="Customers navigation">
+                                        <ul class="pagination pagination-sm mb-0" id="custPagination"></ul>
+                                    </nav>
                                 </div>
                             </div>
                         </div>
@@ -473,10 +495,10 @@ $userSession = $auth->requireAuth('both');
             name: null
         };
 
-            //apply sorting and filtering
-            //$('#dateSort, #roleSort, #filterBy').change(function() {
-                //applySortingAndFiltering();
-            //});
+        //apply sorting and filtering
+        //$('#dateSort, #roleSort, #filterBy').change(function() {
+        //applySortingAndFiltering();
+        //});
 
         //API Base URL
         const API_BASE_URL = '../../RepairSystem/backend/api/customer_appliance_api.php';
@@ -504,7 +526,18 @@ $userSession = $auth->requireAuth('both');
         }
 
         $(document).ready(function() {
-            loadCustomers();
+            let custCurrentPage = 1;
+            let custPageSize = 10;
+            let custSearchTerm = '';
+
+            loadCustomers(1);
+
+            // Initialize search functionality (server-side)
+            $('#searchInput').on('keyup', function() {
+                custSearchTerm = ($(this).val() || '').toLowerCase().trim();
+                custCurrentPage = 1;
+                loadCustomers(1);
+            });
 
             $(" .xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
@@ -595,44 +628,32 @@ $userSession = $auth->requireAuth('both');
 
             });
 
+            // Server-side search; no DOM-only filter
+
             //Load Customer Function
-            function loadCustomers() {
+            function loadCustomers(page = 1) {
                 console.log("Attempting to load customers from:", API_BASE_URL);
 
                 $.ajax({
-                    url: API_BASE_URL + '?action=getAllCustomers',
+                    url: API_BASE_URL + '?action=getAllCustomers&page=' + page + '&itemsPerPage=' + custPageSize + '&search=' + encodeURIComponent(custSearchTerm),
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
                         console.log("Full API Response:", response);
-
-                        let customers = [];
-                        let message = 'No customers found';
-
-                        if (response && response.success) {
-                            if (response.data && response.data.success && Array.isArray(response.data.data)) {
-                                customers = response.data.data;
-                                message = response.data.message || 'Customers loaded successfully';
-                            } else if (Array.isArray(response.data)) {
-                                customers = response.data;
-                                message = response.message || 'Customers loaded successfully';
-                            } else {
-                                console.warn("Unexpected response format:", response);
-                                message = 'Unexpected data format received';
-                            }
-
-                            if (customers.length === 0) {
-                                console.warn(message);
-                            }
-                    
+                        if (response && response.success && response.data) {
+                            const payload = response.data; // {customers, currentPage, totalPages, totalItems, itemsPerPage}
+                            const customers = Array.isArray(payload.customers) ? payload.customers : [];
+                            custCurrentPage = Number(payload.currentPage) || 1;
+                            custPageSize = Number(payload.itemsPerPage) || custPageSize;
                             renderCustomers(customers);
-
+                            const start = (custCurrentPage - 1) * custPageSize + 1;
+                            const end = (custCurrentPage - 1) * custPageSize + customers.length;
+                            updateCustPaginationInfo(payload.totalItems || 0, start, end);
+                            renderCustPagination(payload.totalPages || 1);
                         } else {
-                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unkown error';
+                            const errorMsg = response?.message || 'Unknown error';
                             console.error("API Error:", errorMsg);
-                            $('#customersTableBody').html(
-                                '<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>'
-                            );
+                            $('#customersTableBody').html('<tr><td colspan="5">Error: ' + errorMsg + '</td></tr>');
                         }
                     },
                     error: function(xhr, status, error) {
@@ -640,6 +661,56 @@ $userSession = $auth->requireAuth('both');
                         $('#customersTableBody').html(
                             '<tr><td colspan="5">Failed to load data. Check console.</td></tr>'
                         )
+                    }
+                });
+            }
+
+            function updateCustPaginationInfo(totalItems, start, end) {
+                const $info = $('#custPaginationInfo');
+                if (totalItems === 0) {
+                    $info.text('Showing 0 to 0 of 0 entries');
+                    return;
+                }
+                $info.text(`Showing ${start} to ${Math.min(end, totalItems)} of ${totalItems} entries`);
+            }
+
+            function renderCustPagination(totalPages) {
+                const $pagination = $('#custPagination');
+                $pagination.empty();
+
+                const prevDisabled = custCurrentPage === 1 ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${custCurrentPage - 1}">Previous</a></li>`);
+
+                const maxVisible = 5;
+                let start = Math.max(1, custCurrentPage - Math.floor(maxVisible / 2));
+                let end = Math.min(totalPages, start + maxVisible - 1);
+                if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+
+                if (start > 1) {
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`);
+                    if (start > 2) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                }
+
+                for (let i = start; i <= end; i++) {
+                    const active = i === custCurrentPage ? 'active' : '';
+                    $pagination.append(`<li class="page-item ${active}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
+                }
+
+                if (end < totalPages) {
+                    if (end < totalPages - 1) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`);
+                }
+
+                if (totalPages < 1) totalPages = 1;
+                const nextDisabled = custCurrentPage === totalPages ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${custCurrentPage + 1}">Next</a></li>`);
+
+                $pagination.find('.page-link').on('click', function(e) {
+                    e.preventDefault();
+                    const page = parseInt($(this).data('page'));
+                    if (!isNaN(page) && page !== custCurrentPage) {
+                        custCurrentPage = page;
+                        loadCustomers(custCurrentPage);
                     }
                 });
             }
@@ -673,7 +744,7 @@ $userSession = $auth->requireAuth('both');
                     success: function(response) {
                         if (response && response.success) {
                             renderAppliances(response.data);
-                        } else {
+                } else {
                             renderAppliances([]);
                         }
                     },

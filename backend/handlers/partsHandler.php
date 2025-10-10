@@ -37,6 +37,69 @@ class PartsHandler
         }
     }
 
+    public function getAllPartsPaginated($page = 1, $itemsPerPage = 10, $search = '')
+    {
+        try {
+            $page = max(1, intval($page));
+            $itemsPerPage = max(1, intval($itemsPerPage));
+            $offset = ($page - 1) * $itemsPerPage;
+
+            $where = '';
+            $params = [];
+            $types = '';
+            if (!empty($search)) {
+                $where = " WHERE part_no LIKE ? OR description LIKE ?";
+                $like = "%{$search}%";
+                $params = [ $like, $like ];
+                $types = 'ss';
+            }
+
+            $countSql = "SELECT COUNT(*) as total FROM {$this->table_name}{$where}";
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($countSql);
+                $stmt->bind_param($types, ...$params);
+                $stmt->execute();
+                $countRes = $stmt->get_result();
+            } else {
+                $countRes = $this->conn->query($countSql);
+            }
+            $totalRow = $countRes->fetch_assoc();
+            $total = intval($totalRow['total'] ?? 0);
+
+            $dataSql = "SELECT * FROM {$this->table_name}{$where} ORDER BY part_id DESC LIMIT ? OFFSET ?";
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($dataSql);
+                $types2 = $types . 'ii';
+                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $stmt->bind_param($types2, ...$params2);
+            } else {
+                $stmt = $this->conn->prepare($dataSql);
+                $stmt->bind_param('ii', $itemsPerPage, $offset);
+            }
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $parts = [];
+            while ($row = $result->fetch_assoc()) {
+                // normalize numeric fields
+                if (isset($row['price'])) $row['price'] = (float)$row['price'];
+                if (isset($row['quantity_stock'])) $row['quantity_stock'] = (int)$row['quantity_stock'];
+                $parts[] = $row;
+            }
+
+            $totalPages = (int)ceil($total / $itemsPerPage);
+            return $this->formatResponse(true, [
+                'parts' => $parts,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'totalItems' => $total,
+                'itemsPerPage' => $itemsPerPage
+            ]);
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
     public function getPartsById($id)
     {
         $query = "SELECT * FROM " . $this->table_name . " WHERE part_id = ?";

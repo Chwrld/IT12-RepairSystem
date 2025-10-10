@@ -44,8 +44,24 @@ try {
             if($method !== 'GET') {
                 sendResponse(false, null, 'Method not allowed', 405);
             }
+            // Optional simple list without pagination
             $result = $servicePriceHandler->getAllServicePricesFrontend();
             sendResponse($result['success'], $result['data'], $result['message']);
+            break;
+
+        case 'getAllPaginated':
+            if ($method !== 'GET') {
+                sendResponse(false, null, 'Method not allowed', 405);
+            }
+            $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+            $itemsPerPage = isset($_GET['itemsPerPage']) ? intval($_GET['itemsPerPage']) : 10;
+            $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+            $result = $servicePriceHandler->getAllPaginated($page, $itemsPerPage, $search);
+            if (!$result['success']) {
+                sendResponse(false, null, $result['message'], 400);
+            }
+            sendResponse(true, $result['data'], $result['message']);
             break;
 
         case 'getById':

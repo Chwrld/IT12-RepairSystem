@@ -35,11 +35,26 @@ try {
 
         case 'getAllStaffs':
             try {
-                $result = $staffHandler->getAllStaffs();
-                if ($result === false) {
-                    sendResponse(false, null, 'Failed to retrieve the staffs', 500);
+                $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+                $itemsPerPage = isset($_GET['itemsPerPage']) ? intval($_GET['itemsPerPage']) : 10;
+                $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+                $result = $staffHandler->getAllStaffs($page, $itemsPerPage, $search);
+                if (!$result || (isset($result['success']) && $result['success'] === false)) {
+                    $message = is_array($result) && isset($result['message']) ? $result['message'] : 'Failed to retrieve the staffs';
+                    sendResponse(false, null, $message, 500);
                 }
-                sendResponse(true, $result, count($result) . ' staffs found');
+
+                // If handler returns formatted response
+                if (isset($result['success']) && isset($result['data'])) {
+                    $data = $result['data'];
+                    $count = isset($data['staffs']) && is_array($data['staffs']) ? count($data['staffs']) : 0;
+                    sendResponse(true, $data, $count . ' staffs found');
+                } else {
+                    // Backward compatibility: assume $result is the data payload
+                    $count = isset($result['staffs']) && is_array($result['staffs']) ? count($result['staffs']) : 0;
+                    sendResponse(true, $result, $count . ' staffs found');
+                }
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }

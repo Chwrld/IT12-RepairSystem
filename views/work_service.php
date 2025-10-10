@@ -57,6 +57,20 @@ $userSession = $auth->requireAuth('both');
             opacity: 1;
         }
     }
+
+    /* Pagination footer styling copied from archive_history.php */
+    .pagination .page-link {
+        color: #242424ff;
+        border-color: #dee2e6;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #242424ff;
+        border-color: #242424ff;
+        color: #fff;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+    }
 </style>
 
 <body>
@@ -95,6 +109,14 @@ $userSession = $auth->requireAuth('both');
                                             <!--Data will be displayed here from the database-->
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                    <div class="text-muted">
+                                        <span id="wsPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                    </div>
+                                    <nav aria-label="Service price navigation">
+                                        <ul class="pagination pagination-sm mb-0" id="wsPagination"></ul>
+                                    </nav>
                                 </div>
                             </div>
                         </div>
@@ -223,6 +245,9 @@ $userSession = $auth->requireAuth('both');
 
     <script type="text/javascript">
         const API_BASE_URL = '../../RepairSystem/backend/api/service_price_api.php';
+        let wsCurrentPage = 1;
+        let wsPageSize = 10;
+        let wsSearchTerm = '';
 
         function showAlert(type, message) {
             $('.alert-notification').remove();
@@ -242,26 +267,46 @@ $userSession = $auth->requireAuth('both');
         }
 
         $(document).ready(function() {
-            loadServicePrices();
+            loadServicePrices(1);
+
+            // Initialize search functionality
+            $('#searchInput').on('keyup', function() {
+                wsSearchTerm = ($(this).val() || '').toLowerCase().trim();
+                wsCurrentPage = 1;
+                loadServicePrices(1);
+            });
 
             $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
                 $('#content').toggleClass('active');
             });
 
+            // Server-side searching; no DOM-only filter
+
             $(".xp-menubar, .body-overlay").on("click", function() {
                 $('#sidebar, .body-overlay').toggleClass('show-nav');
             });
-        
-             // load service prices 
-            function loadServicePrices() {
+
+            // load service prices (server-paginated)
+            function loadServicePrices(page = 1) {
+                const params = new URLSearchParams({
+                    action: 'getAllPaginated',
+                    page: String(page),
+                    itemsPerPage: String(wsPageSize),
+                    search: wsSearchTerm || ''
+                });
                 $.ajax({
-                    url: API_BASE_URL + '?action=getAllForFrontend', 
+                    url: API_BASE_URL + '?' + params.toString(),
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                        if(response && response.success) {
-                            renderServicePrices(response.data);
+                        if (response && response.success && response.data) {
+                            const payload = response.data; // {services, currentPage, totalPages, totalItems, itemsPerPage}
+                            wsCurrentPage = Number(payload.currentPage) || 1;
+                            wsPageSize = Number(payload.itemsPerPage) || wsPageSize;
+                            renderServicePrices(payload.services || []);
+                            updateWsPaginationInfo(payload.totalItems || 0, (wsCurrentPage - 1) * wsPageSize + 1, (wsCurrentPage - 1) * wsPageSize + (payload.services ? payload.services.length : 0));
+                            renderWsPagination(payload.totalPages || 1);
                         } else {
                             $('#workServiceTableBody').html(
                                 '<tr><td colspan="4" class="text-center">Error loading service prices</td></tr>'
@@ -281,7 +326,7 @@ $userSession = $auth->requireAuth('both');
                 const $tableBody = $('#workServiceTableBody');
                 $tableBody.empty();
 
-                if(!Array.isArray(services) || services.length === 0) {
+                if (!Array.isArray(services) || services.length === 0) {
                     $tableBody.html('<tr><td colspan="4" class="text-center">No service prices found</td></tr>');
                     return;
                 }
@@ -315,6 +360,56 @@ $userSession = $auth->requireAuth('both');
 
                 $tableBody.html(html);
                 bindServiceEvents();
+            }
+
+            function updateWsPaginationInfo(totalItems, start, end) {
+                const $info = $('#wsPaginationInfo');
+                if (totalItems === 0) {
+                    $info.text('Showing 0 to 0 of 0 entries');
+                    return;
+                }
+                $info.text(`Showing ${start} to ${Math.min(end, totalItems)} of ${totalItems} entries`);
+            }
+
+            function renderWsPagination(totalPages) {
+                const $pagination = $('#wsPagination');
+                $pagination.empty();
+
+                const prevDisabled = wsCurrentPage === 1 ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${wsCurrentPage - 1}">Previous</a></li>`);
+
+                const maxVisible = 5;
+                let start = Math.max(1, wsCurrentPage - Math.floor(maxVisible / 2));
+                let end = Math.min(totalPages, start + maxVisible - 1);
+                if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+
+                if (start > 1) {
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`);
+                    if (start > 2) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                }
+
+                for (let i = start; i <= end; i++) {
+                    const active = i === wsCurrentPage ? 'active' : '';
+                    $pagination.append(`<li class="page-item ${active}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
+                }
+
+                if (end < totalPages) {
+                    if (end < totalPages - 1) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`);
+                }
+
+                if (totalPages < 1) totalPages = 1;
+                const nextDisabled = wsCurrentPage === totalPages ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${wsCurrentPage + 1}">Next</a></li>`);
+
+                $pagination.find('.page-link').on('click', function(e) {
+                    e.preventDefault();
+                    const page = parseInt($(this).data('page'));
+                    if (!isNaN(page) && page !== wsCurrentPage) {
+                        wsCurrentPage = page;
+                        loadServicePrices(wsCurrentPage);
+                    }
+                });
             }
 
             function bindServiceEvents() {
@@ -380,7 +475,7 @@ $userSession = $auth->requireAuth('both');
                     data: JSON.stringify(formData),
                     contentType: 'application/json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#editWorkServiceModal').modal('hide');
                             loadServicePrices();
                             showAlert('success', 'Service price updated successfully');
@@ -404,7 +499,7 @@ $userSession = $auth->requireAuth('both');
                     type: 'DELETE',
                     dataType: 'json',
                     success: function(response) {
-                        if(response && response.success) {
+                        if (response && response.success) {
                             $('#deleteWorkServiceModal').modal('hide');
                             loadServicePrices();
                             showAlert('success', 'Service price deleted successfully');
@@ -416,7 +511,7 @@ $userSession = $auth->requireAuth('both');
                         showAlert('danger', 'Error: ' + xhr.responseText);
                     }
                 });
-            }); 
+            });
         });
     </script>
 </body>

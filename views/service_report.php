@@ -899,7 +899,7 @@ $userSession = $auth->requireAuth('admin');
 
                 switch (type) {
                     case 'customer':
-                        url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers';
+                        url = CUSTOMER_APPLIANCE_API_URL + '?action=getAllCustomers&page=1&itemsPerPage=1000';
 
                         transformFn = item => ({
                             value: item.customer_id,
@@ -929,7 +929,7 @@ $userSession = $auth->requireAuth('admin');
                         break;
 
                     case 'parts':
-                        url = PARTS_API_URL + '?action=getAllParts';
+                        url = PARTS_API_URL + '?action=getAllParts&page=1&itemsPerPage=1000';
 
                         transformFn = item => ({
                             value: item.part_id,
@@ -943,7 +943,7 @@ $userSession = $auth->requireAuth('admin');
                         if (role) {
                             url = STAFF_API_URL + `?action=getStaffsByRole&role=${encodeURIComponent(role)}`;
                         } else {
-                            url = STAFF_API_URL + '?action=getAllStaffs';
+                            url = STAFF_API_URL + '?action=getAllStaffs&page=1&itemsPerPage=1000';
                         }
 
                         transformFn = item => ({
@@ -963,7 +963,21 @@ $userSession = $auth->requireAuth('admin');
                 });
 
                 if (response?.success && response.data) {
-                    const items = Array.isArray(response.data.data) ? response.data.data : response.data;
+                    let items = [];
+                    // Normalize various payload shapes into a flat array
+                    if (Array.isArray(response.data)) {
+                        items = response.data;
+                    } else if (Array.isArray(response.data.data)) {
+                        items = response.data.data;
+                    } else if (Array.isArray(response.data.customers)) {
+                        items = response.data.customers;
+                    } else if (Array.isArray(response.data.parts)) {
+                        items = response.data.parts;
+                    } else if (Array.isArray(response.data.staffs)) {
+                        items = response.data.staffs;
+                    } else if (Array.isArray(response.data.services)) {
+                        items = response.data.services;
+                    }
                     const $dropdowns = $(selector);
 
                     $dropdowns.each(function() {

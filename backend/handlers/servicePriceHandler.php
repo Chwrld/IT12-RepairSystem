@@ -50,6 +50,71 @@ class servicePriceHandler {
         }
     }
 
+    public function getAllPaginated($page = 1, $itemsPerPage = 10, $search = '') {
+        try {
+            $page = max(1, intval($page));
+            $itemsPerPage = max(1, intval($itemsPerPage));
+            $offset = ($page - 1) * $itemsPerPage;
+
+            $where = '';
+            $params = [];
+            $types = '';
+            if (!empty($search)) {
+                $where = " WHERE service_name LIKE ?";
+                $like = "%{$search}%";
+                $params[] = $like;
+                $types .= 's';
+            }
+
+            // total count
+            $countSql = "SELECT COUNT(*) as total FROM {$this->table_name}{$where}";
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($countSql);
+                $stmt->bind_param($types, ...$params);
+                $stmt->execute();
+                $countRes = $stmt->get_result();
+            } else {
+                $countRes = $this->conn->query($countSql);
+            }
+            $totalRow = $countRes->fetch_assoc();
+            $total = intval($totalRow['total'] ?? 0);
+
+            // data query
+            $dataSql = "SELECT * FROM {$this->table_name}{$where} ORDER BY service_name LIMIT ? OFFSET ?";
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($dataSql);
+                $types2 = $types . 'ii';
+                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $stmt->bind_param($types2, ...$params2);
+            } else {
+                $stmt = $this->conn->prepare($dataSql);
+                $stmt->bind_param('ii', $itemsPerPage, $offset);
+            }
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $services = [];
+            while ($row = $result->fetch_assoc()) {
+                // normalize price to float
+                if (isset($row['service_price'])) {
+                    $row['service_price'] = (float)$row['service_price'];
+                }
+                $services[] = $row;
+            }
+
+            $totalPages = (int)ceil($total / $itemsPerPage);
+            return $this->formatResponse(true, [
+                'services' => $services,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'totalItems' => $total,
+                'itemsPerPage' => $itemsPerPage
+            ]);
+        } catch (Exception $e) {
+            return $this->formatResponse(false, null, $e->getMessage());
+        }
+    }
+
     public function getServicePriceById($service_id) {
         try {
             $query = "SELECT * FROM " . $this->table_name . " WHERE service_id = ?";

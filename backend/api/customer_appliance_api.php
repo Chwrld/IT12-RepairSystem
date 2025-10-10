@@ -40,11 +40,15 @@ try {
         //customer endpoints
         case 'getAllCustomers': 
             try {
-                $result = $customerHandler->getAllCustomers();
+                $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+                $itemsPerPage = isset($_GET['itemsPerPage']) ? intval($_GET['itemsPerPage']) : 10;
+                $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+                $result = $customerHandler->getAllCustomersPaginated($page, $itemsPerPage, $search);
                 if ($result === false) {
                      sendResponse(false, null, 'Failed to retrieve customers', 500);
                 }
-                sendResponse(true, $result, count($result) . ' Customers found');
+                sendResponse(true, $result, 'Customers loaded');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }     

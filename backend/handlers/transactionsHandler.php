@@ -60,6 +60,87 @@ class transactionsHandlers {
         }
     }
 
+    public function getAllTransactionsPaginated($page = 1, $itemsPerPage = 10, $search = '') {
+        try {
+            $page = max(1, intval($page));
+            $itemsPerPage = max(1, intval($itemsPerPage));
+            $offset = ($page - 1) * $itemsPerPage;
+
+            // Base FROM/JOIN clause reused for both count and data
+            $fromJoin = " FROM {$this->transaction_table} t
+                LEFT JOIN {$this->service_report_table} sr ON t.report_id = sr.report_id
+                LEFT JOIN {$this->service_detail_table} sd ON t.report_id = sd.report_id
+                LEFT JOIN {$this->staff_table} s ON t.received_by = s.staff_id";
+
+            $where = '';
+            $params = [];
+            $types = '';
+            if (!empty($search)) {
+                $where = " WHERE sr.customer_name LIKE ? OR sr.appliance_name LIKE ? OR t.payment_status LIKE ?";
+                $like = "%{$search}%";
+                $params = [ $like, $like, $like ];
+                $types = 'sss';
+            }
+
+            // Count total matching rows
+            $countSql = "SELECT COUNT(*) as total" . $fromJoin . $where;
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($countSql);
+                $stmt->bind_param($types, ...$params);
+                $stmt->execute();
+                $countRes = $stmt->get_result();
+            } else {
+                $countRes = $this->conn->query($countSql);
+            }
+            $totalRow = $countRes->fetch_assoc();
+            $total = intval($totalRow['total'] ?? 0);
+
+            // Fetch page of data
+            $dataSql = "SELECT 
+                    t.transaction_id as id,
+                    t.report_id,
+                    sr.customer_name,
+                    sr.appliance_name,
+                    sd.total_amount,
+                    t.payment_status,
+                    t.payment_date,
+                    t.received_by,
+                    s.full_name as received_by_name" . $fromJoin . $where . "
+                ORDER BY t.payment_date DESC, t.transaction_id DESC
+                LIMIT ? OFFSET ?";
+
+            if (!empty($search)) {
+                $stmt = $this->conn->prepare($dataSql);
+                $types2 = $types . 'ii';
+                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $stmt->bind_param($types2, ...$params2);
+            } else {
+                $stmt = $this->conn->prepare($dataSql);
+                $stmt->bind_param('ii', $itemsPerPage, $offset);
+            }
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $transactions = [];
+            while ($row = $result->fetch_assoc()) {
+                $row['total_amount'] = floatval($row['total_amount'] ?? 0);
+                $transactions[] = $row;
+            }
+
+            $totalPages = (int)ceil($total / $itemsPerPage);
+            return [
+                'transactions' => $transactions,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'totalItems' => $total,
+                'itemsPerPage' => $itemsPerPage
+            ];
+        } catch (Exception $e) {
+            error_log("TransactionsHandler Error (paginated): " . $e->getMessage());
+            return false;
+        }
+    }
+
     public function getTransactionById($transactionId) {
         try {
             $stmt = $this->conn->prepare("

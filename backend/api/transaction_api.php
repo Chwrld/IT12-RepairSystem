@@ -40,11 +40,16 @@ try {
                 sendResponse(false, null, 'Method not allowed', 405);
             }
 
-            $result = $transactionHandler->getAllTransactions();
-            if(!$result['success']) {
-                sendResponse(false, null, $result['message'], 400);
+            $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+            $itemsPerPage = isset($_GET['itemsPerPage']) ? intval($_GET['itemsPerPage']) : 10;
+            $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+            // Use paginated path for consistency with others
+            $result = $transactionHandler->getAllTransactionsPaginated($page, $itemsPerPage, $search);
+            if ($result === false) {
+                sendResponse(false, null, 'Failed to retrieve transactions', 500);
             }
-            sendResponse(true, $result['data'], $result['message']);
+            sendResponse(true, $result, 'Transactions loaded');
             break;
 
         case 'getById':

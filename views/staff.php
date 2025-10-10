@@ -80,16 +80,16 @@ $userSession = $auth->requireAuth('admin');
 
 
     .status-badge {
-        display: inline-block;
-        padding: 0.25em 1em;
-        border-radius: 999px;
-        font-size: 0.95em;
-        font-weight: 500;
+    display: inline-block;
+    padding: 0.25em 1em;
+    border-radius: 999px;
+    font-size: 0.95em;
+    font-weight: 500;
         color: #fff;
         background: #888;
-        min-width: 70px;
-        text-align: center;
-        letter-spacing: 1px;
+    min-width: 70px;
+    text-align: center;
+    letter-spacing: 1px;
     }
 
     .status-active {
@@ -132,6 +132,22 @@ $userSession = $auth->requireAuth('admin');
         display: flex;
         justify-content: space-between;
         align-items: center;
+    }
+
+    /* Pagination footer styling copied from archive_history.php */
+    .pagination .page-link {
+        color: #242424ff;
+        border-color: #dee2e6;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #242424ff;
+        border-color: #242424ff;
+        color: #fff;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
     }
 </style>
 
@@ -212,6 +228,14 @@ $userSession = $auth->requireAuth('admin');
 
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                    <div class="text-muted">
+                                        <span id="staffPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                    </div>
+                                    <nav aria-label="Staff navigation">
+                                        <ul class="pagination pagination-sm mb-0" id="staffPagination"></ul>
+                                    </nav>
                                 </div>
                             </div>
                         </div>
@@ -581,6 +605,11 @@ $userSession = $auth->requireAuth('admin');
 
         // Store all staff for filtering/sorting
         let allStaffs = [];
+        // Pagination state
+        let staffCurrentPage = 1;
+        let staffPageSize = 10;
+        // Search state
+        let staffSearchTerm = '';
 
         function showAlert(type, message) {
             $('.alert-notification').remove();
@@ -611,10 +640,47 @@ $userSession = $auth->requireAuth('admin');
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
 
+            // Search functionality integrated with server-side pagination
+            const $searchInput = $('#searchInput');
+            $searchInput.on('keyup', function() {
+                staffSearchTerm = ($(this).val() || '').toLowerCase().trim();
+                staffCurrentPage = 1;
+                loadStaffs(1);
+            });
+            // Prevent Enter from submitting/reloading; trigger search instead
+            $searchInput.on('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    staffSearchTerm = ($(this).val() || '').toLowerCase().trim();
+                    staffCurrentPage = 1;
+                    loadStaffs(1);
+                }
+            });
+            // If input is inside a form, prevent default submit and search
+            const $searchForm = $searchInput.closest('form');
+            if ($searchForm.length) {
+                $searchForm.on('submit', function(e) {
+                    e.preventDefault();
+                    staffSearchTerm = ($searchInput.val() || '').toLowerCase().trim();
+                    staffCurrentPage = 1;
+                    loadStaffs(1);
+                });
+            }
+            // Optional search button support if present
+            $('#searchBtn, #searchButton').on('click', function(e) {
+                e.preventDefault();
+                staffSearchTerm = ($searchInput.val() || '').toLowerCase().trim();
+                staffCurrentPage = 1;
+                loadStaffs(1);
+            });
+
             // Sort and filter event listeners
             $('#dateSort, #roleSort, #filterBy').change(function() {
+                staffCurrentPage = 1;
                 applySortingAndFiltering();
             });
+            
+            // Removed DOM-only filter; search is handled in applySortingAndFiltering
 
             //checkbox change password
             $('#changePasswordCheckbox').change(function() {
@@ -627,47 +693,42 @@ $userSession = $auth->requireAuth('admin');
             });
 
 
-            function loadStaffs() {
+            function loadStaffs(page = 1) {
                 console.log("Attempting to load staffs from:", API_BASE_URL);
 
+                const params = new URLSearchParams({
+                    action: 'getAllStaffs',
+                    page: String(page),
+                    itemsPerPage: String(staffPageSize),
+                    search: staffSearchTerm || ''
+                });
+
                 $.ajax({
-                    url: API_BASE_URL + '?action=getAllStaffs',
+                    url: API_BASE_URL + '?' + params.toString(),
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
                         console.log("Full API Response:", response);
 
-                        let staffs = [];
-                        let message = 'No staffs found';
-
-                        if(response && response.success) {
-                            if (response.data && response.data.data && response.data.data.staffs && Array.isArray(response.data.data.staffs)) {
-                                staffs = response.data.data.staffs;
-                                message = response.message || 'Staffs loaded successfully';
+                        if (response && response.success && response.data) {
+                            const payload = response.data; // {staffs, currentPage, totalPages, totalItems, itemsPerPage}
+                            allStaffs = Array.isArray(payload.staffs) ? payload.staffs : [];
+                            staffCurrentPage = Number(payload.currentPage) || 1;
+                            staffPageSize = Number(payload.itemsPerPage) || staffPageSize;
+                            // Render current page (server already paginated results)
+                            renderStaffs(allStaffs);
+                            // But use server totals for footer and controls
+                            updateStaffPaginationInfo(payload.totalItems || allStaffs.length, (staffCurrentPage - 1) * staffPageSize + 1, (staffCurrentPage - 1) * staffPageSize + allStaffs.length);
+                            renderStaffPagination(payload.totalPages || 1);
                             } else {
-                                console.warn("Unexpected response format:", response);
-                                message = 'Unexpected data format received';
-                            }
-
-                            if(staffs.length === 0) {
-                                console.warn(message);
-                            }
-
-                            allStaffs = staffs;
-                            applySortingAndFiltering();
-                        } else {
-                            const errorMsg = response?.message || (response.data && response.data.message) || 'Unknown error';
+                            const errorMsg = response?.message || 'Unknown error';
                             console.error("API Error:", errorMsg);
-                            $('#staffsTableBody').html(
-                                '<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>'
-                            );
+                            $('#staffsTableBody').html('<tr><td colspan="10">Error: ' + errorMsg + '</td></tr>');
                         }
                     },
                     error: function(xhr, status, error) {
                         console.error("AJAX Error:", status, error);
-                        $('#staffsTableBody').html(
-                            '<tr><td colspan="10">Failed to load data. Check console.</td></tr>'
-                        );
+                        $('#staffsTableBody').html('<tr><td colspan="10">Failed to load data. Check console.</td></tr>');
                     }
                 });
             }
@@ -719,20 +780,25 @@ $userSession = $auth->requireAuth('admin');
 
                 if (staffs.length === 0) {
                     $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
+                    updateStaffPaginationInfo(0, 0, 0);
+                    $('#staffPagination').empty();
                     return;
                 }
 
                 try {
-                    const html = staffs.map(staff => {
+                // If server is paginating, staffs already represents current page
+                const totalItems = staffs.length; // used just to handle empty set rendering path
+
+                const html = staffs.map(staff => {
                         let statusText = staff.status || '';
                         let statusSpan = '';
-                        if (statusText.toLowerCase() === 'active') {
+                    if (statusText.toLowerCase() === 'active') {
                             statusSpan = '<span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span>';
-                        } else if (statusText.toLowerCase() === 'inactive') {
+                    } else if (statusText.toLowerCase() === 'inactive') {
                             statusSpan = '<span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span>';
-                        } else {
+                    } else {
                             statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
-                        }
+                    }
 
                         // Format dates for better display
                         const dateCreated = staff.date_created || '';
@@ -763,11 +829,64 @@ $userSession = $auth->requireAuth('admin');
                     }).join('');
 
                     $('#staffsTableBody').html(html);
+                    // For client-only path, update handled in loadStaffs using server totals
                     bindStaffsEvents();
                 } catch (error) {
                     console.error("Error rendering staffs:", error);
                     $tableBody.html('<tr><td colspan="10">Error displaying staff data</td></tr>');
                 }
+            }
+            
+            function updateStaffPaginationInfo(totalItems, start, end) {
+                const $info = $('#staffPaginationInfo');
+                if (totalItems === 0) {
+                    $info.text('Showing 0 to 0 of 0 entries');
+                    return;
+                }
+                $info.text(`Showing ${start} to ${end} of ${totalItems} entries`);
+            }
+
+            function renderStaffPagination(totalPages) {
+                const $pagination = $('#staffPagination');
+                $pagination.empty();
+                
+                const prevDisabled = staffCurrentPage === 1 ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${staffCurrentPage - 1}">Previous</a></li>`);
+
+                // windowed page numbers (max 5)
+                const maxVisible = 5;
+                let start = Math.max(1, staffCurrentPage - Math.floor(maxVisible / 2));
+                let end = Math.min(totalPages, start + maxVisible - 1);
+                if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+
+                if (start > 1) {
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`);
+                    if (start > 2) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                }
+
+                for (let i = start; i <= end; i++) {
+                    const active = i === staffCurrentPage ? 'active' : '';
+                    $pagination.append(`<li class="page-item ${active}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
+                }
+
+                if (end < totalPages) {
+                    if (end < totalPages - 1) $pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+                    $pagination.append(`<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`);
+                }
+
+                // When totalPages is 0 (no data), treat as 1 to render disabled controls consistently
+                if (totalPages < 1) totalPages = 1;
+                const nextDisabled = staffCurrentPage === totalPages ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${staffCurrentPage + 1}">Next</a></li>`);
+
+                $pagination.find('.page-link').on('click', function(e) {
+                    e.preventDefault();
+                    const page = parseInt($(this).data('page'));
+                    if (!isNaN(page) && page !== staffCurrentPage) {
+                        staffCurrentPage = page;
+                        loadStaffs(staffCurrentPage);
+                    }
+                });
             }
 
             function bindStaffsEvents() {

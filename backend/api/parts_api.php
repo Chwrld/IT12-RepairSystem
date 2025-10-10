@@ -34,11 +34,16 @@ try{
 
         case 'getAllParts':
             try {
-                $result = $partHandler->getAllParts();
-                if ($result === false) {
-                    sendResponse(false, null, 'Failed to retrieve the parts', 500);
+                $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+                $itemsPerPage = isset($_GET['itemsPerPage']) ? intval($_GET['itemsPerPage']) : 10;
+                $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+                // Use paginated path
+                $result = $partHandler->getAllPartsPaginated($page, $itemsPerPage, $search);
+                if (!$result['success']) {
+                    sendResponse(false, null, $result['message'], 400);
                 }
-                sendResponse(true, $result, count($result). ' parts found');
+                sendResponse(true, $result['data'], $result['message'] ?: 'Parts loaded');
             } catch (Exception $e) {
                 sendResponse(false, null, $e->getMessage(), 400);
             }
