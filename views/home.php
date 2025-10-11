@@ -101,29 +101,30 @@ try {
 
         .card-box {
             background: #fff;
-            border-radius: 14px;
-            padding: 20px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 5px;
+            padding: 15px;
+            padding-bottom: 2px;
+            height: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 0;
         }
-
-        .card-box:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        }
-
+        
         .card-box h5 {
-            font-size: 15px;
-            font-weight: 500;
-            margin-bottom: 6px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500px;
+            margin-bottom: 0px;
             color: #666;
+            width: 100%;
         }
 
         .card-box h2 {
-            font-size: 26px;
+            font-size: 35px;
             font-weight: 700;
-            margin: 0;
+            margin: 25px 5px;
             color: #28a745;
+            text-align: center;
+            margin-bottom: 10px;
         }
 
         .card-icon {
@@ -136,6 +137,22 @@ try {
             font-size: 13px;
             font-weight: 500;
             color: #28a745;
+            text-align: center;
+        }
+
+        .card-content-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .card-with-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
         }
 
         .section-title {
@@ -168,44 +185,90 @@ try {
             vertical-align: middle;
         }
 
-        /* Column width adjustments */
+        /* column width adjustment */
         .table th:nth-child(1),
         .table td:nth-child(1) {
             width: 12%;
         }
 
-        /* Date */
+        /* date */
         .table th:nth-child(2),
         .table td:nth-child(2) {
             width: 25%;
         }
 
-        /* Customer */
+        /* customer */
         .table th:nth-child(3),
         .table td:nth-child(3) {
             width: 20%;
         }
 
-        /* Service */
+        /* service */
         .table th:nth-child(4),
         .table td:nth-child(4) {
             width: 15%;
         }
 
-        /* Status */
+        /* status */
         .table th:nth-child(5),
         .table td:nth-child(5) {
             width: 15%;
             text-align: right;
         }
 
-        /* Amount */
-
+        /* amount */
         .badge {
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 12px;
             font-weight: 500;
+        }
+
+        /* Staff List Styles */
+        .staff-list {
+            margin-top: 10px;
+        }
+        .staff-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .staff-item:last-child {
+            border-bottom: none;
+        }
+        .staff-rank {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #28a745;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        .staff-rank-1 {
+            background: #ffc107;
+        }
+        .staff-rank-2 {
+            background: #6c757d;
+        }
+        .staff-rank-3 {
+            background: #cd7f32;
+        }
+        .staff-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .staff-stats {
+            font-size: 11px;
+            color: #666;
+            margin-left: auto;
+            text-align: right;
         }
     </style>
 </head>
@@ -217,11 +280,21 @@ try {
         <?php include __DIR__ . '/../layout/sidebar.php'; ?>
 
         <div id="content">
-            <?php
-            $pageTitle = 'Dashboard';
-            $breadcrumb = 'Dashboard';
-            include __DIR__ . '/../layout/navbar.php';
-            ?>
+           <!-- Top Navbar -->
+            <div class="top-navbar">
+            <div class="xp-topbar">
+                <div class="row align-items-center">
+                    <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
+                        <div class="xp-menubar">
+                            <span class="material-icons text-white">signal_cellular_alt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+        </div>
+
+
 
             <!-- Main Content -->
             <div class="main-content p-4">
@@ -229,10 +302,12 @@ try {
                 <!-- Top KPI Cards -->
                 <div class="row mb-4">
                     <div class="col-md-6 col-lg-3 mb-3">
-                        <div class="card-box d-flex align-items-center">
-                            <span class="material-icons card-icon">groups</span>
-                            <div>
-                                <h5>Total Customers</h5>
+                        <div class="card-box">
+                            <div class="card-content-center">
+                                <div class="card-with-icon">
+                                    <span class="material-icons card-icon">groups</span>
+                                </div>
+                                <h5>Weekly Customers</h5>
                                 <h2><?php echo $totalCustomers; ?></h2>
                                 <div class="growth">+2 this week</div>
                             </div>
@@ -240,34 +315,56 @@ try {
                     </div>
 
                     <div class="col-md-6 col-lg-3 mb-3">
-                        <div class="card-box d-flex align-items-center">
-                            <span class="material-icons card-icon">payments</span>
-                            <div>
-                                <h5>Total Service Income</h5>
+                        <div class="card-box">
+                            <div class="card-content-center">
+                                <div class="card-with-icon">
+                                    <span class="material-icons card-icon">payments</span>
+                                </div>
+                                <h5>Monthly Service Income</h5>
                                 <h2>₱<?php echo number_format($totalAmount, 2); ?></h2>
-                                <div class="growth">Total from all transactions</div>
+                                <div class="growth">Total Transactions</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-md-6 col-lg-3 mb-3">
-                        <div class="card-box d-flex align-items-center">
-                            <span class="material-icons card-icon">build_circle</span>
-                            <div>
-                                <h5>Completed Services</h5>
+                        <div class="card-box">
+                            <div class="card-content-center">
+                                <div class="card-with-icon">
+                                    <span class="material-icons card-icon">build_circle</span>
+                                </div>
+                                <h5>Top Services</h5>
                                 <h2><?php echo $totalServices; ?></h2>
-                                <div class="growth">Total repair services done</div>
+                                <div class="growth">Total repairs</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-md-6 col-lg-3 mb-3">
-                        <div class="card-box d-flex align-items-center">
-                            <span class="material-icons card-icon">engineering</span>
-                            <div>
-                                <h5>Total Technicians</h5>
-                                <h2><?php echo $totalTechnicians; ?></h2>
-                                <div class="growth">Available staff</div>
+                        <div class="card-box">
+                            <div class="card-content-center">
+                                <div class="card-with-icon">
+                                    <span class="material-icons card-icon">engineering</span>
+                                </div>
+                                <h5>Top 3 Performing Staff</h5>
+                                <div class="growth">This month</div>
+                            </div>
+                            <div class="staff-list">
+                                <div class="staff-item">
+                                    <div class="staff-rank staff-rank-1">1</div>
+                                    <div class="staff-name">Era Dumangcas</div>
+                                    <div class="staff-stats">42 services</div>
+                                </div>
+                                <div class="staff-item">
+                                    <div class="staff-rank staff-rank-2">2</div>
+                                    <div class="staff-name">Ren Indino</div>
+                                    <div class="staff-stats">38 services</div>
+                                </div>
+                                <div class="staff-item">
+                                    <div class="staff-rank staff-rank-3">3</div>
+                                    <div class="staff-name">James Omosay</div>
+                                    <div class="staff-stats">35 services</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -289,53 +386,6 @@ try {
                     </div>
                 </div>
 
-                <!-- Recent Activity -->
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card-box">
-                            <div class="section-title">Recent Activity</div>
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Customer</th>
-                                        <th>Service</th>
-                                        <th>Status</th>
-                                        <th class="text-end">Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (empty($recentActivities)): ?>
-                                        <tr>
-                                            <td colspan="5" class="text-center">No recent activities found</td>
-                                        </tr>
-                                        <?php else:
-                                        foreach ($recentActivities as $activity):
-                                            $statusClass = $activity['status'] === 'Completed' ? 'text-light bg-success' : ($activity['status'] === 'Pending' ? 'text-dark bg-warning' : 'text-light bg-secondary');
-                                        ?>
-                                            <tr>
-                                                <td title="<?php echo date('F j, Y', strtotime($activity['date_created'])); ?>">
-                                                    <?php echo date('Y-m-d', strtotime($activity['date_created'])); ?>
-                                                </td>
-                                                <td title="<?php echo htmlspecialchars($activity['customer_name']); ?>">
-                                                    <?php echo htmlspecialchars($activity['customer_name']); ?>
-                                                </td>
-                                                <td title="<?php echo htmlspecialchars($activity['service_type']); ?>">
-                                                    <?php echo htmlspecialchars($activity['service_type']); ?>
-                                                </td>
-                                                <td>
-                                                    <span class="badge <?php echo $statusClass; ?>">
-                                                        <?php echo htmlspecialchars($activity['status']); ?>
-                                                    </span>
-                                                </td>
-                                                <td class="text-end">₱<?php echo number_format($activity['amount'], 2); ?></td>
-                                            </tr>
-                                    <?php endforeach;
-                                    endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

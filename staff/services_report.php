@@ -1,19 +1,18 @@
-<?php
-require_once __DIR__ . '/../bootstrap.php';
-session_start();
-require __DIR__ . '/../backend/handlers/authHandler.php';
-$auth = new AuthHandler();
-$userSession = $auth->requireAuth('staff'); 
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ServicePro - Service Reports</title>
+    <title>Service Reports</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+     <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/custom.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    
     <style>
         :root {
             --primary: #6c6e6cff;
@@ -96,10 +95,8 @@ $userSession = $auth->requireAuth('staff');
         }
         
         .page-title {
-            color: var(--primary);
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -110,14 +107,8 @@ $userSession = $auth->requireAuth('staff');
             background: var(--card-bg);
             border-radius: 14px;
             padding: 20px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             margin-bottom: 20px;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
         }
         
         .card-header {
@@ -127,6 +118,33 @@ $userSession = $auth->requireAuth('staff');
             margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .search-box {
+            min-width: 250px;
+        }
+        
+        .search-box .form-control {
+            height: 38px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-box .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+         
         }
         
         .card-title {
@@ -151,8 +169,8 @@ $userSession = $auth->requireAuth('staff');
         }
         
         .btn:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
+            color: white;
+            background: green;
         }
         
         .btn-success {
@@ -208,67 +226,67 @@ $userSession = $auth->requireAuth('staff');
             background-color: rgba(0,0,0,.02);
         }
         
-        /* Badge Styles */
+        /* Updated Badge Styles */
         .badge {
             display: inline-block;
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 12px;
             font-weight: 500;
+            background-color: transparent !important;
         }
         
         .bg-success {
-            background-color: var(--success);
-            color: white;
+            color: green;
+           
         }
         
         .bg-warning {
-            background-color: var(--warning);
-            color: white;
+            color: blue;
+         
         }
         
         .bg-info {
-            background-color: var(--info);
-            color: white;
+            color: orange;
+          
         }
         
-        .bg-secondary {
-            background-color: #6c757d;
-            color: white;
-        }
-        
-        /* Action Buttons */
+        /* Updated Action Buttons */
         .btn-action {
-            padding: 6px 12px;
-            border-radius: 4px;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            font-size: 0.85rem;
+            justify-content: center;
+            gap: 3px;
+            font-size: 1.0rem;
             transition: all 0.3s;
-            margin-right: 5px;
+            margin-right: 8px;
+            padding: 4px 6px;
+            border-radius: 4px;
         }
         
         .btn-view {
-            background: #17a2b8;
-            color: white;
+            color: #6c757d;
         }
         
         .btn-edit {
-            background: #ffc107;
-            color: #212529;
+            color: #007bff;
         }
         
         .btn-complete {
-            background: var(--success);
-            color: white;
+            color: #28a745;
         }
         
-        .btn-action:hover {
-            transform: translateY(-2px);
-            color: white;
-            text-decoration: none;
+        /* Ensure action buttons are properly aligned in table */
+        .table td:last-child {
+            white-space: nowrap;
+        }
+        
+        /* Add some spacing between action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
         }
         
         /* Modal Styles */
@@ -375,7 +393,7 @@ $userSession = $auth->requireAuth('staff');
         .tabs {
             display: flex;
             margin-bottom: 20px;
-            border-bottom: 1px solid var(--border);
+            
         }
         
         .tab {
@@ -399,7 +417,6 @@ $userSession = $auth->requireAuth('staff');
             display: block;
         }
         
-        /* Mobile menu button */
         .menu-toggle {
             display: none;
             background: none;
@@ -414,6 +431,21 @@ $userSession = $auth->requireAuth('staff');
             #content {
                 margin-left: 0;
                 width: 100%;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-box {
+                min-width: 200px;
+                flex: 1;
             }
             
             .form-row {
@@ -437,6 +469,59 @@ $userSession = $auth->requireAuth('staff');
                 border-left-color: var(--primary);
             }
         }
+        
+        @media (max-width: 576px) {
+            .header-actions {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .search-box .form-control {
+                width: 100%;
+            }
+            
+            #createReportBtn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+          /* navbar  */
+        .navbar {
+            background-color: #363a46ff;
+            padding:  10px 40px 45px ;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            margin-left: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navbar-brand h2 {
+            color: #fff;
+            font-weight: 600;
+            font-size: 22px;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
     </style>
 </head>
 <body>
@@ -445,37 +530,46 @@ $userSession = $auth->requireAuth('staff');
         <?php include 'staff_sidebar.php'; ?>
 
         <div id="content">
-            <!-- Header -->
-            <div class="header">
+
+             <!-- Navbar -->
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <h2>Service Report</h2>
+                </div>
+                <div class="navbar-menu">
+                    <div class="navbar-actions">
+                        </button>
+                    </div>
+            </nav>
+       
+
                 <button class="menu-toggle" id="menuToggle">
                     <span class="material-icons">menu</span>
                 </button>
-                 <h1>Service Reports</h1>
-                
-            </div>
             
             <div class="content-area">
-                <div class="page-title">
-                    <button class="btn btn-success" id="createReportBtn">
-                        <span class="material-icons">add</span> Create Report
-                    </button>
-                </div>
-                
-                <!-- Tabs -->
+                <!-- tabs -->
                 <div class="tabs">
-                    <div class="tab active" data-tab="reports">My Service Reports</div>
+                    <div class="tab active" data-tab="reports"> Service Reports</div>
                     <div class="tab" data-tab="transactions">Service Transactions</div>
                 </div>
                 
-                <!-- Service Reports Tab -->
+                <!-- service Reports tabs -->
                 <div class="tab-content active" id="reportsTab">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title">My Service Reports</h5>
-                            <div class="search-box">
-                                <input type="text" id="searchReports" placeholder="Search reports..." class="form-control">
+                           
+                            <h5 class="card-title"></h5>
+                            <div class="header-actions">
+                                <div class="search-box">
+                                    <input type="text" id="searchReports" placeholder="Search reports..." class="form-control">
+                                </div>
+                                <button class="btn btn-success" id="createReportBtn">
+                                    <span class="material-icons">add</span> Create Report
+                                </button>
                             </div>
                         </div>
+                        
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-striped">
@@ -502,7 +596,7 @@ $userSession = $auth->requireAuth('staff');
                 <div class="tab-content" id="transactionsTab">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title">Service Transactions</h5>
+                            <h5 class="card-title"></h5>
                             <div class="filter-options">
                                 <select id="statusFilter" class="form-control">
                                     <option value="all">All Status</option>
@@ -527,7 +621,7 @@ $userSession = $auth->requireAuth('staff');
                                         </tr>
                                     </thead>
                                     <tbody id="transactionsTableBody">
-                                        <!-- Transactions data will be populated here -->
+                                        <!-- Transactions data here -->
                                     </tbody>
                                 </table>
                             </div>
@@ -912,17 +1006,19 @@ $userSession = $auth->requireAuth('staff');
                     <td>${formatDate(report.createdDate)}</td>
                     <td><span class="badge ${getStatusBadgeClass(report.status)}">${getStatusText(report.status)}</span></td>
                     <td>
-                        <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
-                            <span class="material-icons">visibility</span> View
-                        </a>
-                        <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
-                            <span class="material-icons">edit</span> Edit
-                        </a>
-                        ${report.status !== 'completed' ? `
-                        <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
-                            <span class="material-icons">check</span> Complete
-                        </a>
-                        ` : ''}
+                        <div class="action-buttons">
+                            <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
+                            </a>
+                            <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">edit</i>
+                            </a>
+                            ${report.status !== 'completed' ? `
+                            <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">check</i>
+                            </a>
+                            ` : ''}
+                        </div>
                     </td>
                 `;
                 reportsTableBody.appendChild(row);
@@ -963,9 +1059,11 @@ $userSession = $auth->requireAuth('staff');
                     <td>₱${transaction.amount.toFixed(2)}</td>
                     <td><span class="badge ${getStatusBadgeClass(transaction.status)}">${getStatusText(transaction.status)}</span></td>
                     <td>
-                        <a href="#" class="btn-action btn-view" onclick="viewTransactionDetails(${transaction.id})">
-                            <span class="material-icons">visibility</span> View
-                        </a>
+                        <div class="action-buttons">
+                            <a href="#" class="btn-action btn-view" onclick="viewTransactionDetails(${transaction.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
+                            </a>
+                        </div>
                     </td>
                 `;
                 transactionsTableBody.appendChild(row);
@@ -1012,17 +1110,19 @@ $userSession = $auth->requireAuth('staff');
                     <td>${formatDate(report.createdDate)}</td>
                     <td><span class="badge ${getStatusBadgeClass(report.status)}">${getStatusText(report.status)}</span></td>
                     <td>
-                        <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
-                            <span class="material-icons">visibility</span> View
-                        </a>
-                        <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
-                            <span class="material-icons">edit</span> Edit
-                        </a>
-                        ${report.status !== 'completed' ? `
-                        <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
-                            <span class="material-icons">check</span> Complete
-                        </a>
-                        ` : ''}
+                        <div class="action-buttons">
+                            <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
+                            </a>
+                            <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">edit</i>
+                            </a>
+                            ${report.status !== 'completed' ? `
+                            <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
+                                <i class="material-icons" style="font-size: 1.2em;">check</i>
+                            </a>
+                            ` : ''}
+                        </div>
                     </td>
                 `;
                 reportsTableBody.appendChild(row);
@@ -1125,7 +1225,7 @@ $userSession = $auth->requireAuth('staff');
                     transaction.status = 'completed';
                 }
                 
-                // Update UI
+                // update UI
                 renderReportsTable();
                 renderTransactionsTable();
                 
@@ -1133,7 +1233,7 @@ $userSession = $auth->requireAuth('staff');
             }
         }
 
-        // View transaction details
+        // view transaction details
         function viewTransactionDetails(id) {
             const transaction = transactions.find(t => t.id === id);
             if (!transaction) return;

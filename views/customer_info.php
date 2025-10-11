@@ -86,192 +86,189 @@ $userSession = $auth->requireAuth('both');
             $breadcrumb = 'Customers';
             include __DIR__ . '/../layout/navbar.php';
             ?>
-
-            <!-- Main Content -->
-            <div class="main-content">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">Manage Customers</h5>
-                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addCustomerModal">
-                                    <i class="material-icons mr-2">&#xE147;</i> Add New Customer
-                                </button>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Full Name</th>
-                                                <th>Address</th>
-                                                <th>Phone Number</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="customersTableBody">
-                                            <!--data will be populate by javascript-->
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
-                                    <div class="text-muted">
-                                        <span id="custPaginationInfo">Showing 0 to 0 of 0 entries</span>
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Manage Customers</h5>
+                            <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addCustomerModal">
+                                <i class="material-icons mr-2">&#xE147;</i> Add New Customer
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Rest of your content remains the same -->
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Full Name</th>
+                                                        <th>Address</th>
+                                                        <th>Phone Number</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="customersTableBody">
+                                                    <!--data will be populate by javascript-->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                            <div class="text-muted">
+                                                <span id="custPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                            </div>
+                                            <nav aria-label="Customers navigation">
+                                                <ul class="pagination pagination-sm mb-0" id="custPagination"></ul>
+                                            </nav>
+                                        </div>
                                     </div>
-                                    <nav aria-label="Customers navigation">
-                                        <ul class="pagination pagination-sm mb-0" id="custPagination"></ul>
-                                    </nav>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Add Customer Modal -->
-            <div class="modal fade" id="addCustomerModal">
-                <div class="modal-dialog" style="max-width: 1200px; width: 90%;">
-                    <div class="modal-content">
-                        <form method="post" id="addCustomerForm">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Add Customer</h4>
-                                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <h6>Customers Info</h6>
-                                        <div class="form-group">
-                                            <label>First Name</label>
-                                            <input type="text" name="first_name" class="form-control" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Last Name</label>
-                                            <input type="text" name="last_name" class="form-control" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Address</label>
-                                            <textarea name="address" class="form-control" required></textarea>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Tell No.</label>
-                                            <input type="tel" name="phone_no" class="form-control" required>
-                                        </div>
+                            <!-- Add Customer Modal -->
+                            <div class="modal fade" id="addCustomerModal">
+                                <div class="modal-dialog" style="max-width: 1200px; width: 90%;">
+                                    <div class="modal-content">
+                                        <form method="post" id="addCustomerForm">
+                                            <div class="modal-header">
+                                                <h4 class="modal-title">Add Customer</h4>
+                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6>Customers Info</h6>
+                                                        <div class="form-group">
+                                                            <label>First Name</label>
+                                                            <input type="text" name="first_name" class="form-control" required>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Last Name</label>
+                                                            <input type="text" name="last_name" class="form-control" required>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Address</label>
+                                                            <textarea name="address" class="form-control" required></textarea>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Tell No.</label>
+                                                            <input type="tel" name="phone_no" class="form-control" required>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <h6>Appliance Info</h6>
+                                                        <div class="form-group">
+                                                            <label>Brand</label>
+                                                            <input type="text" name="brand" class="form-control">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Product</label>
+                                                            <input type="text" name="product" class="form-control">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Serial Number</label>
+                                                            <input type="text" name="serial_no" class="form-control">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Model Number</label>
+                                                            <input type="text" name="model_no" class="form-control">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label>Category</label>
+                                                            <select name="category" class="form-control" required>
+                                                                <option value="">Select Category</option>
+                                                                <option value="Refrigerator">Refrigerator</option>
+                                                                <option value="Washing Machine">Washing Machine</option>
+                                                                <option value="Air Conditioner">Air Conditioner</option>
+                                                                <option value="Oven">Oven</option>
+                                                                <option value="Television">Television</option>
+                                                                <option value="Microwave">Microwave</option>
+                                                                <option value="Dishwasher">Dishwasher</option>
+                                                                <option value="Other">Other</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Date In</label>
+                                                            <input type="date" name="date_in" class="form-control" placeholder="mm / dd / yyyy">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label>Warranty End</label>
+                                                            <input type="date" name="warranty_end" class="form-control" placeholder="mm / dd / yyyy">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
+                                                <button type="submit" name="add_customer" class="btn btn-success">Add</button>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <div class="col-md-4">
-                                        <h6>Appliance Info</h6>
-                                        <div class="form-group">
-                                            <label>Brand</label>
-                                            <input type="text" name="brand" class="form-control">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Product</label>
-                                            <input type="text" name="product" class="form-control">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Serial Number</label>
-                                            <input type="text" name="serial_no" class="form-control">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Model Number</label>
-                                            <input type="text" name="model_no" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label>Category</label>
-                                            <select name="category" class="form-control" required>
-                                                <option value="">Select Category</option>
-                                                <option value="Refrigerator">Refrigerator</option>
-                                                <option value="Washing Machine">Washing Machine</option>
-                                                <option value="Air Conditioner">Air Conditioner</option>
-                                                <option value="Oven">Oven</option>
-                                                <option value="Television">Television</option>
-                                                <option value="Microwave">Microwave</option>
-                                                <option value="Dishwasher">Dishwasher</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Date In</label>
-                                            <input type="date" name="date_in" class="form-control" placeholder="mm / dd / yyyy">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Warranty End</label>
-                                            <input type="date" name="warranty_end" class="form-control" placeholder="mm / dd / yyyy">
-                                        </div>
+                                </div>
+                            </div>
+                            <!-- Edit Customer Modal -->
+                            <div class="modal fade" id="editCustomerModal">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" id="editCustomerForm">
+                                            <div class="modal-header">
+                                                <h4 class="modal-title">Edit Customer</h4>
+                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="customer_id" id="edit_customer_id">
+                                                <div class="form-group">
+                                                    <label>First Name</label>
+                                                    <input type="text" name="first_name" id="edit_first_name" class="form-control" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Last Name</label>
+                                                    <input type="text" name="last_name" id="edit_last_name" class="form-control" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Address</label>
+                                                    <textarea name="address" id="edit_address" class="form-control" required></textarea>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Phone Number</label>
+                                                    <input type="tel" name="phone_no" id="edit_phone_no" class="form-control" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                <button type="submit" name="edit_customer" class="btn btn-primary">Save</button>
+                                            </div>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="add_customer" class="btn btn-success">Add</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Edit Customer Modal -->
-            <div class="modal fade" id="editCustomerModal">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" id="editCustomerForm">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Edit Customer</h4>
-                                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="customer_id" id="edit_customer_id">
-                                <div class="form-group">
-                                    <label>First Name</label>
-                                    <input type="text" name="first_name" id="edit_first_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Last Name</label>
-                                    <input type="text" name="last_name" id="edit_last_name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Address</label>
-                                    <textarea name="address" id="edit_address" class="form-control" required></textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>Phone Number</label>
-                                    <input type="tel" name="phone_no" id="edit_phone_no" class="form-control" required>
+                        <!-- Delete Customer Modal -->
+                        <div class="modal fade" id="deleteCustomerModal">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" id="deleteCustomerForm">
+                                        <div class="modal-header">
+                                            <h4 class="modal-title">Delete Customer</h4>
+                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="customer_id" id="delete_customer_id">
+                                            <p>Are you sure you want to archive this customer?</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                            <button type="submit" name="delete_customer" class="btn btn-danger">archive</button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="edit_customer" class="btn btn-primary">Save</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Delete Customer Modal -->
-            <div class="modal fade" id="deleteCustomerModal">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" id="deleteCustomerForm">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Delete Customer</h4>
-                                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="customer_id" id="delete_customer_id">
-                                <p>Are you sure you want to delete this customer?</p>
-                                <p class="text-warning"><small>This action cannot be undone. All associated appliances will also be deleted.</small></p>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="delete_customer" class="btn btn-danger">Delete</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+                        </div>
 
             <!-- View Appliances Modal -->
             <div class="modal fade" id="viewAppliancesModal" tabindex="-1" aria-labelledby="viewAppliancesModalLabel" aria-hidden="true">
@@ -787,8 +784,8 @@ $userSession = $auth->requireAuth('both');
                                             <a href='#' class='edit-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
                                                 <i class='material-icons'>&#xE254;</i>    
                                             </a>
-                                            <a href='#' class='delete-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
-                                                <i class='material-icons'>&#xE872</i>
+                                            <a href='#' class='archive-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
+                                                <i class='material-icons'>archive</i>
                                             </a>
                                         </span>
                                     </td>

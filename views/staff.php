@@ -80,25 +80,25 @@ $userSession = $auth->requireAuth('admin');
 
 
     .status-badge {
-    display: inline-block;
     padding: 0.25em 1em;
     border-radius: 999px;
     font-size: 0.95em;
     font-weight: 500;
         color: #fff;
-        background: #888;
     min-width: 70px;
     text-align: center;
     letter-spacing: 1px;
     }
 
     .status-active {
-        background: #28a745 !important;
+        color: #28a745 !important;
     }
 
     .status-inactive {
-        background: #dc3545 !important;
+        color: #dc3545 !important;
     }
+
+    
 
     .filter-controls {
         display: flex;
@@ -203,6 +203,7 @@ $userSession = $auth->requireAuth('admin');
 
                                     <!-- Filter By Status -->
                                     <select id="filterBy" class="form-control w-auto">
+                                        <label for="statusSort">status</label>
                                         <option value="all">All</option>
                                         <option value="Active">Active Only</option>
                                         <option value="Inactive">Inactive Only</option>
@@ -402,11 +403,11 @@ $userSession = $auth->requireAuth('admin');
                             </div>
                             <div class="modal-body">
                                 <input type="hidden" name="staff_id" id="delete_staff_id">
-                                <p>Are you sure you want to delete this staff member?</p>
+                                <p>Are you sure you want to archive this staff member?</p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" name="delete_staff" class="btn btn-danger">Delete</button>
+                                <button type="submit" name="delete_staff" class="btn btn-danger">Archive</button>
                             </div>
                         </form>
                     </div>
@@ -711,13 +712,11 @@ $userSession = $auth->requireAuth('admin');
                         console.log("Full API Response:", response);
 
                         if (response && response.success && response.data) {
-                            const payload = response.data; // {staffs, currentPage, totalPages, totalItems, itemsPerPage}
+                            const payload = response.data; 
                             allStaffs = Array.isArray(payload.staffs) ? payload.staffs : [];
                             staffCurrentPage = Number(payload.currentPage) || 1;
                             staffPageSize = Number(payload.itemsPerPage) || staffPageSize;
-                            // Render current page (server already paginated results)
                             renderStaffs(allStaffs);
-                            // But use server totals for footer and controls
                             updateStaffPaginationInfo(payload.totalItems || allStaffs.length, (staffCurrentPage - 1) * staffPageSize + 1, (staffCurrentPage - 1) * staffPageSize + allStaffs.length);
                             renderStaffPagination(payload.totalPages || 1);
                             } else {
@@ -767,75 +766,71 @@ $userSession = $auth->requireAuth('admin');
             }
 
             function renderStaffs(staffs) {
-                console.log("Rendering staffs:", staffs);
+    console.log("Rendering staffs:", staffs);
 
-                const $tableBody = $('#staffsTableBody');
-                $tableBody.empty();
+    const $tableBody = $('#staffsTableBody');
+    $tableBody.empty();
 
-                if (!Array.isArray(staffs)) {
-                    console.error("Invalid staff data - expected array:", staffs);
-                    $tableBody.html('<tr><td colspan="10">Error: Invalid data format</td></tr>');
-                    return;
-                }
+    if (!Array.isArray(staffs)) {
+        console.error("Invalid staff data - expected array:", staffs);
+        $tableBody.html('<tr><td colspan="10">Error: Invalid data format</td></tr>');
+        return;
+    }
 
-                if (staffs.length === 0) {
-                    $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
-                    updateStaffPaginationInfo(0, 0, 0);
-                    $('#staffPagination').empty();
-                    return;
-                }
+    if (staffs.length === 0) {
+        $tableBody.html('<tr><td colspan="10" class="text-center">No staffs found</td></tr>');
+        updateStaffPaginationInfo(0, 0, 0);
+        $('#staffPagination').empty();
+        return;
+    }
 
-                try {
-                // If server is paginating, staffs already represents current page
-                const totalItems = staffs.length; // used just to handle empty set rendering path
-
-                const html = staffs.map(staff => {
-                        let statusText = staff.status || '';
-                        let statusSpan = '';
-                    if (statusText.toLowerCase() === 'active') {
-                            statusSpan = '<span style="background:#28a745;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Active</span>';
-                    } else if (statusText.toLowerCase() === 'inactive') {
-                            statusSpan = '<span style="background:#dc3545;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;">Inactive</span>';
-                    } else {
-                            statusSpan = `<span style=\"background:#888;color:#fff;padding:2px 12px;border-radius:12px;font-size:0.98em;\">${statusText}</span>`;
-                    }
-
-                        // Format dates for better display
-                        const dateCreated = staff.date_created || '';
-                        const lastLogin = staff.last_login || '';
-
-                        return `
-                            <tr>
-                                <td>${staff.staff_id || ''}</td>
-                                <td>${staff.full_name || ''}</td>
-                                <td>${staff.username || ''}</td>
-                                <td>${staff.email || ''}</td>
-                                <td>${staff.role || ''}</td>
-                                <td>${statusSpan}</td>
-                                <td>${dateCreated}</td>
-                                <td>${lastLogin}</td>
-                                <td>
-                                    <span>
-                                        <a href="#" class="edit-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#editStaffModal">
-                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                        </a>
-                                        <a href="#" class="delete-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#deleteStaffModal">
-                                            <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                        </a>
-                                    </span>
-                                </td>
-                            </tr>
-                        `;
-                    }).join('');
-
-                    $('#staffsTableBody').html(html);
-                    // For client-only path, update handled in loadStaffs using server totals
-                    bindStaffsEvents();
-                } catch (error) {
-                    console.error("Error rendering staffs:", error);
-                    $tableBody.html('<tr><td colspan="10">Error displaying staff data</td></tr>');
-                }
+    try {
+        const html = staffs.map(staff => {
+            let statusText = staff.status || '';
+            let statusSpan = '';
+            if (statusText.toLowerCase() === 'active') {
+                statusSpan = '<span class="status-active">Active</span>';
+            } else if (statusText.toLowerCase() === 'inactive') {
+                statusSpan = '<span class="status-inactive">Inactive</span>';
+            } else {
+                statusSpan = `<span>${statusText}</span>`;
             }
+
+            // Format dates for better display
+            const dateCreated = staff.date_created || '';
+            const lastLogin = staff.last_login || '';
+
+            return `
+                <tr>
+                    <td>${staff.staff_id || ''}</td>
+                    <td>${staff.full_name || ''}</td>
+                    <td>${staff.username || ''}</td>
+                    <td>${staff.email || ''}</td>
+                    <td>${staff.role || ''}</td>
+                    <td>${statusSpan}</td>
+                    <td>${dateCreated}</td>
+                    <td>${lastLogin}</td>
+                    <td>
+                        <span>
+                            <a href="#" class="edit-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#editStaffModal">
+                                <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                            </a>
+                            <a href="#" class="delete-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#deleteStaffModal">
+                                <i class="material-icons" data-toggle="tooltip" title="Archive">archive;</i>
+                            </a>
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        $('#staffsTableBody').html(html);
+        bindStaffsEvents();
+    } catch (error) {
+        console.error("Error rendering staffs:", error);
+        $tableBody.html('<tr><td colspan="10">Error displaying staff data</td></tr>');
+    }
+}
             
             function updateStaffPaginationInfo(totalItems, start, end) {
                 const $info = $('#staffPaginationInfo');

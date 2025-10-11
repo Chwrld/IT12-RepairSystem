@@ -192,12 +192,11 @@ $userSession = $auth->requireAuth('both');
                             </div>
                             <div class="modal-body">
                                 <input type="hidden" name="service_id" id="delete_service_id">
-                                <p>Are you sure you want to delete this service price?</p>
-                                <p class="text-warning"><small>This action cannot be undone.</small></p>
+                                <p>Are you sure you want to archive this service price?</p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger">Delete</button>
+                                <button type="submit" class="btn btn-danger">Archive</button>
                             </div>
                         </form>
                     </div>
@@ -350,7 +349,7 @@ $userSession = $auth->requireAuth('both');
                                     data-id='${service.service_id}'
                                     data-toggle='modal' data-target='#deleteWorkServiceModal'>
                                 
-                                <i class="material-icons" title="Delete">&#xE872;</i>
+                                <i class="material-icons" title="Archive">archive;</i>
                                 </a>
                             </span>
                         </td>

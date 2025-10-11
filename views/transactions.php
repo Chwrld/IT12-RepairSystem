@@ -221,22 +221,21 @@ $userSession = $auth->requireAuth('admin');
     border-radius: 999px;
     font-size: 0.95em;
     font-weight: 500;
-            color: #fff;
-            background: #888;
+    color: #fff;
     min-width: 70px;
     text-align: center;
     letter-spacing: 1px;
 }
 
 .status-paid {
-            background: #28a745 !important;
+    
+    color: #28a745;
 }
 
 .status-pending {
-            background: #ffc107 !important;
-            color: #212529;
+            color: #ffc107;
 }
-        /* Pagination footer styling copied from archive_history.php */
+        /* Pagination footer */
         .pagination .page-link {
             color: #242424ff;
             border-color: #dee2e6;
@@ -668,8 +667,6 @@ $userSession = $auth->requireAuth('admin');
         $(".xp-menubar,.body-overlay").on('click', function() {
             $('#sidebar,.body-overlay').toggleClass('show-nav');
         });
-
-        // Load service prices and transactions on page load
         loadServicePrices();
         loadTransactions();
         loadStaffForPaymentModal();
