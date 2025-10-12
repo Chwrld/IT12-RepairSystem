@@ -8,7 +8,7 @@
             </div>
             <div class="col-md-5 col-lg-3 order-3 order-md-2">
                 <?php
-                $hideSearchPages = ['Dashboard', 'Service Report'];
+                $hideSearchPages = ['Dashboard' ];
                 if (!in_array($pageTitle, $hideSearchPages)):
                 ?>
                     <div class="xp-searchbar">
@@ -27,9 +27,17 @@
                     </div>
                 <?php endif; ?>
             </div>
-            <div class="col-md-5 col-lg-8 order-1 order-md-3">
+            <div class="col-md-5 col-lg-7 order-1 order-md-3">
                 <div class="xp-breadcrumbbar d-flex justify-content-left align-items-center ml-5">
-                    <h4 class="page-title m-0"><?php echo isset($pageTitle) ? $pageTitle : '' ?></h4>
+                    <h4 class="page-title m-0 text-white"><?php echo isset($pageTitle) ? $pageTitle : '' ?></h4>
+                </div>
+            </div>
+            <div class="col-md-2 col-lg-1 order-4 order-md-4">
+                <div class="xp-userbar d-flex justify-content-end align-items-center">
+                    <div class="d-flex align-items-center text-white">
+                        <span class="material-icons mr-2">account_circle</span>
+                        <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Admin'; ?></span>
+                    </div>
                 </div>
             </div>
         </div>

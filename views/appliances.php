@@ -20,6 +20,55 @@ $userSession = $auth->requireAuth('admin');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <style>
+        .actions-col {
+            min-width: 180px;
+        }
+
+        .actions-col a {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .actions-col a:last-child {
+            margin-right: 0;
+        }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Consistent pagination styling */
+        .pagination .page-link {
+            color: #242424ff;
+            border-color: #dee2e6;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #242424ff;
+            border-color: #242424ff;
+            color: #fff;
+        }
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+        }
+    </style>
 </head>
 
 <body>
@@ -27,8 +76,7 @@ $userSession = $auth->requireAuth('admin');
         <div class="body-overlay"></div>
 
         <!-- Sidebar -->
-          <?php include __DIR__ . '/../layout/sidebar.php'; ?>
-
+        <?php include __DIR__ . '/../layout/sidebar.php'; ?>
 
         <div id="content">
             <!-- Top Navbar -->
@@ -43,17 +91,16 @@ $userSession = $auth->requireAuth('admin');
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">Manage Appliances</h5>
-                                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addApplianceModal">
-                                    <i class="material-icons">&#xE147;</i> Add New Appliance
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Manage Appliances</h5>
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addApplianceModal">
+                                    <i class="material-icons mr-2">&#xE147;</i> Add New Appliance
                                 </button>
                             </div>
 
                             <div class="card-body">
                                 <div class="table-responsive">
                                     <table class="table table-striped">
-
                                         <thead>
                                             <tr>
                                                 <th>ID</th>
@@ -67,8 +114,7 @@ $userSession = $auth->requireAuth('admin');
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-
+                                        <tbody id="appliancesTableBody">
                                             <!-- Sample Data -->
                                             <tr>
                                                 <td>1</td>
@@ -80,17 +126,57 @@ $userSession = $auth->requireAuth('admin');
                                                 <td>2025-12-31</td>
                                                 <td><span class="badge badge-success">Active</span></td>
                                                 <td>
-
-                                                    <a href="#editApplianceModal" class="edit" data-toggle="modal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
-                                                    </a>
-                                                    <a href="#deleteApplianceModal" class="delete" data-toggle="modal">
-                                                        <i class="material-icons" data-toggle="tooltip" title="Delete">&#xE872;</i>
-                                                    </a>
+                                                    <span class='d-inline-flex'>
+                                                        <a href="#editApplianceModal" class="edit mr-2" data-toggle="modal">
+                                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                        </a>
+                                                        <a href="#deleteApplianceModal" class="delete mr-2" data-toggle="modal">
+                                                            <i class="material-icons" data-toggle="tooltip" title="Archive">archive</i>
+                                                        </a>
+                                                    </span>
                                                 </td>
                                             </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Jane Smith</td>
+                                                <td>LG</td>
+                                                <td>WM3900HWA</td>
+                                                <td>SER789012</td>
+                                                <td>Washing Machine</td>
+                                                <td>2024-06-15</td>
+                                                <td><span class="badge badge-warning">In progress</span></td>
+                                                <td>
+                                                    <span class='d-inline-flex'>
+                                                        <a href="#editApplianceModal" class="edit mr-2" data-toggle="modal">
+                                                            <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
+                                                        </a>
+                                                        <a href="#deleteApplianceModal" class="delete mr-2" data-toggle="modal">
+                                                            <i class="material-icons" data-toggle="tooltip" title="Archive">archive</i>
+                                                        </a>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <!-- Add more rows as needed -->
                                         </tbody>
                                     </table>
+                                </div>
+                                
+                                <!-- Pagination -->
+                                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                    <div class="text-muted">
+                                        <span id="appliancesPaginationInfo">Showing 1 to 2 of 2 entries</span>
+                                    </div>
+                                    <nav aria-label="Appliances navigation">
+                                        <ul class="pagination pagination-sm mb-0" id="appliancesPagination">
+                                            <li class="page-item disabled">
+                                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                                            </li>
+                                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="#">Next</a>
+                                            </li>
+                                        </ul>
+                                    </nav>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +188,6 @@ $userSession = $auth->requireAuth('admin');
             <div class="modal fade" id="addApplianceModal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
-
                         <form>
                             <div class="modal-header">
                                 <h4 class="modal-title">Add Appliance</h4>
@@ -158,7 +243,7 @@ $userSession = $auth->requireAuth('admin');
                                             <select class="form-control" required>
                                                 <option value="active">Active</option>
                                                 <option value="inactive">Inactive</option>
-                                                <option value="repairing">Under Repair</option>
+                                                <option value="repairing">In progress</option>
                                             </select>
                                         </div>
                                     </div>
@@ -225,7 +310,6 @@ $userSession = $auth->requireAuth('admin');
                 </div>
             </div>
 
-
             <!-- Delete Modal -->
             <div class="modal fade" id="deleteApplianceModal">
                 <div class="modal-dialog">
@@ -254,10 +338,9 @@ $userSession = $auth->requireAuth('admin');
     </div>
 
     <!-- Scripts -->
-    <script src="js/jquery-3.3.1.slim.min.js"></script>
-    <script src="js/popper.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/popper.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
         $(document).ready(function() {
@@ -269,8 +352,10 @@ $userSession = $auth->requireAuth('admin');
             $(".xp-menubar,.body-overlay").on('click', function() {
                 $('#sidebar,.body-overlay').toggleClass('show-nav');
             });
+            
+            // Initialize tooltips
+            $('[data-toggle="tooltip"]').tooltip();
         });
     </script>
 </body>
-
 </html>

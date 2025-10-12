@@ -632,9 +632,7 @@
                         <div class="card-header">
                             <h5 class="card-title">Activity Log</h5>
                             <div class="header-actions">
-                                <div class="search-box">
-                                    <input type="text" id="searchActivity" placeholder="Search activities..." class="form-control">
-                                </div>
+                                
                             </div>
                         </div>
                         <div class="card-body">
@@ -707,9 +705,6 @@
                         <div class="card-header">
                             <h5 class="card-title">Archived Records</h5>
                             <div class="header-actions">
-                                <div class="search-box">
-                                    <input type="text" id="searchArchive" placeholder="Search archived records..." class="form-control">
-                                </div>
                             </div>
                         </div>
                         

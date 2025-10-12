@@ -386,26 +386,37 @@
                                                 <h5 class="fw-bold mb-1">Charged Details</h5>
                                             </div>
                                         </div>
-                                        <!-- Charged Details Row -->
+                                       <!-- Charged Details Row -->
                                         <div class="row mb-2 align-items-end">
-                                            <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                            <div class="col-md-3 pe-1">
                                                 <label class="mb-1">Labor:</label>
-                                                <input type="number" class="form-control" name="labor" id="labor-amount" value="0.00" min="0" step="1.00">
+                                                <div class="input-group">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="number" class="form-control" name="labor" id="labor-amount" value="0.00" min="0" step="1.00">
+                                                </div>
                                             </div>
-                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <div class="col-md-3 px-1">
                                                 <label class="mb-1">Pull-Out Delivery:</label>
-                                                <input type="number" class="form-control" name="pullout_delivery" id="pullout-delivery" value="0.00" min="0" step="1.00">
+                                                <div class="input-group">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="number" class="form-control" name="pullout_delivery" id="pullout-delivery" value="0.00" min="0" step="1.00">
+                                                </div>
                                             </div>
-                                            <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            <div class="col-md-3 px-1">
                                                 <label class="mb-1">Total:</label>
-                                                <input type="number" class="form-control" name="total_amount" id="total-amount-2" readonly>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="number" class="form-control" name="total_amount" id="total-amount-2" readonly>
+                                                </div>
                                             </div>
-                                            <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                            <div class="col-md-3 ps-1">
                                                 <label class="mb-1">Parts Charge:</label>
-                                                <input type="number" class="form-control" name="parts_charge" readonly>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">₱</span>
+                                                    <input type="number" class="form-control" name="parts_charge" readonly>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="row mb-4"></div>
                                         <!-- Signature Fields Row -->
                                         <div class="row mb-2">
 
@@ -1740,4 +1751,4 @@
 </script>
 </body>
 
-</html>
+</html> 

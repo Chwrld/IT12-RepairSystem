@@ -45,7 +45,8 @@
         .wrapper {
             display: flex;
         }
-        
+
+       
         /* Main Content */
         #content {
             margin-left: 250px;
@@ -54,6 +55,11 @@
             display: flex;
             flex-direction: column;
             transition: all 0.3s ease;
+        }
+
+        #content.active {
+            width: 100%;
+            margin-left: 0;
         }
         
         .user-info {
@@ -78,8 +84,6 @@
         .page-title {
             color: var(--primary);
             margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -174,7 +178,6 @@
         
         /* view button */
         .btn-view {
-            background: gray;
             color: #fff;
             padding: 3px 6px;
             text-decoration: none;
@@ -182,23 +185,12 @@
             align-items: center;
             gap: 5px;
             transition: all 0.3s;
-            font-size: 0.55rem;
+            font-size: 0.30rem;
             border-radius: 6px;
         }
         
         /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
+        
         
         .modal.active {
             display: flex;
@@ -287,6 +279,26 @@
                 margin-left: 0;
                 width: 100%;
             }
+
+            /* Mobile responsive adjustments */
+            #sidebar {
+                margin-left: -250px;
+                position: fixed;
+                min-height: 100vh;
+                z-index: 999;
+            }
+            
+            #sidebar.active {
+                margin-left: 0;
+            }
+            
+            #sidebar.show-nav {
+                margin-left: 0;
+            }
+            
+            .body-overlay.show-nav {
+                display: block;
+            }
             
             .customer-details {
                 grid-template-columns: 1fr;
@@ -296,56 +308,22 @@
                 display: block;
             }
         }
-
-        /* navbar  */
-         .navbar {
-            background-color: #363a46ff;
-            padding:  10px 40px 45px ;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            margin-left: 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .navbar-brand h2 {
-            color: white;
-            font-weight: 600;
-            font-size: 22px;
-        }
-        
-        .navbar-menu {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
     </style>
 </head>
 <body>
     <div class="wrapper">
+       
+
         <!-- Include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
         
         <div id="content">
           <!-- Navbar -->
-            <nav class="navbar">
-                <div class="navbar-brand">
-                    <h2>Customer Info</h2>
-                </div>
-                <div class="navbar-menu">
-                    <div class="navbar-actions">
-                        </button>
-                    </div>
-            </nav>
+            <?php
+              $pageTitle = "Customer information";
+              $pageCrumb = "Customer";
+              include 'staffnavbar.php'; 
+              ?>
             <div class="content-area">
                 <!-- Customers Table Card -->
                 <div class="card">
@@ -437,7 +415,30 @@
         </div>
     </div>
 
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/popper.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
     <script>
+        $(document).ready(function() {
+            // Sidebar Toggle - Same as your parts page
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+
+            // Close sidebar when clicking on overlay
+            $(".body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').removeClass('show-nav');
+            });
+
+            // Initialize customer data
+            initializeCustomerData();
+        });
+
         // Sample customer data
         let customers = [
             {
@@ -486,7 +487,7 @@
         const addCustomerBtn = document.getElementById('addCustomerBtn');
 
         // Initialize the page
-        document.addEventListener('DOMContentLoaded', function() {
+        function initializeCustomerData() {
             renderCustomersTable();
             
             // Event listeners for modal
@@ -496,9 +497,8 @@
             // Add customer button
             addCustomerBtn.addEventListener('click', function() {
                 alert('Add Customer functionality would go here');
-                // You can implement the add customer modal or redirect here
             });
-        });
+        }
 
         // Render customers table
         function renderCustomersTable() {
@@ -541,13 +541,10 @@
         function hideModal(modal) {
             modal.classList.remove('active');
         }
-
-        // View customer details
         function viewCustomerDetails(id) {
             const customer = customers.find(c => c.id === id);
             if (!customer) return;
             
-            // Populate modal with customer details
             document.getElementById('detailId').textContent = customer.id;
             document.getElementById('detailName').textContent = `${customer.first_name} ${customer.last_name}`;
             document.getElementById('detailPhone').textContent = customer.phone_no;
@@ -561,13 +558,10 @@
             showModal(customerDetailsModal);
         }
 
-        // Format date for display
         function formatDate(dateString) {
             const options = { year: 'numeric', month: 'long', day: 'numeric' };
             return new Date(dateString).toLocaleDateString(undefined, options);
         }
-
-        
     </script>
 </body>
 </html>

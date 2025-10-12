@@ -45,6 +45,22 @@
         .wrapper {
             display: flex;
         }
+
+        /* Body Overlay */
+        .body-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+        }
+
+        .body-overlay.show-nav {
+            display: block;
+        }
         
         /* Main Content */
         #content {
@@ -54,6 +70,11 @@
             display: flex;
             flex-direction: column;
             transition: all 0.3s ease;
+        }
+
+        #content.active {
+            width: 100%;
+            margin-left: 0;
         }
         
         /* Header */
@@ -291,14 +312,11 @@
         
         /* Modal Styles */
         .modal {
-            display: none;
-            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: rgba(0,0,0,0.5);
-            z-index: 1000;
             align-items: center;
             justify-content: center;
         }
@@ -432,6 +450,26 @@
                 margin-left: 0;
                 width: 100%;
             }
+
+            /* Mobile responsive adjustments */
+            #sidebar {
+                margin-left: -250px;
+                position: fixed;
+                min-height: 100vh;
+                z-index: 999;
+            }
+            
+            #sidebar.active {
+                margin-left: 0;
+            }
+            
+            #sidebar.show-nav {
+                margin-left: 0;
+            }
+            
+            .body-overlay.show-nav {
+                display: block;
+            }
             
             .card-header {
                 flex-direction: column;
@@ -526,27 +564,20 @@
 </head>
 <body>
     <div class="wrapper">
+       
+
         <!-- Include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
 
         <div id="content">
 
              <!-- Navbar -->
-            <nav class="navbar">
-                <div class="navbar-brand">
-                    <h2>Service Report</h2>
-                </div>
-                <div class="navbar-menu">
-                    <div class="navbar-actions">
-                        </button>
-                    </div>
-            </nav>
+             <?php
+              $pageTitle = "Service Report";
+              $pageCrumb = "Customer";
+              include 'staffnavbar.php'; 
+              ?>
        
-
-                <button class="menu-toggle" id="menuToggle">
-                    <span class="material-icons">menu</span>
-                </button>
-            
             <div class="content-area">
                 <!-- tabs -->
                 <div class="tabs">
@@ -798,7 +829,30 @@
         </div>
     </div>
 
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/popper.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
     <script>
+        $(document).ready(function() {
+            // Sidebar Toggle - Same as your parts page
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+
+            // Close sidebar when clicking on overlay
+            $(".body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').removeClass('show-nav');
+            });
+
+            // Initialize the page
+            initializeServiceReports();
+        });
+
         // Sample data
         let customers = [
             { id: 1, name: "James Omosay", phone: "09072339518" },
@@ -882,8 +936,6 @@
         ];
 
         // DOM Elements
-        const menuToggle = document.getElementById('menuToggle');
-        const sidebar = document.getElementById('sidebar');
         const createReportBtn = document.getElementById('createReportBtn');
         const createReportModal = document.getElementById('createReportModal');
         const closeCreateModal = document.getElementById('closeCreateModal');
@@ -901,7 +953,7 @@
         const searchReports = document.getElementById('searchReports');
 
         // Initialize the page
-        document.addEventListener('DOMContentLoaded', function() {
+        function initializeServiceReports() {
             // Populate customer dropdown
             populateCustomerSelect();
             
@@ -914,7 +966,7 @@
             
             // Set current date for service date field
             document.getElementById('serviceDate').valueAsDate = new Date();
-        });
+        }
 
         // Populate customer dropdown
         function populateCustomerSelect() {
@@ -929,11 +981,6 @@
 
         // Setup event listeners
         function setupEventListeners() {
-            // Mobile menu toggle
-            menuToggle.addEventListener('click', function() {
-                sidebar.classList.toggle('active');
-            });
-            
             // Create report modal
             createReportBtn.addEventListener('click', () => showModal(createReportModal));
             closeCreateModal.addEventListener('click', () => hideModal(createReportModal));

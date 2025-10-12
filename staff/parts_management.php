@@ -44,37 +44,8 @@
         .wrapper {
             display: flex;
         }
-        
-        /* navbar  */
-        .navbar {
-            background-color: #363a46ff;
-            padding:  10px 40px 45px ;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            margin-left: 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .navbar-brand h2 {
-            color: #fff;
-            font-weight: 600;
-            font-size: 22px;
-        }
-        
-        .navbar-menu {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+
+       
         
         /* Main Content */
         #content {
@@ -84,6 +55,11 @@
             display: flex;
             flex-direction: column;
             transition: all 0.3s ease;
+        }
+
+        #content.active {
+            width: 100%;
+            margin-left: 0;
         }
         
         .container {
@@ -315,14 +291,11 @@
         }
         
         .modal {
-            display: none;
-            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: rgba(0,0,0,0.5);
-            z-index: 1000;
             align-items: center;
             justify-content: center;
         }
@@ -624,6 +597,24 @@
                 margin-left: 0;
             }
 
+            /* Mobile responsive adjustments */
+            #sidebar {
+                margin-left: -250px;
+                position: fixed;
+                min-height: 100vh;
+                z-index: 999;
+            }
+            
+            #sidebar.active {
+                margin-left: 0;
+            }
+            
+            #sidebar.show-nav {
+                margin-left: 0;
+            }
+            
+            
+
             .card-header {
                 flex-direction: column;
                 gap: 15px;
@@ -644,36 +635,27 @@
                 text-align: left;
             }
             
-            .navbar-menu {
-                gap: 10px;
-            }
             
             .user-info {
                 display: none;
             }
             
-            .navbar-brand h2 {
-                font-size: 18px;
-            }
         }
+        
     </style>
 </head>
 <body>
     <div class="wrapper">
+
         <!-- include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
 
         <div id="content">
-            <!-- Navbar -->
-            <nav class="navbar">
-                <div class="navbar-brand">
-                    <h2>Parts Management</h2>
-                </div>
-                <div class="navbar-menu">
-                    <div class="navbar-actions">
-                        </button>
-                    </div>
-            </nav>
+            <!-- staffnavbar -->
+              <?php
+              $pageTitle = "Parts Management";
+              include 'staffnavbar.php'; 
+              ?>
 
             <!-- Main Content -->
             <div class="container">
@@ -843,8 +825,30 @@
             </div>
         </div>
     </div>
-
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/popper.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
     <script>
+        $(document).ready(function() {
+            // Sidebar Toggle - Same as your parts page
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
+                $('#sidebar').toggleClass('show-nav');
+            });
+
+            // Close sidebar when clicking on overlay
+            $(".body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').removeClass('show-nav');
+            });
+
+            // Initialize the application
+            init();
+        });
+
         // sample data for parts inventory
         const partsData = [
             { id: 1, name: "LCD Screen 15.6\"", sku: "LCD-156-001", category: "electronics", price: 89.99, stock: 15, minStock: 5 },
@@ -1392,9 +1396,6 @@
         function generateRequestId() {
             return Math.floor(1000 + Math.random() * 9000);
         }
-
-        // Initialize the application
-        init();
     </script>
 </body>
 </html>

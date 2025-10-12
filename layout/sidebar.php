@@ -27,15 +27,14 @@
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff.php' ? 'active' : ''; ?>">
             <a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a>
         </li>
-        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'archive_history.php' ? 'active' : ''; ?>">
-            <a href="archive_history.php"><i class="material-icons">archive</i><span> History</span></a>
-        </li>
          <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'appliances.php' ? 'active' : ''; ?>">
-            <a href="appliances.php"><i class="material-icons">appliance</i><span> Appliances</span></a>
+            <a href="appliances.php"><i class="material-icons">kitchen</i><span>Appliances</span></a>
+        </li>
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'archive_history.php' ? 'active' : ''; ?>">
+            <a href="archive_history.php"><i class="material-icons">archive</i><span>History</span></a>
         </li>
     </ul>
 
-    <!-- Logout Button -->
     <div class="logout-container">
         <a href="#" class="btn-logout" id="logoutBtn">
             <span class="material-icons align-middle">logout</span>
@@ -44,12 +43,12 @@
     </div>
 </nav>
 
-<!-- Logout Confirmation Modal -->
 <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="logoutModalLabel">Confirm Logout</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
                 <div class="logout-icon mb-3">
@@ -75,7 +74,10 @@
         left: 0;
         display: flex;
         flex-direction: column;
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        z-index: 1000;
     }
+
 
     #sidebar .components {
         padding: 0;
@@ -96,7 +98,6 @@
         padding: 12px 20px;
         color: #222222ff;
         text-decoration: none;
-        transition: all 0.3s ease;
         border-left: 4px solid transparent;
     }
 
@@ -120,12 +121,11 @@
         color: #fff;
     }
 
-    /* Logout Container */
+    /* logout Container */
     .logout-container {
         margin-top: auto;
         padding: 20px;
         border-top: 1px solid #e2e8f0;
-        flex-shrink: 0;
     }
 
     .btn-logout {
@@ -138,12 +138,10 @@
         border: none;
         padding: 10px 16px;
         border-radius: 6px;
-        text-decoration: none;
-        transition: all 0.3s ease;
         width: 100%;
         max-width: 200px;
         margin: 0 auto;
-        cursor: pointer;
+        text-decoration: none;
     }
 
     .btn-logout:hover {
@@ -160,7 +158,6 @@
         font-size: 18px;
     }
 
-    /* Logout Modal Styles */
     .logout-icon {
         width: 60px;
         height: 60px;
@@ -204,12 +201,6 @@
         min-width: 100px;
     }
 
-    .btn-secondary:hover {
-        background: #5a6268;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
     .btn-danger {
         background: #dc3545;
         border: none;
@@ -217,28 +208,6 @@
         border-radius: 6px;
         font-weight: 500;
         min-width: 100px;
-    }
-
-    .btn-danger:hover {
-        background: #c82333;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    /* Animation for modal */
-    .modal.fade .modal-dialog {
-        transform: translate(0, -50px);
-        transition: transform 0.3s ease-out;
-    }
-
-    .modal.show .modal-dialog {
-        transform: translate(0, 0);
-    }
-
-    /* Ensure buttons are properly aligned */
-    .modal-footer .btn {
-        margin: 0;
-        flex: 0 0 auto;
     }
 
     @media (max-width: 768px) {
@@ -298,26 +267,30 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Get the logout button and modal
         const logoutBtn = document.getElementById('logoutBtn');
-        const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
-        const confirmLogout = document.getElementById('confirmLogout');
+        const logoutModalElement = document.getElementById('logoutModal');
+        const logoutModal = new bootstrap.Modal(logoutModalElement);
         
-        // Prevent default logout link behavior and show modal instead
-        logoutBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            logoutModal.show();
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                logoutModal.show();
+            });
+        }
+        const cancelButtons = logoutModalElement.querySelectorAll('[data-bs-dismiss="modal"]');
+        cancelButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                logoutModal.hide();
+            });
         });
         
-        // Optional: Add keyboard event for Escape key
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && document.getElementById('logoutModal').classList.contains('show')) {
+            if (e.key === 'Escape' && logoutModalElement.classList.contains('show')) {
                 logoutModal.hide();
             }
         });
         
-        // Optional: Add click outside modal to close
-        document.getElementById('logoutModal').addEventListener('click', function(e) {
+        logoutModalElement.addEventListener('click', function(e) {
             if (e.target === this) {
                 logoutModal.hide();
             }
@@ -327,4 +300,3 @@
 
 <!-- Include Bootstrap JS if not already included -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../js/sidebar.js"></script>
