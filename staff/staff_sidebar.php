@@ -7,16 +7,13 @@
     </div>
     <ul class="list-unstyled components">
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff_dashboard.php' ? 'active' : ''; ?>">
-            <a href="staff_dashboard.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a>
+            <a href="staff_dashboard.php"><i class="material-icons pb-3">dashboard</i><span>Dashboard</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customers_info.php' ? 'active' : ''; ?>">
-            <a href="customers_info.php"><i class="material-icons">people</i><span>Customer Info</span></a>
+            <a href="customers_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'services_report.php' ? 'active' : ''; ?>">
-            <a href="services_report.php"><i class="material-icons">description</i><span>Service Report</span></a>
-        </li>
-        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'parts_management.php' ? 'active' : ''; ?>">
-            <a href="parts_management.php"><i class="material-icons">build</i><span>Parts</span></a>
+            <a href="services_report.php"><i class="material-icons pb-3">description</i><span>Service Report</span></a>
         </li>
     </ul>
 
