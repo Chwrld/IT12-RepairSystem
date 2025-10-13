@@ -436,6 +436,57 @@ class ServiceHandler {
     }
     
     
+    public function getServicesByStatus($status) {
+        try {
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as count FROM {$this->servicereport_table} 
+                WHERE status = ?
+            ");
+            $stmt->bind_param("s", $status);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            return intval($row['count'] ?? 0);
+        } catch (Exception $e) {
+            error_log('Error getting services by status: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function getTopPerformingStaff($limit = 3) {
+        try {
+            $stmt = $this->conn->prepare("
+                SELECT 
+                    sd.technician,
+                    COUNT(*) as service_count,
+                    COALESCE(SUM(sd.total_amount), 0) as total_revenue
+                FROM {$this->servicedetail_table} sd
+                WHERE sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sd.date_repaired >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                GROUP BY sd.technician
+                ORDER BY service_count DESC, total_revenue DESC
+                LIMIT ?
+            ");
+            $stmt->bind_param("i", $limit);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $staff = [];
+            while($row = $result->fetch_assoc()) {
+                $staff[] = [
+                    'name' => $row['technician'],
+                    'services' => intval($row['service_count']),
+                    'revenue' => floatval($row['total_revenue'])
+                ];
+            }
+            return $staff;
+        } catch (Exception $e) {
+            error_log('Error getting top performing staff: ' . $e->getMessage());
+            return [];
+        }
+    }
+
     public function getAll($limit = 100, $offset = 0) {
         try {
             $stmt = $this->conn->prepare("
@@ -673,6 +724,278 @@ class ServiceHandler {
         } catch(Exception $e) {
             $this->conn->rollback();
             return $this->formatResponse(false, null, 'Failed to delete service report: ' . $e->getMessage());
+        }
+    }
+
+    // Staff Dashboard Methods
+    public function getAssignedReportsForStaff($staffName) {
+        try {
+            // Clean staff name to match database format
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            // Get total assigned reports
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as total 
+                FROM {$this->servicedetail_table} sd
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+            ");
+            $searchPattern = '%' . $cleanStaffName . '%';
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $total = intval($row['total'] ?? 0);
+
+            // Get weekly change
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as weekly_count 
+                FROM {$this->servicedetail_table} sd
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sd.date_repaired >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK)
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $weeklyCount = intval($row['weekly_count'] ?? 0);
+
+            // Get previous week count for comparison
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as prev_weekly_count 
+                FROM {$this->servicedetail_table} sd
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sd.date_repaired >= DATE_SUB(CURDATE(), INTERVAL 2 WEEK)
+                AND sd.date_repaired < DATE_SUB(CURDATE(), INTERVAL 1 WEEK)
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $prevWeeklyCount = intval($row['prev_weekly_count'] ?? 0);
+
+            $weeklyChange = $weeklyCount - $prevWeeklyCount;
+
+            return [
+                'total' => $total,
+                'weekly_change' => $weeklyChange
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting assigned reports for staff: ' . $e->getMessage());
+            return ['total' => 0, 'weekly_change' => 0];
+        }
+    }
+
+    public function getPendingOrdersForStaff($staffName) {
+        try {
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            // Get total pending orders
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as total 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status IN ('Pending', 'In Progress')
+            ");
+            $searchPattern = '%' . $cleanStaffName . '%';
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $total = intval($row['total'] ?? 0);
+
+            // Get daily change
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as daily_count 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status IN ('Pending', 'In Progress')
+                AND sr.date_in >= CURDATE()
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $dailyCount = intval($row['daily_count'] ?? 0);
+
+            // Get yesterday count for comparison
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as yesterday_count 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status IN ('Pending', 'In Progress')
+                AND sr.date_in >= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+                AND sr.date_in < CURDATE()
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $yesterdayCount = intval($row['yesterday_count'] ?? 0);
+
+            $dailyChange = $dailyCount - $yesterdayCount;
+
+            return [
+                'total' => $total,
+                'daily_change' => $dailyChange
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting pending orders for staff: ' . $e->getMessage());
+            return ['total' => 0, 'daily_change' => 0];
+        }
+    }
+
+    public function getCompletedServicesForStaff($staffName) {
+        try {
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            // Get total completed services
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as total 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status = 'Completed'
+            ");
+            $searchPattern = '%' . $cleanStaffName . '%';
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $total = intval($row['total'] ?? 0);
+
+            // Get daily change
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as daily_count 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status = 'Completed'
+                AND sr.date_in >= CURDATE()
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $dailyCount = intval($row['daily_count'] ?? 0);
+
+            // Get yesterday count for comparison
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) as yesterday_count 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                AND sr.status = 'Completed'
+                AND sr.date_in >= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+                AND sr.date_in < CURDATE()
+            ");
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $yesterdayCount = intval($row['yesterday_count'] ?? 0);
+
+            $dailyChange = $dailyCount - $yesterdayCount;
+
+            return [
+                'total' => $total,
+                'daily_change' => $dailyChange
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting completed services for staff: ' . $e->getMessage());
+            return ['total' => 0, 'daily_change' => 0];
+        }
+    }
+
+    public function getServiceReportTrendForStaff($staffName, $days = 7) {
+        try {
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            $labels = [];
+            $data = [];
+            
+            // Generate labels for the last N days
+            for ($i = $days - 1; $i >= 0; $i--) {
+                $date = date('Y-m-d', strtotime("-$i days"));
+                $dayName = date('D', strtotime($date));
+                $labels[] = $dayName;
+                
+                // Get count for this day
+                $stmt = $this->conn->prepare("
+                    SELECT COUNT(*) as count 
+                    FROM {$this->servicedetail_table} sd
+                    WHERE sd.technician LIKE ? 
+                    AND sd.technician IS NOT NULL 
+                    AND sd.technician != ''
+                    AND DATE(sd.date_repaired) = ?
+                ");
+                $searchPattern = '%' . $cleanStaffName . '%';
+                $stmt->bind_param("ss", $searchPattern, $date);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                $row = $result->fetch_assoc();
+                $data[] = intval($row['count'] ?? 0);
+            }
+
+            return [
+                'labels' => $labels,
+                'data' => $data
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting service report trend for staff: ' . $e->getMessage());
+            return ['labels' => [], 'data' => []];
+        }
+    }
+
+    public function getWorkStatusForStaff($staffName) {
+        try {
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            $stmt = $this->conn->prepare("
+                SELECT sr.status, COUNT(*) as count 
+                FROM {$this->servicedetail_table} sd
+                JOIN {$this->servicereport_table} sr ON sd.report_id = sr.report_id
+                WHERE sd.technician LIKE ? 
+                AND sd.technician IS NOT NULL 
+                AND sd.technician != ''
+                GROUP BY sr.status
+            ");
+            $searchPattern = '%' . $cleanStaffName . '%';
+            $stmt->bind_param("s", $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $data = [];
+            while ($row = $result->fetch_assoc()) {
+                $data[$row['status']] = intval($row['count']);
+            }
+
+            return [
+                'data' => $data
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting work status for staff: ' . $e->getMessage());
+            return ['data' => []];
         }
     }
 }

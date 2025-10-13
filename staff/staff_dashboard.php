@@ -2,8 +2,32 @@
 require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
+require_once __DIR__ . '/../backend/handlers/Database.php';
+require_once __DIR__ . '/../backend/handlers/serviceHandler.php';
+require_once __DIR__ . '/../backend/handlers/transactionHandler.php';
+
 $auth = new AuthHandler();
 $userSession = $auth->requireAuth('staff'); 
+
+// Initialize database connection
+$database = new Database();
+$conn = $database->getConnection();
+
+// Initialize handlers
+$serviceHandler = new ServiceHandler($conn);
+$transactionHandler = new TransactionHandler($conn);
+
+// Get current staff member's username
+$currentStaff = $_SESSION['username'] ?? '';
+
+// Fetch real data for cards
+$assignedReports = $serviceHandler->getAssignedReportsForStaff($currentStaff);
+$pendingOrders = $serviceHandler->getPendingOrdersForStaff($currentStaff);
+$completedServices = $serviceHandler->getCompletedServicesForStaff($currentStaff);
+
+// Fetch data for charts
+$dailyTrends = $transactionHandler->getDailyServiceTrendsForStaff($currentStaff, 7);
+$workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
 ?>
 
 <!DOCTYPE html>
@@ -11,10 +35,17 @@ $userSession = $auth->requireAuth('staff');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ServicePro - Staff Dashboard</title>
+    <title>Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/custom.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     <style>
         :root {
             --primary: #6c6e6cff;
@@ -46,6 +77,8 @@ $userSession = $auth->requireAuth('staff');
         .wrapper {
             display: flex;
         }
+
+       
         
         /* Main Content */
         #content {
@@ -56,24 +89,10 @@ $userSession = $auth->requireAuth('staff');
             flex-direction: column;
             transition: all 0.3s ease;
         }
-        
-        /* Header */
-        .header {
-            background: var(--primary);
-            color: white;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 999;
-        }
-        
-        .header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
+
+        #content.active {
+            width: 100%;
+            margin-left: 0;
         }
         
         .user-info {
@@ -105,55 +124,61 @@ $userSession = $auth->requireAuth('staff');
             align-items: center;
         }
         
-        
-        /* Card Box Styles */
         .card-box {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 18px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            margin-bottom: 20px;
+            background: #fff;
+            border-radius: 5px;
+            padding: 15px;
+            height: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
         }
-        
-        .card-box:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        }
-        
+
         .card-box h5 {
-            font-size: 15px;
+            text-align: center;
+            font-size: 16px;
             font-weight: 500;
-            margin-bottom: 6px;
-            color: var(--text-light);
+            margin-bottom: 0px;
+            color: #666;
+            width: 100%;
         }
-        
+
         .card-box h2 {
-            font-size: 26px;
+            font-size: 35px;
             font-weight: 700;
-            margin: 0;
-            color: var(--primary);
+            margin: 18px;
+            color: #28a745;
+            text-align: center;
         }
-        
+
         .card-icon {
             font-size: 40px;
             margin-right: 16px;
-            color: var(--primary);
+            color: #28a745;
         }
-        
+
         .growth {
             font-size: 13px;
             font-weight: 500;
-            color: var(--primary);
+            color: #28a745;
+            text-align: center;
         }
-        
-        .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 15px;
+
+        .card-content-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
         }
-        
-        /* Stats Cards */
+
+        .card-with-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+            
+        /* stats cards */
         .stats-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -166,7 +191,7 @@ $userSession = $auth->requireAuth('staff');
             align-items: center;
         }
         
-        /* Features Section */
+        /* features section */
         .features-section {
             margin-bottom: 24px;
         }
@@ -184,42 +209,9 @@ $userSession = $auth->requireAuth('staff');
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             transition: all 0.3s ease;
         }
+    
         
-        .feature-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        }
-        
-        .feature-card-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        
-        .feature-icon {
-            background: var(--primary);
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        
-        .feature-card h3 {
-            color: var(--text);
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-        
-        .feature-card p {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
+       
         
         /* Recent Activity */
         .activity-section {
@@ -267,21 +259,163 @@ $userSession = $auth->requireAuth('staff');
             color: white;
         }
         
-        /* Charts Section */
+       /* Charts Section - Updated Design */
+    .charts-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    
+    .chart-card {
+        padding: 24px;
+        border-radius: 15px;
+        background: var(--card-bg);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        
+    }
+
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--secondary);
+    }
+    
+    .chart-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .chart-action-btn {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+    
+    .chart-action-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: var(--text);
+    }
+    
+    .chart-wrapper {
+        position: relative;
+        height: 400px;
+    }
+    
+    /* Fix chart height issues */
+    .chart-card canvas {
+        max-height: 400px !important;
+        height: 400px !important;
+    }
+    
+    .chart-card div[style*="height: 400px"] {
+        height: 400px !important;
+        max-height: 400px !important;
+        overflow: hidden;
+    }
+    
+    /* Chart-specific styles */
+    #serviceReportChart {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.03) 0%, rgba(40, 167, 69, 0.08) 100%);
+        border-radius: 12px;
+        padding: 15px;
+    }
+    
+    #workOrderChart {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.03) 0%, rgba(255, 193, 7, 0.08) 100%);
+        border-radius: 12px;
+        padding: 15px;
+    }
+    
+    /* Chart legends */
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+    }
+    
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
         .charts-container {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 24px;
-            margin-bottom: 24px;
+            grid-template-columns: 1fr;
         }
         
+        .chart-wrapper {
+            height: 250px;
+        }
+    }
+    
+    @media (max-width: 768px) {
         .chart-card {
-            padding: 20px;
-            border-radius: 14px;
-            background: var(--card-bg);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 18px;
         }
         
+        .chart-wrapper {
+            height: 220px;
+        }
+        
+        .chart-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .chart-actions {
+            align-self: flex-end;
+        }
+
+        /* Mobile responsive adjustments */
+        #sidebar {
+            margin-left: -250px;
+            position: fixed;
+            min-height: 100vh;
+            z-index: 999;
+        }
+        
+        #sidebar.active {
+            margin-left: 0;
+        }
+        
+        #sidebar.show-nav {
+            margin-left: 0;
+        }
+        
+        
+
+        #content {
+            width: 100%;
+            margin-left: 0;
+        }
+    }
+
         /* Mobile menu button */
         .menu-toggle {
             display: none;
@@ -308,10 +442,7 @@ $userSession = $auth->requireAuth('staff');
                 grid-template-columns: 1fr;
             }
             
-            .header {
-                padding: 12px 16px;
-            }
-            
+       
             .content-area {
                 padding: 16px;
             }
@@ -320,248 +451,320 @@ $userSession = $auth->requireAuth('staff');
                 display: block;
             }
             
-            #content {
-                width: 100%;
-                margin-left: 0;
-            }
-            
-            #sidebar {
-                transform: translateX(-100%);
-            }
-            
-            #sidebar.active {
-                transform: translateX(0);
-            }
+        }
+
+        /* Header */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-name {
+            font-weight: 500;
+        }
+
+         .navbar {
+            background-color: #363a46ff;
+            padding:  10px 40px 45px ;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            margin-left: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navbar-brand h2 {
+            color: white;
+            font-weight: 600;
+            font-size: 22px;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
     </style>
 </head>
 <body>
     <div class="wrapper">
+       
+
         <!-- Include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
-
+       
         <div id="content">
-            <!-- Header -->
-            <div class="header">
-                <button class="menu-toggle" id="menuToggle">
-                    <span class="material-icons">menu</span>
-                </button>
-                <h1>Dashboard Overview</h1>
-                
+            <!-- Include Navbar -->
+            <div class="top-navbar ml-2" >
+            <div class="xp-topbar">
+                <div class="row align-items-center">
+                    <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
+                        <div class="xp-menubar">
+                            <span class="material-icons text-white">signal_cellular_alt</span>
+                        </div>
+                    </div>
+                    <div class="col-10 col-md-11 col-lg-11 order-1 order-md-2">
+                        <div class="xp-profilebar text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="d-flex align-items-center text-white">
+                                <span class="material-icons mr-2">account_circle</span>
+                                <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Admin'; ?></span>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-
+        </div>
             <div class="content-area">
-                
-                <!-- Stats Cards -->
-                <div class="stats-container">
-                    <div class="card-box stat-card">
-                        <span class="material-icons card-icon">assignment</span>
-                        <div>
-                            <h5>Assigned Service Reports</h5>
-                            <h2>12</h2>
-                            <div class="growth">+2 this week</div>
-                        </div>
-                    </div>
-                    
-                    <div class="card-box stat-card">
-                        <span class="material-icons card-icon">pending_actions</span>
-                        <div>
-                            <h5>Pending Work Orders</h5>
-                            <h2>5</h2>
-                            <div class="growth">-1 today</div>
-                        </div>
-                    </div>
-                    
-                    <div class="card-box stat-card">
-                        <span class="material-icons card-icon">check_circle</span>
-                        <div>
-                            <h5>Completed Services</h5>
-                            <h2>8</h2>
-                            <div class="growth">+4 today</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Charts Section -->
-                <div class="charts-container">
-                    <div class="chart-card">
-                        <div class="section-title">Service Report Trend</div>
-                        <canvas id="serviceReportChart"></canvas>
-                    </div>
-                    <div class="chart-card">
-                        <div class="section-title">Work Order Status</div>
-                        <canvas id="workOrderChart"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Staff Features -->
-                <div class="features-section">
-                    <div class="section-title">System Capabilities</div>
-                    <div class="features-grid">
-                        <div class="feature-card">
-                            <div class="feature-card-header">
-                                <div class="feature-icon">
-                                    <span class="material-icons">dashboard</span>
-                                </div>
-                                <h3>Operational Dashboard</h3>
-                            </div>
-                            <p>Personal summary of assigned service reports and pending work with performance metrics.</p>
-                        </div>
-                        
-                        <div class="feature-card">
-                            <div class="feature-card-header">
-                                <div class="feature-icon">
-                                    <span class="material-icons">groups</span>
-                                </div>
-                                <h3>Customer Management</h3>
-                            </div>
-                            <p>View and add customers with limited edit capabilities. Maintain customer records and service history.</p>
-                        </div>
-                        
-                        <div class="feature-card">
-                            <div class="feature-card-header">
-                                <div class="feature-icon">
-                                    <span class="material-icons">assignment</span>
-                                </div>
-                                <h3>Service Reporting</h3>
-                            </div>
-                            <p>Create and edit service reports. Track job progress and view transaction details for all service assignments.</p>
-                        </div>
-                        
-                        <div class="feature-card">
-                            <div class="feature-card-header">
-                                <div class="feature-icon">
-                                    <span class="material-icons">build</span>
-                                </div>
-                                <h3>Inventory Management</h3>
-                            </div>
-                            <p>View available parts inventory and submit requests for service job requirements.</p>
-                        </div>
-                        
-                        <div class="feature-card">
-                            <div class="feature-card-header">
-                                <div class="feature-icon">
-                                    <span class="material-icons">history</span>
-                                </div>
-                                <h3>Activity Tracking</h3>
-                            </div>
-                            <p>Maintain personal accountability with comprehensive activity logs and audit trails.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Recent Activity -->
-                <div class="activity-section">
+               <div class="stats-container">
                     <div class="card-box">
-                        <div class="section-title">Recent Activity</div>
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Activity</th>
-                                    <th>Details</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Today, 10:24 AM</td>
-                                    <td>Updated Service Report</td>
-                                    <td>Report #4521</td>
-                                    <td><span class="badge bg-success">Completed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Yesterday, 2:15 PM</td>
-                                    <td>Added New Customer</td>
-                                    <td>101repairshop</td>
-                                    <td><span class="badge bg-success">Completed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>2 days ago</td>
-                                    <td>Parts Request</td>
-                                    <td>Job #3876</td>
-                                    <td><span class="badge bg-warning">Pending</span></td>
-                                </tr>
-                                <tr>
-                                    <td>3 days ago</td>
-                                    <td>Completed Service</td>
-                                    <td>Report #4412</td>
-                                    <td><span class="badge bg-success">Completed</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="card-content-center">
+                            <div class="card-with-icon">
+                                <span class="material-icons card-icon">assignment</span>
+                            </div>
+                            <h5>Assigned Service Reports</h5>
+                            <h2><?php echo $assignedReports['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($assignedReports['weekly_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $assignedReports['weekly_change'] ?? 0; ?> this week</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-box">
+                        <div class="card-content-center">
+                            <div class="card-with-icon">
+                                <span class="material-icons card-icon">pending_actions</span>
+                            </div>
+                            <h5>Pending Work Orders</h5>
+                            <h2><?php echo $pendingOrders['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($pendingOrders['daily_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $pendingOrders['daily_change'] ?? 0; ?> today</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-box">
+                        <div class="card-content-center">
+                            <div class="card-with-icon">
+                                <span class="material-icons card-icon">check_circle</span>
+                            </div>
+                            <h5>Completed Services</h5>
+                            <h2><?php echo $completedServices['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($completedServices['daily_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $completedServices['daily_change'] ?? 0; ?> today</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- charts -->
+                <div class="charts-container">
+                    <!-- Daily Service Trends -->
+                    <div class="chart-card">
+                        <div class="section-title">Daily Service Trends</div>
+                        <div style="height: 400px; position: relative;">
+                            <canvas id="serviceReportChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Service Breakdown -->
+                    <div class="chart-card">
+                        <div class="section-title">Service Breakdown</div>
+                        <div style="height: 400px; position: relative;">
+                            <canvas id="workOrderChart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/popper.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
     <script>
-        // Simple navigation functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const navLinks = document.querySelectorAll('#sidebar .components li a');
-            const menuToggle = document.getElementById('menuToggle');
-            const sidebar = document.getElementById('sidebar');
-            
-            // Mobile menu toggle
-            menuToggle.addEventListener('click', function() {
-                sidebar.classList.toggle('active');
+        // Register the datalabels plugin
+        Chart.register(ChartDataLabels);
+        
+        $(document).ready(function() {
+            $(".xp-menubar").on('click', function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
             });
-            
-            // Set active link
-            navLinks.forEach(link => {
-                link.addEventListener('click', function() {
-                    // Remove active class from all links
-                    navLinks.forEach(item => item.parentElement.classList.remove('active'));
-                    
-                    // Add active class to clicked link
-                    this.parentElement.classList.add('active');
-                    
-                    // Close sidebar on mobile after clicking a link
-                    if (window.innerWidth <= 768) {
-                        sidebar.classList.remove('active');
+
+            $(".xp-menubar,.body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').toggleClass('show-nav');
+            });
+            $(".body-overlay").on('click', function() {
+                $('#sidebar,.body-overlay').removeClass('show-nav');
+            });
+            initializeCharts();
+        });
+
+        function initializeCharts() {
+            // Destroy existing chart instances to prevent height increase
+            Chart.helpers.each(Chart.instances, function(instance) {
+                instance.destroy();
+            });
+
+            // Daily Service Trends Chart
+            const ctxServiceReport = document.getElementById('serviceReportChart');
+            if (ctxServiceReport) {
+                new Chart(ctxServiceReport, {
+                    type: 'line',
+                    data: {
+                        labels: <?php echo json_encode($dailyTrends['labels'] ?? []); ?>,
+                        datasets: [{
+                            label: 'Daily Services',
+                            data: <?php echo json_encode($dailyTrends['data'] ?? []); ?>,
+                            borderColor: '#17a2b8',
+                            backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: true,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 5,
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            }
+                        },
+                        layout: {
+                            padding: {
+                                top: 10,
+                                right: 10,
+                                bottom: 10,
+                                left: 10
+                            }
+                        }
                     }
                 });
-            });
+            }
 
-            // Service Report Chart
-            const ctxServiceReport = document.getElementById('serviceReportChart');
-            new Chart(ctxServiceReport, {
-                type: 'line',
-                data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-                    datasets: [{
-                        label: 'Service Reports',
-                        data: [5, 8, 6, 10, 12, 8],
-                        borderColor: '#28a745',
-                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } }
-                }
-            });
-
-            // Work Order Chart
+            // Service Breakdown Chart
             const ctxWorkOrder = document.getElementById('workOrderChart');
-            new Chart(ctxWorkOrder, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Completed', 'Pending', 'In Progress'],
-                    datasets: [{
-                        data: [8, 5, 3],
-                        backgroundColor: ['#28a745', '#ffc107', '#17a2b8']
+            if (ctxWorkOrder) {
+                const workOrderData = <?php echo json_encode(array_values($workStatusData['data'] ?? [])); ?>;
+                const workOrderLabels = <?php echo json_encode(array_keys($workStatusData['data'] ?? [])); ?>;
+                const total = workOrderData.reduce((sum, value) => sum + value, 0);
+                
+                new Chart(ctxWorkOrder, {
+                    type: 'doughnut',
+                    data: {
+                        labels: workOrderLabels,
+                        datasets: [{
+                            data: workOrderData,
+                            backgroundColor: [
+                                'rgba(75, 192, 192, 0.8)', // Completed (green)
+                                'rgba(255, 206, 86, 0.8)', // Pending (yellow)
+                                'rgba(255, 99, 132, 0.8)', // Cancelled/Other (red)
+                                'rgba(108, 117, 125, 0.8)' // Other statuses (gray)
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: { 
+                            legend: { 
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            datalabels: {
+                                formatter: (value, ctx) => {
+                                    const percentage = total > 0 ? (value * 100 / total).toFixed(1) + '%' : '0.0%';
+                                    return value + '\n(' + percentage + ')';
+                                },
+                                color: '#fff',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.parsed;
+                                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+                    },
+                    plugins: [{
+                        id: 'centerText',
+                        beforeDraw: function(chart) {
+                            const ctx = chart.ctx;
+                            const centerX = chart.width / 2;
+                            const centerY = chart.height / 2;
+                            
+                            ctx.save();
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = '#2c3e50';
+                            ctx.font = 'bold 24px Arial';
+                            ctx.fillText(total, centerX, centerY - 10);
+                            ctx.font = '14px Arial';
+                            ctx.fillStyle = '#6c757d';
+                            ctx.fillText('Total Services', centerX, centerY + 15);
+                            ctx.restore();
+                        }
                     }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { position: 'bottom' } }
-                }
-            });
-        });
+                });
+            }
+        }
     </script>
 </body>
 </html>
