@@ -6,28 +6,36 @@
         </h3>
     </div>
     <ul class="list-unstyled components">
+        <!-- Overview -->
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'home.php' ? 'active' : ''; ?>">
             <a href="home.php"><i class="material-icons pb-3">dashboard</i><span>Dashboard</span></a>
         </li>
-        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customer_info.php' ? 'active' : ''; ?>">
-            <a href="customer_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
+
+        <!-- Core Operations -->
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'work_service.php' ? 'active' : ''; ?>">
+            <a href="work_service.php"><i class="material-icons pb-3">miscellaneous_services</i><span>Work Service</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'service_report.php' ? 'active' : ''; ?>">
             <a href="service_report.php"><i class="material-icons pb-3">description</i><span>Service Report</span></a>
         </li>
+        
+        <!-- Business Management -->
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'transactions.php' ? 'active' : ''; ?>">
             <a href="transactions.php"><i class="material-icons pb-3">payment</i><span>Transactions</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'parts.php' ? 'active' : ''; ?>">
             <a href="parts.php"><i class="material-icons pb-3">build</i><span>Parts</span></a>
         </li>
-        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'work_service.php' ? 'active' : ''; ?>">
-            <a href="work_service.php"><i class="material-icons pb-3">miscellaneous_services</i><span>Work Service</span></a>
-        </li>
+
+        <!-- People Management -->
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff.php' ? 'active' : ''; ?>">
             <a href="staff.php"><i class="material-icons pb-3">engineering</i><span>Staff</span></a>
         </li>
-        
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customer_info.php' ? 'active' : ''; ?>">
+            <a href="customer_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
+        </li>
+
+        <!-- Records -->
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'archive_history.php' ? 'active' : ''; ?>">
             <a href="archive_history.php"><i class="material-icons pb-3">archive</i><span>History</span></a>
         </li>

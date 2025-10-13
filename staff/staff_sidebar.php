@@ -9,15 +9,18 @@
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff_dashboard.php' ? 'active' : ''; ?>">
             <a href="staff_dashboard.php"><i class="material-icons pb-3">dashboard</i><span>Dashboard</span></a>
         </li>
-        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customers_info.php' ? 'active' : ''; ?>">
-            <a href="customers_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
-        </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'services_report.php' ? 'active' : ''; ?>">
             <a href="services_report.php"><i class="material-icons pb-3">description</i><span>Service Report</span></a>
         </li>
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'parts_management.php' ? 'active' : ''; ?>">
+            <a href="parts_management.php"><i class="material-icons pb-3">inventory_2</i><span>Parts Management</span></a>
+        </li>
+        <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customers_info.php' ? 'active' : ''; ?>">
+            <a href="customers_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
+        </li>
     </ul>
 
-     <div class="logout-container">
+    <div class="logout-container">
         <a href="#" class="btn-logout" id="logoutBtn">
             <span class="material-icons align-middle">logout</span>
             <span class="logout-text">Logout</span>
@@ -57,7 +60,7 @@
         left: 0;
         display: flex;
         flex-direction: column;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
         z-index: 1000;
     }
 
@@ -159,20 +162,43 @@
 
     .modal-header {
         border-bottom: 1px solid #e9ecef;
-        background: #333333e1;
+        background: #333333;
     }
 
     .modal-title {
         font-weight: 600;
-        color: #fafafaff;
+        color: #ffffff;
     }
 
     .modal-footer {
-        border-top: 1px solid #ffffffff;
+        border-top: 1px solid #e9ecef;
         display: flex;
         justify-content: center;
         gap: 15px;
         padding: 20px;
+    }
+
+    /* Fix modal backdrop */
+    .modal-backdrop {
+        z-index: 1040;
+    }
+
+    .modal {
+        z-index: 1050;
+    }
+
+    /* Ensure modal is clickable */
+    .modal-dialog {
+        position: relative;
+        pointer-events: auto;
+    }
+
+    /* Fix modal content styling */
+    .modal-content {
+        background: #ffffff;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
 
     .btn-secondary {
@@ -197,25 +223,25 @@
         #sidebar {
             width: 250px;
         }
-        
+
         .btn-logout {
             max-width: 180px;
             padding: 8px 12px;
         }
-        
+
         .logout-text {
             display: inline !important;
         }
-        
+
         .modal-dialog {
             margin: 20px;
         }
-        
+
         .modal-footer {
             flex-direction: column;
             gap: 10px;
         }
-        
+
         .modal-footer .btn {
             width: 100%;
             max-width: 200px;
@@ -227,21 +253,22 @@
         .modal-dialog {
             margin: 10px;
         }
-        
+
         .logout-icon {
             width: 50px;
             height: 50px;
         }
-        
+
         .logout-icon .material-icons {
             font-size: 24px;
         }
-        
+
         .modal-footer {
             padding: 15px;
         }
-        
-        .btn-secondary, .btn-danger {
+
+        .btn-secondary,
+        .btn-danger {
             padding: 8px 20px;
             min-width: 80px;
         }
@@ -253,7 +280,7 @@
         const logoutBtn = document.getElementById('logoutBtn');
         const logoutModalElement = document.getElementById('logoutModal');
         const logoutModal = new bootstrap.Modal(logoutModalElement);
-        
+
         if (logoutBtn) {
             logoutBtn.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -266,13 +293,13 @@
                 logoutModal.hide();
             });
         });
-        
+
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape' && logoutModalElement.classList.contains('show')) {
                 logoutModal.hide();
             }
         });
-        
+
         logoutModalElement.addEventListener('click', function(e) {
             if (e.target === this) {
                 logoutModal.hide();
