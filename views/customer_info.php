@@ -947,7 +947,7 @@ $userSession = $auth->requireAuth('both');
                                             <a href='#' class='view-appliances mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#viewAppliancesModal' title='ViewAppliances'>
                                                 <i class='material-icons'>devices_other</i>
                                             </a>
-                                            <a href='#' class='edit-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#editCustomerModal' title='Edit'>
+                                            <a href='#' class='edit-customer mr-2' data-id='${customer.customer_id}' title='Edit'>
                                                 <i class='material-icons'>&#xE254;</i>    
                                             </a>
                                             <a href='#' class='archive-customer mr-2' data-id='${customer.customer_id}' data-toggle='modal' data-target='#deleteCustomerModal' title='Delete'>
@@ -1024,13 +1024,16 @@ $userSession = $auth->requireAuth('both');
             $(document).on('click', '.edit-customer', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
+                console.log('Edit customer clicked'); // Debug log
                 const customerId = $(this).data('id');
+                console.log('Customer ID:', customerId); // Debug log
 
                 $.ajax({
                     url: API_BASE_URL + '?action=getCustomerById&id=' + customerId,
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
+                        console.log('Customer data loaded:', response); // Debug log
                         if (response && response.success) {
                             $('#edit_customer_id').val(response.data.customer_id);
                             $('#edit_first_name').val(response.data.first_name);
