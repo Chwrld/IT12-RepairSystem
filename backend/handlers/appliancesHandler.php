@@ -61,8 +61,8 @@ class ApplianceHandler {
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param(
             "ssssssssi",
-            $brand, $product, $modelNo, $serialNo, $dateIn,
-            $warrantyEnd, $category, $status, $applianceId
+            $brand, $product, $modelNo, $serialNo, 
+            $warrantyEnd, $category, $status, $dateIn, $applianceId
         );
         return $stmt->execute();
     }

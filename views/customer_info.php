@@ -43,6 +43,98 @@ $userSession = $auth->requireAuth('both');
             animation: slideIn 0.5s forwards;
         }
 
+        /* Fix modal z-index issues */
+        .modal {
+            z-index: 1050 !important;
+        }
+        
+        .modal-backdrop {
+            z-index: 1040 !important;
+        }
+        
+        .modal-dialog {
+            z-index: 1051 !important;
+        }
+        
+        /* Ensure form elements are clickable */
+        .modal .form-control,
+        .modal .form-group,
+        .modal input,
+        .modal select,
+        .modal textarea {
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Fix modal overlay issues */
+        .modal.show {
+            display: block !important;
+        }
+        
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+        }
+        
+        /* Ensure modal content is clickable */
+        .modal-content {
+            position: relative;
+            z-index: 1052 !important;
+            pointer-events: auto !important;
+        }
+        
+        /* Fix form elements in modals */
+        .modal .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        /* Ensure buttons are clickable */
+        .modal .btn {
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Fix modal scrollbar shift issue */
+        body.modal-open {
+            overflow: hidden !important;
+            padding-right: 0 !important;
+        }
+        
+        .modal {
+            padding-right: 0 !important;
+        }
+        
+        /* Prevent body scroll when modal is open */
+        .modal-open {
+            overflow: hidden;
+        }
+        
+        /* Ensure smooth modal transitions */
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+            transform: translate(0, -50px);
+        }
+        
+        .modal.show .modal-dialog {
+            transform: translate(0, 0);
+        }
+        
+        /* Additional fix for scrollbar compensation */
+        .modal-open {
+            padding-right: 0 !important;
+        }
+        
+        /* Prevent layout shift */
+        html {
+            overflow-x: hidden;
+        }
+        
+        body {
+            overflow-x: hidden;
+        }
+
         @keyframes slideIn {
             from {
                 transform: translateX(100%);
@@ -272,7 +364,7 @@ $userSession = $auth->requireAuth('both');
 
             <!-- View Appliances Modal -->
             <div class="modal fade" id="viewAppliancesModal" tabindex="-1" aria-labelledby="viewAppliancesModalLabel" aria-hidden="true">
-                <div class="modal-dialog d-flex align-items-start justify-content-center" style="max-width: 1200px; width: 98%; min-height: 100vh; margin-top: 20vh;">
+                <div class="modal-dialog modal-xl" style="max-width: 1200px; width: 95%;">
                     <div class="modal-content" style="border-radius: 18px;">
                         <div class="modal-header justify-content-center position-relative">
                             <h4 class="modal-title w-100 text-center" id="viewAppliancesModalLabel">Appliances List</h4>
@@ -527,6 +619,78 @@ $userSession = $auth->requireAuth('both');
             let custPageSize = 10;
             let custSearchTerm = '';
 
+            // Initialize all modals properly
+            $('.modal').each(function() {
+                $(this).modal({
+                    backdrop: true,
+                    keyboard: true,
+                    show: false
+                });
+            });
+
+            // Ensure modals are properly initialized when shown
+            $('.modal').on('show.bs.modal', function(e) {
+                // Remove any existing backdrops
+                $('.modal-backdrop').remove();
+                
+                // Fix scrollbar shift issue
+                const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+                if (scrollbarWidth > 0) {
+                    $('body').css('padding-right', scrollbarWidth + 'px');
+                }
+                
+                // Ensure modal is on top
+                $(this).css('z-index', 1050);
+                $(this).find('.modal-dialog').css('z-index', 1051);
+            });
+
+            // Clean up when modal is hidden
+            $('.modal').on('hidden.bs.modal', function() {
+                $('.modal-backdrop').remove();
+                
+                // Restore body padding
+                $('body').css('padding-right', '');
+            });
+
+            // Ensure close buttons work properly
+            $('.modal .close, .modal [data-dismiss="modal"]').on('click', function(e) {
+                e.preventDefault();
+                const modal = $(this).closest('.modal');
+                modal.modal('hide');
+            });
+
+            // Allow backdrop click to close modals
+            $('.modal').on('click', function(e) {
+                if (e.target === this) {
+                    $(this).modal('hide');
+                }
+            });
+
+            // Function to ensure modal is properly initialized
+            function initializeModal(modalId) {
+                const $modal = $('#' + modalId);
+                if ($modal.length) {
+                    // Remove any existing backdrops
+                    $('.modal-backdrop').remove();
+                    
+                    // Reinitialize modal
+                    $modal.modal({
+                        backdrop: true,
+                        keyboard: true,
+                        show: false
+                    });
+                    
+                    // Ensure all form elements are clickable
+                    $modal.find('input, select, textarea, button').each(function() {
+                        $(this).css({
+                            'pointer-events': 'auto',
+                            'position': 'relative',
+                            'z-index': '1'
+                        });
+                    });
+                }
+            }
+
             loadCustomers(1);
 
             // Initialize search functionality (server-side)
@@ -727,6 +891,9 @@ $userSession = $auth->requireAuth('both');
             $('#addNewApplianceBtn').click(function() {
                 $('#add_appliance_customer_id').val(currentCustomerContext.id);
                 $('#add_appliance_customer_name').val(currentCustomerContext.name);
+                
+                // Ensure modal is properly shown
+                initializeModal('addApplianceModal');
                 $('#addApplianceModal').modal('show');
             });
 
@@ -869,6 +1036,9 @@ $userSession = $auth->requireAuth('both');
                             $('#edit_last_name').val(response.data.last_name);
                             $('#edit_address').val(response.data.address);
                             $('#edit_phone_no').val(response.data.phone_no);
+                            
+                            // Ensure modal is properly shown
+                            initializeModal('editCustomerModal');
                             $('#editCustomerModal').modal('show');
                         }
                     }
@@ -907,12 +1077,15 @@ $userSession = $auth->requireAuth('both');
 
             // Add modal cleanup
             $('.modal').on('hidden.bs.modal', function() {
-                $(this).find('form')[0].reset();
-            });
-
-            // Make sure modals are properly destroyed when closed
-            $('.modal').on('show.bs.modal', function() {
-               
+                // Reset forms only if they exist
+                const form = $(this).find('form')[0];
+                if (form) {
+                    form.reset();
+                }
+                
+                // Clear any validation states
+                $(this).find('.form-control').removeClass('is-invalid is-valid');
+                $(this).find('.invalid-feedback').remove();
             });
 
 
@@ -1018,7 +1191,18 @@ $userSession = $auth->requireAuth('both');
             $('#editApplianceForm').submit(function(e) {
                 e.preventDefault();
 
-                const formData = $(this).serializeObject();
+                // Explicitly collect the correct field values
+                const formData = {
+                    appliance_id: $('#edit_appliance_id').val(),
+                    brand: $('#edit_brand').val(),
+                    product: $('#edit_product').val(),
+                    model_no: $('#edit_model_no').val(),
+                    serial_no: $('#edit_serial_no').val(),
+                    date_in: $('#edit_date_in').val(),
+                    warranty_end: $('#edit_warranty_end').val(),
+                    category: $('#edit_category').val(),
+                    status: $('#edit_status').val()
+                };
 
                 $.ajax({
                     url: API_BASE_URL + '?action=updateAppliance',
@@ -1031,6 +1215,8 @@ $userSession = $auth->requireAuth('both');
                             $('#editApplianceForm')[0].reset();
                             loadAppliances(currentCustomerContext.id);
                             showAlert('success', 'Appliance updated successfully');
+                        } else {
+                            alert('Error: ' + (response.message || 'Unknown error'));
                         }
                     },
                     error: function(xhr) {
