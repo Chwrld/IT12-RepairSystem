@@ -2,8 +2,32 @@
 require_once __DIR__ . '/../bootstrap.php';
 session_start();
 require __DIR__ . '/../backend/handlers/authHandler.php';
+require_once __DIR__ . '/../backend/handlers/Database.php';
+require_once __DIR__ . '/../backend/handlers/serviceHandler.php';
+require_once __DIR__ . '/../backend/handlers/transactionHandler.php';
+
 $auth = new AuthHandler();
 $userSession = $auth->requireAuth('staff'); 
+
+// Initialize database connection
+$database = new Database();
+$conn = $database->getConnection();
+
+// Initialize handlers
+$serviceHandler = new ServiceHandler($conn);
+$transactionHandler = new TransactionHandler($conn);
+
+// Get current staff member's username
+$currentStaff = $_SESSION['username'] ?? '';
+
+// Fetch real data for cards
+$assignedReports = $serviceHandler->getAssignedReportsForStaff($currentStaff);
+$pendingOrders = $serviceHandler->getPendingOrdersForStaff($currentStaff);
+$completedServices = $serviceHandler->getCompletedServicesForStaff($currentStaff);
+
+// Fetch data for charts
+$dailyTrends = $transactionHandler->getDailyServiceTrendsForStaff($currentStaff, 7);
+$workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
 ?>
 
 <!DOCTYPE html>
@@ -15,6 +39,7 @@ $userSession = $auth->requireAuth('staff');
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <link rel="stylesheet" href="../css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,7 +262,7 @@ $userSession = $auth->requireAuth('staff');
        /* Charts Section - Updated Design */
     .charts-container {
         display: grid;
-        grid-template-columns: 2fr 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 24px;
         margin-bottom: 24px;
     }
@@ -287,7 +312,19 @@ $userSession = $auth->requireAuth('staff');
     
     .chart-wrapper {
         position: relative;
-        height: 300px;
+        height: 400px;
+    }
+    
+    /* Fix chart height issues */
+    .chart-card canvas {
+        max-height: 400px !important;
+        height: 400px !important;
+    }
+    
+    .chart-card div[style*="height: 400px"] {
+        height: 400px !important;
+        max-height: 400px !important;
+        overflow: hidden;
     }
     
     /* Chart-specific styles */
@@ -506,8 +543,8 @@ $userSession = $auth->requireAuth('staff');
                                 <span class="material-icons card-icon">assignment</span>
                             </div>
                             <h5>Assigned Service Reports</h5>
-                            <h2>12</h2>
-                            <div class="growth">+2 this week</div>
+                            <h2><?php echo $assignedReports['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($assignedReports['weekly_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $assignedReports['weekly_change'] ?? 0; ?> this week</div>
                         </div>
                     </div>
                     
@@ -517,8 +554,8 @@ $userSession = $auth->requireAuth('staff');
                                 <span class="material-icons card-icon">pending_actions</span>
                             </div>
                             <h5>Pending Work Orders</h5>
-                            <h2>5</h2>
-                            <div class="growth">-1 today</div>
+                            <h2><?php echo $pendingOrders['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($pendingOrders['daily_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $pendingOrders['daily_change'] ?? 0; ?> today</div>
                         </div>
                     </div>
                     
@@ -528,20 +565,27 @@ $userSession = $auth->requireAuth('staff');
                                 <span class="material-icons card-icon">check_circle</span>
                             </div>
                             <h5>Completed Services</h5>
-                            <h2>8</h2>
-                            <div class="growth">+4 today</div>
+                            <h2><?php echo $completedServices['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($completedServices['daily_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $completedServices['daily_change'] ?? 0; ?> today</div>
                         </div>
                     </div>
                 </div>
                 <!-- charts -->
                 <div class="charts-container">
+                    <!-- Daily Service Trends -->
                     <div class="chart-card">
-                        <div class="section-title">Service Report Trend</div>
-                        <canvas id="serviceReportChart"></canvas>
+                        <div class="section-title">Daily Service Trends</div>
+                        <div style="height: 400px; position: relative;">
+                            <canvas id="serviceReportChart"></canvas>
+                        </div>
                     </div>
+                    
+                    <!-- Service Breakdown -->
                     <div class="chart-card">
-                        <div class="section-title">Work  Status</div>
-                        <canvas id="workOrderChart"></canvas>
+                        <div class="section-title">Service Breakdown</div>
+                        <div style="height: 400px; position: relative;">
+                            <canvas id="workOrderChart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -551,6 +595,9 @@ $userSession = $auth->requireAuth('staff');
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
     <script>
+        // Register the datalabels plugin
+        Chart.register(ChartDataLabels);
+        
         $(document).ready(function() {
             $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
@@ -567,57 +614,98 @@ $userSession = $auth->requireAuth('staff');
         });
 
         function initializeCharts() {
-            // Service Report Chart
+            // Destroy existing chart instances to prevent height increase
+            Chart.helpers.each(Chart.instances, function(instance) {
+                instance.destroy();
+            });
+
+            // Daily Service Trends Chart
             const ctxServiceReport = document.getElementById('serviceReportChart');
             if (ctxServiceReport) {
                 new Chart(ctxServiceReport, {
                     type: 'line',
                     data: {
-                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                        labels: <?php echo json_encode($dailyTrends['labels'] ?? []); ?>,
                         datasets: [{
-                            label: 'Service Reports',
-                            data: [5, 8, 6, 10, 12, 8],
-                            borderColor: '#28a745',
-                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            label: 'Daily Services',
+                            data: <?php echo json_encode($dailyTrends['data'] ?? []); ?>,
+                            borderColor: '#17a2b8',
+                            backgroundColor: 'rgba(23, 162, 184, 0.1)',
                             tension: 0.4,
                             fill: true
                         }]
                     },
                     options: {
                         responsive: true,
-                        plugins: { 
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return `Service Reports: ${context.parsed.y}`;
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: true,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 5,
+                                    font: {
+                                        size: 10
                                     }
                                 }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            }
+                        },
+                        layout: {
+                            padding: {
+                                top: 10,
+                                right: 10,
+                                bottom: 10,
+                                left: 10
                             }
                         }
                     }
                 });
             }
 
-           
+            // Service Breakdown Chart
             const ctxWorkOrder = document.getElementById('workOrderChart');
             if (ctxWorkOrder) {
-                const workOrderData = [8, 5, 3];
+                const workOrderData = <?php echo json_encode(array_values($workStatusData['data'] ?? [])); ?>;
+                const workOrderLabels = <?php echo json_encode(array_keys($workStatusData['data'] ?? [])); ?>;
                 const total = workOrderData.reduce((sum, value) => sum + value, 0);
                 
                 new Chart(ctxWorkOrder, {
                     type: 'doughnut',
                     data: {
-                        labels: ['Completed', 'Pending', 'In Progress'],
+                        labels: workOrderLabels,
                         datasets: [{
                             data: workOrderData,
-                            backgroundColor: ['#28a745', '#ffc107', '#17a2b8'],
+                            backgroundColor: [
+                                'rgba(75, 192, 192, 0.8)', // Completed (green)
+                                'rgba(255, 206, 86, 0.8)', // Pending (yellow)
+                                'rgba(255, 99, 132, 0.8)', // Cancelled/Other (red)
+                                'rgba(108, 117, 125, 0.8)' // Other statuses (gray)
+                            ],
                             borderWidth: 2,
                             borderColor: '#ffffff'
                         }]
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: false,
                         cutout: '60%',
                         plugins: { 
                             legend: { 
@@ -628,12 +716,23 @@ $userSession = $auth->requireAuth('staff');
                                     pointStyle: 'circle'
                                 }
                             },
+                            datalabels: {
+                                formatter: (value, ctx) => {
+                                    const percentage = total > 0 ? (value * 100 / total).toFixed(1) + '%' : '0.0%';
+                                    return value + '\n(' + percentage + ')';
+                                },
+                                color: '#fff',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
                                         const label = context.label || '';
                                         const value = context.parsed;
-                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
                                         return `${label}: ${value} (${percentage}%)`;
                                     }
                                 }
@@ -643,7 +742,26 @@ $userSession = $auth->requireAuth('staff');
                             animateScale: true,
                             animateRotate: true
                         }
-                    }
+                    },
+                    plugins: [{
+                        id: 'centerText',
+                        beforeDraw: function(chart) {
+                            const ctx = chart.ctx;
+                            const centerX = chart.width / 2;
+                            const centerY = chart.height / 2;
+                            
+                            ctx.save();
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = '#2c3e50';
+                            ctx.font = 'bold 24px Arial';
+                            ctx.fillText(total, centerX, centerY - 10);
+                            ctx.font = '14px Arial';
+                            ctx.fillStyle = '#6c757d';
+                            ctx.fillText('Total Services', centerX, centerY + 15);
+                            ctx.restore();
+                        }
+                    }]
                 });
             }
         }

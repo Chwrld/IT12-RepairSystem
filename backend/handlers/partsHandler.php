@@ -100,6 +100,33 @@ class PartsHandler
         }
     }
 
+    public function getLowStockParts($limit = 5) {
+        try {
+            $query = "SELECT part_no, description, quantity_stock, price 
+                     FROM " . $this->table_name . " 
+                     WHERE quantity_stock <= 10 
+                     ORDER BY quantity_stock ASC 
+                     LIMIT ?";
+            
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $limit);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $parts = [];
+            while ($row = $result->fetch_assoc()) {
+                $row['price'] = (float)$row['price'];
+                $row['quantity_stock'] = (int)$row['quantity_stock'];
+                $parts[] = $row;
+            }
+
+            return $parts;
+        } catch (Exception $e) {
+            error_log('Error getting low stock parts: ' . $e->getMessage());
+            return [];
+        }
+    }
+
     public function getPartsById($id)
     {
         $query = "SELECT * FROM " . $this->table_name . " WHERE part_id = ?";

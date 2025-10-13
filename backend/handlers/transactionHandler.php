@@ -13,7 +13,9 @@ class TransactionHandler
     public function getTotalAmount()
     {
         try {
-            $query = "SELECT COALESCE(SUM(amount), 0) as total FROM transactions";
+            $query = "SELECT COALESCE(SUM(sd.total_amount), 0) as total 
+                     FROM service_details sd 
+                     WHERE sd.total_amount > 0";
             $result = $this->conn->query($query);
             if ($result) {
                 $row = $result->fetch_assoc();
@@ -46,16 +48,18 @@ class TransactionHandler
     {
         try {
             $query = "SELECT 
-                        DATE_FORMAT(date_created, '%Y-%m') as month,
+                        DATE_FORMAT(sr.date_in, '%Y-%m') as month,
                         COUNT(*) as transaction_count,
-                        COALESCE(SUM(amount), 0) as total_amount
-                    FROM transactions
-                    GROUP BY DATE_FORMAT(date_created, '%Y-%m')
+                        COALESCE(SUM(sd.total_amount), 0) as total_amount
+                    FROM service_reports sr
+                    LEFT JOIN service_details sd ON sr.report_id = sd.report_id
+                    WHERE sr.date_in >= DATE_SUB(CURDATE(), INTERVAL ? MONTH)
+                    GROUP BY DATE_FORMAT(sr.date_in, '%Y-%m')
                     ORDER BY month DESC
                     LIMIT ?";
 
             $stmt = $this->conn->prepare($query);
-            $stmt->bind_param('i', $limit);
+            $stmt->bind_param('ii', $limit, $limit);
             $stmt->execute();
             $result = $stmt->get_result();
 
@@ -74,24 +78,202 @@ class TransactionHandler
     public function getServiceTypeBreakdown()
     {
         try {
-            $query = "SELECT 
-                        service_type,
-                        COUNT(*) as count
-                    FROM service_reports
-                    GROUP BY service_type
-                    ORDER BY count DESC
-                    LIMIT 5";
+            $query = "WITH RECURSIVE numbers AS (
+                SELECT 0 as n UNION ALL SELECT n + 1 FROM numbers WHERE n < (
+                    SELECT MAX(JSON_LENGTH(service_types)) - 1 FROM service_details
+                )
+            ),
+            service_type_counts AS (
+                SELECT 
+                    JSON_UNQUOTE(JSON_EXTRACT(sd.service_types, CONCAT('$[', n, ']'))) as service_type,
+                    COUNT(*) as count
+                FROM service_details sd
+                CROSS JOIN numbers
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(sd.service_types, CONCAT('$[', n, ']'))) IS NOT NULL
+                GROUP BY JSON_UNQUOTE(JSON_EXTRACT(sd.service_types, CONCAT('$[', n, ']')))
+            )
+            SELECT
+                CASE service_type
+                    WHEN 'installation' THEN 'Installation'
+                    WHEN 'repair' THEN 'Repair'
+                    WHEN 'cleaning' THEN 'Cleaning'
+                    WHEN 'checkup' THEN 'Check-up'
+                    ELSE service_type
+                END as service_type,
+                count
+            FROM service_type_counts
+            ORDER BY count DESC";
 
             $result = $this->conn->query($query);
-            $breakdown = [];
+            $data = [];
             while ($row = $result->fetch_assoc()) {
-                $breakdown[] = $row;
+                $data[$row['service_type']] = intval($row['count']);
+            }
+            return $data;
+        } catch (Exception $e) {
+            error_log('Error getting service type breakdown: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function getServiceStatusBreakdown()
+    {
+        try {
+            $query = "SELECT 
+                        status,
+                        COUNT(*) as count
+                     FROM service_reports
+                     GROUP BY status";
+
+            $result = $this->conn->query($query);
+            $data = [];
+            while ($row = $result->fetch_assoc()) {
+                $data[$row['status']] = intval($row['count']);
+            }
+            return $data;
+        } catch (Exception $e) {
+            error_log('Error getting service status breakdown: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function getTopPerformingStaff($limit = 3)
+    {
+        try {
+            $query = "SELECT 
+                        TRIM(REPLACE(REPLACE(sd.technician, ' (Technician)', ''), ' (Manager)', '')) as technician_name,
+                        COUNT(DISTINCT sr.report_id) as service_count
+                     FROM service_details sd
+                     JOIN service_reports sr ON sd.report_id = sr.report_id
+                     WHERE sd.technician IS NOT NULL 
+                     AND sd.technician NOT LIKE '%Select Staff%'
+                     AND sd.technician NOT IN ('Select Staff', '')
+                     AND sd.technician != ''
+                     GROUP BY technician_name
+                     ORDER BY service_count DESC
+                     LIMIT ?";
+
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $limit);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $staff = [];
+            while ($row = $result->fetch_assoc()) {
+                $staff[] = [
+                    'name' => $row['technician_name'],
+                    'services' => intval($row['service_count'])
+                ];
+            }
+            return $staff;
+        } catch (Exception $e) {
+            error_log('Error getting top performing staff: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function getWeeklyIncome()
+    {
+        try {
+            $query = "SELECT COALESCE(SUM(sd.total_amount), 0) as total 
+                     FROM service_details sd 
+                     JOIN service_reports sr ON sd.report_id = sr.report_id
+                     WHERE sd.total_amount > 0 
+                     AND sr.date_in >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK)";
+            $result = $this->conn->query($query);
+            if ($result) {
+                $row = $result->fetch_assoc();
+                return floatval($row['total']);
+            }
+            return 0;
+        } catch (Exception $e) {
+            error_log('Error getting weekly income: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function getWeeklyServices()
+    {
+        try {
+            $query = "SELECT COUNT(*) as total 
+                     FROM service_reports sr
+                     WHERE sr.date_in >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK)";
+            $result = $this->conn->query($query);
+            if ($result) {
+                $row = $result->fetch_assoc();
+                return intval($row['total']);
+            }
+            return 0;
+        } catch (Exception $e) {
+            error_log('Error getting weekly services: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function getWeeklyCustomers()
+    {
+        try {
+            $query = "SELECT COUNT(DISTINCT sr.customer_name) as total 
+                     FROM service_reports sr
+                     WHERE sr.date_in >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK)";
+            $result = $this->conn->query($query);
+            if ($result) {
+                $row = $result->fetch_assoc();
+                return intval($row['total']);
+            }
+            return 0;
+        } catch (Exception $e) {
+            error_log('Error getting weekly customers: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function getDailyServiceTrends($days = 7)
+    {
+        try {
+            $query = "SELECT 
+                        DATE(sr.date_in) as service_date,
+                        COUNT(*) as service_count
+                     FROM service_reports sr
+                     WHERE sr.date_in >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+                     GROUP BY DATE(sr.date_in)
+                     ORDER BY service_date ASC";
+
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $days);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $trends = [];
+            $dates = [];
+            $counts = [];
+
+            // Create array for all days in range
+            for ($i = $days - 1; $i >= 0; $i--) {
+                $date = date('Y-m-d', strtotime("-$i days"));
+                $dates[] = date('D', strtotime($date)); // Day abbreviation
+                $counts[] = 0; // Default count
             }
 
-            return $breakdown;
+            // Fill in actual data
+            while ($row = $result->fetch_assoc()) {
+                $serviceDate = $row['service_date'];
+                $dayIndex = array_search(date('D', strtotime($serviceDate)), $dates);
+                if ($dayIndex !== false) {
+                    $counts[$dayIndex] = intval($row['service_count']);
+                }
+            }
+
+            return [
+                'labels' => $dates,
+                'data' => $counts
+            ];
         } catch (Exception $e) {
-            error_log('Error getting service breakdown: ' . $e->getMessage());
-            return [];
+            error_log('Error getting daily service trends: ' . $e->getMessage());
+            return [
+                'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'data' => [0, 0, 0, 0, 0, 0, 0]
+            ];
         }
     }
 
@@ -99,17 +281,17 @@ class TransactionHandler
     {
         try {
             $query = "SELECT 
-                        sr.ReportID,
-                        sr.Date_In,
-                        sr.Status,
-                        sr.CustomerName,
-                        sr.ApplianceName,
-                        sd.Service_Types,
-                        COALESCE(sd.Total_Amount, 0) as Amount,
-                        sd.Technician
-                    FROM servicereport sr
-                    LEFT JOIN servicedetail sd ON sr.ReportID = sd.ReportID
-                    ORDER BY sr.Date_In DESC
+                        sr.report_id,
+                        sr.date_in,
+                        sr.status,
+                        sr.customer_name,
+                        sr.appliance_name,
+                        sd.service_types,
+                        COALESCE(sd.total_amount, 0) as amount,
+                        sd.technician
+                    FROM service_reports sr
+                    LEFT JOIN service_details sd ON sr.report_id = sd.report_id
+                    ORDER BY sr.date_in DESC
                     LIMIT ?";
 
             $stmt = $this->conn->prepare($query);
@@ -119,46 +301,79 @@ class TransactionHandler
 
             $activities = [];
             while ($row = $result->fetch_assoc()) {
+                $serviceTypes = json_decode($row['service_types'], true);
                 $activities[] = [
-                    'id' => $row['ReportID'],
-                    'date_created' => $row['Date_In'],
-                    'service_type' => json_decode($row['Service_Types'])[0] ?? 'N/A', // Get first service type
-                    'status' => $row['Status'],
-                    'customer_name' => $row['CustomerName'],
-                    'appliance' => $row['ApplianceName'],
-                    'technician' => $row['Technician'] ?? 'Not Assigned',
-                    'amount' => floatval($row['Amount'])
+                    'id' => $row['report_id'],
+                    'date_created' => $row['date_in'],
+                    'service_type' => is_array($serviceTypes) && !empty($serviceTypes) ? $serviceTypes[0] : 'N/A',
+                    'status' => $row['status'],
+                    'customer_name' => $row['customer_name'],
+                    'appliance' => $row['appliance_name'],
+                    'technician' => $row['technician'] ?? 'Not Assigned',
+                    'amount' => floatval($row['amount'])
                 ];
-            }
-
-            return $activities;
-            $query = "SELECT 
-                        t.transaction_id,
-                        t.date_created,
-                        CONCAT(c.First_name, ' ', c.Last_name) as customer_name,
-                        s.service_type,
-                        t.amount,
-                        s.status
-                    FROM transactions t
-                    JOIN customer c ON t.customer_id = c.CustomerID
-                    JOIN service_reports s ON t.service_report_id = s.service_report_id
-                    ORDER BY t.date_created DESC
-                    LIMIT ?";
-
-            $stmt = $this->conn->prepare($query);
-            $stmt->bind_param('i', $limit);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            $activities = [];
-            while ($row = $result->fetch_assoc()) {
-                $activities[] = $row;
             }
 
             return $activities;
         } catch (Exception $e) {
             error_log('Error getting recent activities: ' . $e->getMessage());
             return [];
+        }
+    }
+
+    public function getDailyServiceTrendsForStaff($staffName, $days = 7)
+    {
+        try {
+            $cleanStaffName = trim(str_replace([' (Technician)', ' (Manager)'], '', $staffName));
+            
+            $query = "SELECT 
+                        DATE(sr.date_in) as service_date,
+                        COUNT(*) as service_count
+                     FROM service_reports sr
+                     JOIN service_details sd ON sr.report_id = sd.report_id
+                     WHERE sr.date_in >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+                     AND sd.technician LIKE ?
+                     AND sd.technician IS NOT NULL 
+                     AND sd.technician != ''
+                     GROUP BY DATE(sr.date_in)
+                     ORDER BY service_date ASC";
+
+            $stmt = $this->conn->prepare($query);
+            $searchPattern = '%' . $cleanStaffName . '%';
+            $stmt->bind_param('is', $days, $searchPattern);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            $trends = [];
+            $dates = [];
+            $counts = [];
+
+            // Create array for all days in range
+            for ($i = $days - 1; $i >= 0; $i--) {
+                $date = date('Y-m-d', strtotime("-$i days"));
+                $dates[] = date('D', strtotime($date)); // Day abbreviation
+                $counts[] = 0; // Default count
+            }
+
+            // Fill in actual data
+            while ($row = $result->fetch_assoc()) {
+                $serviceDate = $row['service_date'];
+                $dayIndex = array_search(date('D', strtotime($serviceDate)), $dates);
+                if ($dayIndex !== false) {
+                    $counts[$dayIndex] = intval($row['service_count']);
+                }
+            }
+
+            return [
+                'labels' => $dates,
+                'data' => $counts
+            ];
+        } catch (Exception $e) {
+            error_log('Error getting daily service trends for staff: ' . $e->getMessage());
+            return [
+                'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'data' => [0, 0, 0, 0, 0, 0, 0]
+            ];
         }
     }
 }

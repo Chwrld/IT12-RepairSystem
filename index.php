@@ -32,7 +32,7 @@ session_start();
                             <img src="img/Repair.png" alt="Repair Service Logo" width="60" class="mb-2">
                             <h3 class="mb-1" style="font-family: 'Poppins', sans-serif; font-weight: 600;">Repair Service</h3>
 
-                            <div class="text-muted">Staff Login</div>
+                            <div class="text-muted">User Login</div>
 
                             <?php if (isset($_SESSION['login_error'])): ?>
                                 <div class="alert alert-danger mt-3">
