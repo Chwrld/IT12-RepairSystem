@@ -1023,6 +1023,7 @@ $userSession = $auth->requireAuth('both');
 
             $(document).on('click', '.edit-customer', function(e) {
                 e.preventDefault();
+                e.stopPropagation();
                 const customerId = $(this).data('id');
 
                 $.ajax({
@@ -1041,6 +1042,10 @@ $userSession = $auth->requireAuth('both');
                             initializeModal('editCustomerModal');
                             $('#editCustomerModal').modal('show');
                         }
+                    },
+                    error: function(xhr) {
+                        console.error('Error loading customer:', xhr);
+                        alert('Error loading customer data');
                     }
                 });
             });
