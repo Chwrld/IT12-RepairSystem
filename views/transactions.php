@@ -20,202 +20,213 @@ $userSession = $auth->requireAuth('admin');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
-    <style>
+   <style>
+    .modal-xxl {
+        max-width: 90vw !important;
+        width: 90vw !important;
+        margin: 0 auto;
+    }
+
+    .modal-xxl .modal-content {
+        min-height: 96vh;
+        height: auto;
+    }
+    
+    /* Make modal title black */
+    .modal-title {
+        color: #000000 !important;
+        font-weight: 600;
+    }
+    
+    /* Filter Controls Styles */
+    .filter-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .filter-controls select {
+        min-width: 150px;
+    }
+    
+    .sort-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .sort-controls .form-group {
+        margin-bottom: 0;
+    }
+    
+    .sort-controls label {
+        margin-bottom: 0;
+        margin-right: 5px;
+        font-weight: 500;
+    }
+    
+    /* Improved filter alignment */
+    .filter-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .filter-group label {
+        margin-bottom: 0;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    
+    /* Print button styling */
+    .print-header-btn {
+        margin-left: auto;
+    }
+    
+    /* Findings Section Styles */
+    .findings-section {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+    }
+    
+    .findings-header {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    
+    .findings-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .checkbox-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .findings-checkbox {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+    }
+    
+    /* Print Styles */
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .print-section,
+        .print-section * {
+            visibility: visible;
+        }
+
+        .print-section {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+            background: white;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
         .modal-xxl {
-            max-width: 90vw !important;
-            width: 90vw !important;
-            margin: 0 auto;
+            max-width: 100% !important;
+            width: 100% !important;
+            margin: 0 !important;
         }
 
-        .modal-xxl .modal-content {
-            min-height: 96vh;
-            height: auto;
+        .modal-content {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
         }
-        
-        /* Filter Controls Styles */
-        .filter-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
+
+        .modal-header {
+            border-bottom: 2px solid #333 !important;
         }
-        
-        .filter-controls select {
-            min-width: 150px;
+
+        .table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px;
         }
-        
-        .sort-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
+
+        .table th,
+        .table td {
+            border: 1px solid #ddd;
+            padding: 6px;
         }
-        
-        .sort-controls .form-group {
-            margin-bottom: 0;
+
+        .table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
         }
-        
-        .sort-controls label {
-            margin-bottom: 0;
-            margin-right: 5px;
-            font-weight: 500;
-        }
-        
-        /* Improved filter alignment */
-        .filter-container {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-        
-        .filter-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .filter-group label {
-            margin-bottom: 0;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        
-        /* Print button styling */
-        .print-header-btn {
-            margin-left: auto;
-        }
-        
-        /* Findings Section Styles */
+
         .findings-section {
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 15px;
-            background-color: #f8f9fa;
+            border: 1px solid #000 !important;
+            background-color: white !important;
+        }
+
+        .findings-checkbox:checked {
+            background-color: #000 !important;
+        }
+
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .card-header {
+            background: white !important;
+            border-bottom: 2px solid #333 !important;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000 !important;
         }
         
-        .findings-header {
-            display: grid;
-            grid-template-columns: 1fr auto auto auto;
-            gap: 10px;
-            margin-bottom: 10px;
-            font-weight: 500;
+        .modal-title {
+            color: #000000 !important;
         }
-        
-        .findings-row {
-            display: grid;
-            grid-template-columns: 1fr auto auto auto;
-            gap: 10px;
-            align-items: center;
-        }
-        
-        .checkbox-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .findings-checkbox {
-            width: 20px;
-            height: 20px;
-            margin: 0;
-        }
-        
-        /* Print Styles */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
+    }
+    
+    /* Ensure all form elements are readonly by default */
+    #transactionForm input,
+    #transactionForm select,
+    #transactionForm textarea {
+        background-color: #f8f9fa;
+    }
 
-            .print-section,
-            .print-section * {
-                visibility: visible;
-            }
-
-            .print-section {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                padding: 20px;
-                background: white;
-            }
-
-            .no-print {
-                display: none !important;
-            }
-
-            .modal-xxl {
-                max-width: 100% !important;
-                width: 100% !important;
-                margin: 0 !important;
-            }
-
-            .modal-content {
-                box-shadow: none !important;
-                border: 1px solid #ddd !important;
-            }
-
-            .modal-header {
-                border-bottom: 2px solid #333 !important;
-            }
-
-            .table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 12px;
-            }
-
-            .table th,
-            .table td {
-                border: 1px solid #ddd;
-                padding: 6px;
-            }
-
-            .table th {
-                background-color: #f2f2f2;
-                font-weight: bold;
-            }
-
-            .findings-section {
-                border: 1px solid #000 !important;
-                background-color: white !important;
-            }
-
-            .findings-checkbox:checked {
-                background-color: #000 !important;
-            }
-
-            .card {
-                border: none !important;
-                box-shadow: none !important;
-            }
-
-            .card-header {
-                background: white !important;
-                border-bottom: 2px solid #333 !important;
-            }
-
-            .card-title {
-                font-size: 18px;
-                font-weight: bold;
-            }
-        }
-        
-        /* Ensure all form elements are readonly by default */
-        #transactionForm input,
-        #transactionForm select,
-        #transactionForm textarea {
-            background-color: #f8f9fa;
-        }
-
-        #transactionForm input:not([readonly]),
-        #transactionForm select:not([readonly]),
-        #transactionForm textarea:not([readonly]) {
-            background-color: #ffffff;
-        }
-        
-       .status-badge {
+    #transactionForm input:not([readonly]),
+    #transactionForm select:not([readonly]),
+    #transactionForm textarea:not([readonly]) {
+        background-color: #ffffff;
+    }
+    
+   .status-badge {
     display: inline-block;
     padding: 0.25em 1em;
     border-radius: 999px;
@@ -235,35 +246,35 @@ $userSession = $auth->requireAuth('admin');
 .status-pending {
             color: #ffc107;
 }
-        /* Pagination footer */
-        .pagination .page-link {
-            color: #242424ff;
-            border-color: #dee2e6;
-        }
-        .pagination .page-item.active .page-link {
-            background-color: #242424ff;
-            border-color: #242424ff;
-            color: #fff;
-        }
-        .pagination .page-item.disabled .page-link {
-            color: #6c757d;
-        }
-        
-        /* Transaction list print section */
+    /* Pagination footer */
+    .pagination .page-link {
+        color: #242424ff;
+        border-color: #dee2e6;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #242424ff;
+        border-color: #242424ff;
+        color: #fff;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+    }
+    
+    /* Transaction list print section */
+    .transaction-list-print {
+        display: none;
+    }
+    
+    @media print {
         .transaction-list-print {
-            display: none;
+            display: block;
         }
-        
-        @media print {
-            .transaction-list-print {
-                display: block;
-            }
 
-            .transaction-list-print .card {
-                page-break-inside: avoid;
-            }
+        .transaction-list-print .card {
+            page-break-inside: avoid;
         }
-    </style>
+    }
+</style>
 </head>
 
 <body>
@@ -433,7 +444,7 @@ $userSession = $auth->requireAuth('admin');
                     <div class="modal-content print-section">                   
                         <div class="modal-header bg-light d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #ccc;">
                             <div class="d-flex align-items-center w-100">
-                                <h5 class="modal-title mb-0" id="transactionFormModalLabel">Transaction Form</h5>
+                                <h5 class="modal-title mb-0 " id="transactionFormModalLabel">Transaction Form</h5>
                             </div>
                             <div class="d-flex align-items-center no-print">
                                 <button type="button" class="btn btn-warning border mr-2 no-print edit-btn" style="font-weight: 500;">

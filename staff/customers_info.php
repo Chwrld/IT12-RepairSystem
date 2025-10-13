@@ -188,6 +188,63 @@
             border-radius: 6px;
         }
         
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding: 10px 0;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .pagination {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        
+        .page-item {
+            margin: 0;
+        }
+        
+        .page-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background-color: white;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .page-link:hover {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+        
+        .page-item.active .page-link {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .page-item.disabled .page-link {
+            color: #6c757d;
+            pointer-events: none;
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+        
         /* Modal Styles */
         .modal {
             display: none;
@@ -197,7 +254,6 @@
             width: 100%;
             height: 100%;
             background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
             align-items: center;
             justify-content: center;
         }
@@ -235,7 +291,7 @@
             border: none;
             font-size: 1.5rem;
             cursor: pointer;
-            color: #6c757d;
+            color: #ff0000ff;
         }
         
         .modal-body {
@@ -317,6 +373,16 @@
             .menu-toggle {
                 display: block;
             }
+            
+            .pagination-container {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
@@ -359,6 +425,16 @@
                                     <!-- Customer data will be populated here -->
                                 </tbody>
                             </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="pagination-container">
+                            <div class="pagination-info" id="paginationInfo">
+                                Showing 0 to 0 of 0 entries
+                            </div>
+                            <ul class="pagination" id="pagination">
+                                <!-- Pagination buttons will be populated here -->
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -492,8 +568,121 @@
                 appliances: "Television, Microwave",
                 last_service: "2025-09-23",
                 status: "Active"
+            },
+            {
+                id: 4,
+                first_name: "Maria",
+                last_name: "Santos",
+                address: "123 Main St., Davao City",
+                phone_no: "09123456789",
+                email: "maria.santos@gmail.com",
+                since: "2025-09-15",
+                appliances: "Refrigerator",
+                last_service: "2025-09-10",
+                status: "Active"
+            },
+            {
+                id: 5,
+                first_name: "Juan",
+                last_name: "Dela Cruz",
+                address: "456 Oak St., Davao City",
+                phone_no: "09234567890",
+                email: "juan.delacruz@gmail.com",
+                since: "2025-09-20",
+                appliances: "Washing Machine, Air Conditioner",
+                last_service: "2025-09-18",
+                status: "Active"
+            },
+            {
+                id: 6,
+                first_name: "Ana",
+                last_name: "Reyes",
+                address: "789 Pine St., Davao City",
+                phone_no: "09345678901",
+                email: "ana.reyes@gmail.com",
+                since: "2025-09-25",
+                appliances: "Television",
+                last_service: "2025-09-22",
+                status: "Active"
+            },
+            {
+                id: 7,
+                first_name: "Pedro",
+                last_name: "Gonzales",
+                address: "321 Elm St., Davao City",
+                phone_no: "09456789012",
+                email: "pedro.gonzales@gmail.com",
+                since: "2025-10-01",
+                appliances: "Microwave, Refrigerator",
+                last_service: "2025-09-28",
+                status: "Active"
+            },
+            {
+                id: 8,
+                first_name: "Sofia",
+                last_name: "Lopez",
+                address: "654 Maple St., Davao City",
+                phone_no: "09567890123",
+                email: "sofia.lopez@gmail.com",
+                since: "2025-10-05",
+                appliances: "Air Conditioner",
+                last_service: "2025-10-02",
+                status: "Active"
+            },
+            {
+                id: 9,
+                first_name: "Miguel",
+                last_name: "Torres",
+                address: "987 Cedar St., Davao City",
+                phone_no: "09678901234",
+                email: "miguel.torres@gmail.com",
+                since: "2025-10-08",
+                appliances: "Washing Machine",
+                last_service: "2025-10-05",
+                status: "Active"
+            },
+            {
+                id: 10,
+                first_name: "Isabella",
+                last_name: "Garcia",
+                address: "147 Walnut St., Davao City",
+                phone_no: "09789012345",
+                email: "isabella.garcia@gmail.com",
+                since: "2025-10-10",
+                appliances: "Television, Microwave",
+                last_service: "2025-10-07",
+                status: "Active"
+            },
+            {
+                id: 11,
+                first_name: "Carlos",
+                last_name: "Martinez",
+                address: "258 Birch St., Davao City",
+                phone_no: "09890123456",
+                email: "carlos.martinez@gmail.com",
+                since: "2025-10-12",
+                appliances: "Refrigerator, Air Conditioner",
+                last_service: "2025-10-09",
+                status: "Active"
+            },
+            {
+                id: 12,
+                first_name: "Elena",
+                last_name: "Rodriguez",
+                address: "369 Spruce St., Davao City",
+                phone_no: "09901234567",
+                email: "elena.rodriguez@gmail.com",
+                since: "2025-10-15",
+                appliances: "Washing Machine",
+                last_service: "2025-10-12",
+                status: "Active"
             }
         ];
+
+        // Pagination variables
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let filteredCustomers = [...customers];
 
         // DOM Elements
         const customersTableBody = document.getElementById('customersTableBody');
@@ -501,10 +690,13 @@
         const closeDetailsModal = document.getElementById('closeDetailsModal');
         const closeDetailsBtn = document.getElementById('closeDetailsBtn');
         const addCustomerBtn = document.getElementById('addCustomerBtn');
+        const paginationElement = document.getElementById('pagination');
+        const paginationInfoElement = document.getElementById('paginationInfo');
 
         // Initialize the page
         function initializeCustomerData() {
-            renderCustomersTable(customers);
+            renderCustomersTable();
+            setupPagination();
             
             // Event listeners for modal
             closeDetailsModal.addEventListener('click', () => hideModal(customerDetailsModal));
@@ -519,31 +711,32 @@
         // Filter customers based on search term
         function filterCustomers(searchTerm) {
             if (!searchTerm) {
-                renderCustomersTable(customers);
-                return;
+                filteredCustomers = [...customers];
+            } else {
+                filteredCustomers = customers.filter(customer => {
+                    const fullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
+                    const address = customer.address.toLowerCase();
+                    const phone = customer.phone_no.toLowerCase();
+                    const email = customer.email.toLowerCase();
+                    
+                    return fullName.includes(searchTerm) || 
+                           address.includes(searchTerm) || 
+                           phone.includes(searchTerm) ||
+                           email.includes(searchTerm) ||
+                           customer.id.toString().includes(searchTerm);
+                });
             }
             
-            const filteredCustomers = customers.filter(customer => {
-                const fullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
-                const address = customer.address.toLowerCase();
-                const phone = customer.phone_no.toLowerCase();
-                const email = customer.email.toLowerCase();
-                
-                return fullName.includes(searchTerm) || 
-                       address.includes(searchTerm) || 
-                       phone.includes(searchTerm) ||
-                       email.includes(searchTerm) ||
-                       customer.id.toString().includes(searchTerm);
-            });
-            
-            renderCustomersTable(filteredCustomers);
+            currentPage = 1;
+            renderCustomersTable();
+            setupPagination();
         }
 
         // Render customers table
-        function renderCustomersTable(customersToRender) {
+        function renderCustomersTable() {
             customersTableBody.innerHTML = '';
             
-            if (customersToRender.length === 0) {
+            if (filteredCustomers.length === 0) {
                 customersTableBody.innerHTML = `
                     <tr>
                         <td colspan="5" style="text-align: center; padding: 20px;">
@@ -551,10 +744,15 @@
                         </td>
                     </tr>
                 `;
+                updatePaginationInfo(0, 0, 0);
                 return;
             }
             
-            customersToRender.forEach(customer => {
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = Math.min(startIndex + rowsPerPage, filteredCustomers.length);
+            const paginatedCustomers = filteredCustomers.slice(startIndex, endIndex);
+            
+            paginatedCustomers.forEach(customer => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${customer.id}</td>
@@ -569,6 +767,65 @@
                 `;
                 customersTableBody.appendChild(row);
             });
+            
+            updatePaginationInfo(startIndex + 1, endIndex, filteredCustomers.length);
+        }
+
+        // Setup pagination
+        function setupPagination() {
+            paginationElement.innerHTML = '';
+            
+            const pageCount = Math.ceil(filteredCustomers.length / rowsPerPage);
+            
+            if (pageCount <= 1) return;
+            
+            // Previous button
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>`;
+            paginationElement.appendChild(prevLi);
+            
+            // Page numbers
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(pageCount, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageLi = document.createElement('li');
+                pageLi.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                pageLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i})">${i}</a>`;
+                paginationElement.appendChild(pageLi);
+            }
+            
+            // Next button
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === pageCount ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>`;
+            paginationElement.appendChild(nextLi);
+        }
+
+        // Change page
+        function changePage(page) {
+            const pageCount = Math.ceil(filteredCustomers.length / rowsPerPage);
+            
+            if (page < 1 || page > pageCount) return;
+            
+            currentPage = page;
+            renderCustomersTable();
+            setupPagination();
+        }
+
+        // Update pagination info
+        function updatePaginationInfo(start, end, total) {
+            if (total === 0) {
+                paginationInfoElement.textContent = 'Showing 0 to 0 of 0 entries';
+            } else {
+                paginationInfoElement.textContent = `Showing ${start} to ${end} of ${total} entries`;
+            }
         }
 
         // Show modal

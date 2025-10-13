@@ -149,13 +149,15 @@
             gap: 15px;
         }
         
+        /* Updated Search Box Styles */
         .search-box {
+            position: relative;
             min-width: 250px;
         }
         
         .search-box .form-control {
             height: 38px;
-            padding: 8px 12px;
+            padding: 8px 12px 8px 35px;
             font-size: 14px;
             border: 1px solid var(--border);
             border-radius: 6px;
@@ -165,7 +167,16 @@
         .search-box .form-control:focus {
             outline: none;
             border-color: var(--primary);
-         
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 18px;
+            pointer-events: none;
         }
         
         .card-title {
@@ -200,8 +211,9 @@
         }
         
         .btn-primary {
-            background: #007bff;
+            background: #c9b508ff;
             color: white;
+            border-radius: 5px !important;
         }
         
         .btn-info {
@@ -274,8 +286,6 @@
         
         /* Updated Action Buttons */
         .btn-action {
-            text-decoration: none;
-            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 3px;
@@ -283,27 +293,20 @@
             transition: all 0.3s;
             margin-right: 8px;
             padding: 4px 6px;
-            border-radius: 4px;
+            border-radius: 1px;
         }
         
         .btn-view {
             color: #6c757d;
         }
         
-        .btn-edit {
-            color: #007bff;
+        .btn-edit { 
+            color: #e5ff00ff;
         }
-        
-        .btn-complete {
-            color: #28a745;
-        }
-        
-        /* Ensure action buttons are properly aligned in table */
         .table td:last-child {
             white-space: nowrap;
         }
         
-        /* Add some spacing between action buttons */
         .action-buttons {
             display: flex;
             gap: 5px;
@@ -312,6 +315,7 @@
         
         /* Modal Styles */
         .modal {
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
@@ -319,6 +323,7 @@
             background: rgba(0,0,0,0.5);
             align-items: center;
             justify-content: center;
+            display: none;
         }
         
         .modal.active {
@@ -336,25 +341,26 @@
         }
         
         .modal-header {
+            background: white !important;
             padding: 20px;
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        
+                
         .modal-title {
             font-size: 1.25rem;
             font-weight: 600;
             margin: 0;
+            color: black !important;
         }
         
         .close {
             background: none;
-            border: none;
             font-size: 1.5rem;
+            color: #ff0000ff;
             cursor: pointer;
-            color: #6c757d;
         }
         
         .modal-body {
@@ -362,7 +368,7 @@
         }
         
         .modal-footer {
-            padding: 20px;
+            padding: 15px 20px;
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: flex-end;
@@ -444,6 +450,139 @@
             cursor: pointer;
         }
         
+        /* Print Button Styles */
+        .print-btn {
+            color: #6c757d;
+            border: none;
+            border-radius: 3px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .print-btn:hover {
+            color: #575d63ff;
+        }
+        
+        .modal-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Report Details Styles */
+        .info-label {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: var(--text-light);
+            padding: 8px 0;
+        }
+        
+        /* Print Styles - FIXED */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            #reportDetailsModal,
+            #reportDetailsModal * {
+                visibility: visible;
+            }
+            
+            #reportDetailsModal {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+                z-index: 9999 !important;
+                overflow: visible !important;
+            }
+            
+            .modal-content {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 20px !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            
+            .modal-header, 
+            .modal-footer, 
+            .btn, 
+            .close, 
+            .modal-header-actions,
+            .action-buttons {
+                display: none !important;
+            }
+            
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+            }
+            
+            .print-header h2 {
+                margin: 0;
+                font-size: 24px;
+                color: #000 !important;
+            }
+            
+            .print-header p {
+                margin: 5px 0 0 0;
+                color: #000 !important;
+            }
+            
+            .report-details {
+                color: #000 !important;
+            }
+            
+            .info-label {
+                font-weight: bold;
+                color: #000 !important;
+            }
+            
+            .info-value {
+                color: #000 !important;
+                border-bottom: 1px solid #ddd;
+                padding: 8px 0;
+            }
+            
+            .badge {
+                background-color: transparent !important;
+                color: #000 !important;
+                border: 1px solid #000 !important;
+            }
+            
+            .form-row {
+                display: block;
+            }
+            
+            .form-group {
+                margin-bottom: 15px;
+                page-break-inside: avoid;
+            }
+        }
+        
+        .print-header {
+            display: none;
+        }
+        
         /* Responsive */
         @media (max-width: 768px) {
             #content {
@@ -523,6 +662,10 @@
                 width: 100%;
             }
             
+            .search-icon {
+                left: 12px;
+            }
+            
             #createReportBtn {
                 width: 100%;
                 justify-content: center;
@@ -593,6 +736,7 @@
                             <h5 class="card-title"></h5>
                             <div class="header-actions">
                                 <div class="search-box">
+                                    <span class="material-icons search-icon">search</span>
                                     <input type="text" id="searchReports" placeholder="Search reports..." class="form-control">
                                 </div>
                                 <button class="btn btn-success" id="createReportBtn">
@@ -648,7 +792,6 @@
                                             <th>Service Date</th>
                                             <th>Amount</th>
                                             <th>Status</th>
-                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="transactionsTableBody">
@@ -664,13 +807,19 @@
     </div>
 
     <!-- Create Report Modal -->
-    <div class="modal" id="createReportModal">
+    <div class="modal" id="createReportModal" >
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title">Create Service Report</h4>
-                <button type="button" class="close" id="closeCreateModal">&times;</button>
+                
+                <div class="modal-header-actions">
+                    <button type="button" class="close" id="closeCreateModal">&times;</button>
+                </div>
             </div>
             <div class="modal-body">
+                <div class="print-header">
+                    <h2>Service Report</h2>
+                </div>
                 <form id="createReportForm">
                     <div class="form-row">
                         <div class="form-group">
@@ -752,9 +901,21 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title">Service Report Details</h4>
-                <button type="button" class="close" id="closeDetailsModal">&times;</button>
+                <div class="modal-header-actions">
+                    <button type="button" class="btn btn-primary" id="editReportBtn">
+                        <span class="material-icons">edit</span> Edit Report
+                    </button>
+                    <button class="print-btn" id="printReportBtn">
+                        <span class="material-icons">print</span> Print
+                    </button>
+                    <button type="button" class="close" id="closeDetailsModal">&times;</button>
+                </div>
             </div>
             <div class="modal-body">
+                <div class="print-header">
+                    <h2>Service Report</h2>
+                    <p>Generated on: <span id="printDate"></span></p>
+                </div>
                 <div class="report-details">
                     <div class="form-row">
                         <div class="form-group">
@@ -822,13 +983,12 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="closeDetailsBtn">Close</button>
-                <button type="button" class="btn btn-primary" id="editReportBtn">Edit Report</button>
-            </div>
+            <!-- Modal footer removed as requested -->
         </div>
     </div>
 
+
+    
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
@@ -943,7 +1103,6 @@
         const submitReportBtn = document.getElementById('submitReportBtn');
         const reportDetailsModal = document.getElementById('reportDetailsModal');
         const closeDetailsModal = document.getElementById('closeDetailsModal');
-        const closeDetailsBtn = document.getElementById('closeDetailsBtn');
         const customerSelect = document.getElementById('customerSelect');
         const reportsTableBody = document.getElementById('reportsTableBody');
         const transactionsTableBody = document.getElementById('transactionsTableBody');
@@ -951,6 +1110,8 @@
         const tabContents = document.querySelectorAll('.tab-content');
         const statusFilter = document.getElementById('statusFilter');
         const searchReports = document.getElementById('searchReports');
+        const printReportBtn = document.getElementById('printReportBtn');
+        const editReportBtn = document.getElementById('editReportBtn');
 
         // Initialize the page
         function initializeServiceReports() {
@@ -988,7 +1149,6 @@
             
             // Report details modal
             closeDetailsModal.addEventListener('click', () => hideModal(reportDetailsModal));
-            closeDetailsBtn.addEventListener('click', () => hideModal(reportDetailsModal));
             
             // Submit report form
             submitReportBtn.addEventListener('click', createNewReport);
@@ -1006,6 +1166,12 @@
             
             // Search reports
             searchReports.addEventListener('input', filterReports);
+            
+            // Print buttons
+            printReportBtn.addEventListener('click', printReportDetails);
+            
+            // Edit report button
+            editReportBtn.addEventListener('click', editCurrentReport);
         }
 
         // Switch between tabs
@@ -1060,11 +1226,7 @@
                             <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
                                 <i class="material-icons" style="font-size: 1.2em;">edit</i>
                             </a>
-                            ${report.status !== 'completed' ? `
-                            <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">check</i>
-                            </a>
-                            ` : ''}
+                          
                         </div>
                     </td>
                 `;
@@ -1106,11 +1268,6 @@
                     <td>₱${transaction.amount.toFixed(2)}</td>
                     <td><span class="badge ${getStatusBadgeClass(transaction.status)}">${getStatusText(transaction.status)}</span></td>
                     <td>
-                        <div class="action-buttons">
-                            <a href="#" class="btn-action btn-view" onclick="viewTransactionDetails(${transaction.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
-                            </a>
-                        </div>
                     </td>
                 `;
                 transactionsTableBody.appendChild(row);
@@ -1248,13 +1405,28 @@
             document.getElementById('detailServiceDate').textContent = formatDate(report.serviceDate);
             document.getElementById('detailCreatedDate').textContent = formatDate(report.createdDate);
             
+            // Set print date
+            document.getElementById('printDate').textContent = new Date().toLocaleDateString();
+            
+            // Store the current report ID for editing
+            editReportBtn.setAttribute('data-report-id', id);
+            
             showModal(reportDetailsModal);
         }
 
-        // Edit report
+        // Edit report from table
         function editReport(id) {
             // In a real application, this would open an edit form
             alert(`Edit functionality for report #${id} would open here`);
+        }
+
+        // Edit current report from details modal
+        function editCurrentReport() {
+            const reportId = editReportBtn.getAttribute('data-report-id');
+            if (reportId) {
+                // In a real application, this would open an edit form
+                alert(`Edit functionality for report #${reportId} would open here`);
+            }
         }
 
         // Complete report
@@ -1304,6 +1476,25 @@
             alert(details);
         }
 
+        // Print report details - FIXED FUNCTION
+        function printReportDetails() {
+            // Show print header
+            const printHeader = document.querySelector('.print-header');
+            if (printHeader) {
+                printHeader.style.display = 'block';
+            }
+            
+            // Trigger print
+            window.print();
+            
+            // Hide print header after printing
+            setTimeout(() => {
+                if (printHeader) {
+                    printHeader.style.display = 'none';
+                }
+            }, 500);
+        }
+
         // Helper functions
         function showModal(modal) {
             modal.classList.add('active');
@@ -1345,7 +1536,6 @@
         }
 
         function calculateAmount(laborHours) {
-            // Simple calculation - in real app this would be more complex
             const hourlyRate = 500;
             return laborHours * hourlyRate;
         }

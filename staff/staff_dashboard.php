@@ -527,7 +527,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                             <div class="d-flex align-items-center justify-content-end">
                                 <div class="d-flex align-items-center text-white">
                                 <span class="material-icons mr-2">account_circle</span>
-                                <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Admin'; ?></span>
+                                <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Staff'; ?></span>
                             </div>
                             </div>
                         </div>
