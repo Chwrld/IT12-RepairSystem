@@ -14,7 +14,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
 
     <style>
-        /* Your existing CSS styles remain the same */
         :root {
             --primary: #6c6e6cff;
             --secondary: #2d3748;
@@ -190,7 +189,18 @@
         }
         
         /* Modal Styles */
-        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
         
         .modal.active {
             display: flex;
@@ -437,6 +447,12 @@
 
             // Initialize customer data
             initializeCustomerData();
+            
+            // Search functionality
+            $('#searchInput').on('input', function() {
+                const searchTerm = $(this).val().toLowerCase();
+                filterCustomers(searchTerm);
+            });
         });
 
         // Sample customer data
@@ -488,7 +504,7 @@
 
         // Initialize the page
         function initializeCustomerData() {
-            renderCustomersTable();
+            renderCustomersTable(customers);
             
             // Event listeners for modal
             closeDetailsModal.addEventListener('click', () => hideModal(customerDetailsModal));
@@ -500,11 +516,34 @@
             });
         }
 
+        // Filter customers based on search term
+        function filterCustomers(searchTerm) {
+            if (!searchTerm) {
+                renderCustomersTable(customers);
+                return;
+            }
+            
+            const filteredCustomers = customers.filter(customer => {
+                const fullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
+                const address = customer.address.toLowerCase();
+                const phone = customer.phone_no.toLowerCase();
+                const email = customer.email.toLowerCase();
+                
+                return fullName.includes(searchTerm) || 
+                       address.includes(searchTerm) || 
+                       phone.includes(searchTerm) ||
+                       email.includes(searchTerm) ||
+                       customer.id.toString().includes(searchTerm);
+            });
+            
+            renderCustomersTable(filteredCustomers);
+        }
+
         // Render customers table
-        function renderCustomersTable() {
+        function renderCustomersTable(customersToRender) {
             customersTableBody.innerHTML = '';
             
-            if (customers.length === 0) {
+            if (customersToRender.length === 0) {
                 customersTableBody.innerHTML = `
                     <tr>
                         <td colspan="5" style="text-align: center; padding: 20px;">
@@ -515,7 +554,7 @@
                 return;
             }
             
-            customers.forEach(customer => {
+            customersToRender.forEach(customer => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${customer.id}</td>
@@ -541,6 +580,7 @@
         function hideModal(modal) {
             modal.classList.remove('active');
         }
+        
         function viewCustomerDetails(id) {
             const customer = customers.find(c => c.id === id);
             if (!customer) return;

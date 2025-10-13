@@ -196,7 +196,7 @@ $userSession = $auth->requireAuth('both');
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-danger">Archive</button>
+                                <button type="submit" class="btn btn-danger">archive</button>
                             </div>
                         </form>
                     </div>
@@ -349,7 +349,7 @@ $userSession = $auth->requireAuth('both');
                                     data-id='${service.service_id}'
                                     data-toggle='modal' data-target='#deleteWorkServiceModal'>
                                 
-                                <i class="material-icons" title="Archive">archive;</i>
+                                <i class="material-icons" title="Archive">archive</i>
                                 </a>
                             </span>
                         </td>

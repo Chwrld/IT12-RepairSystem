@@ -604,7 +604,7 @@
 </head>
 
 <body>
-    <div class="wrapper">
+    <div class="wrapper ml-2 mr-2">
         <div class="body-overlay"></div>
 
         <!-- Sidebar -->

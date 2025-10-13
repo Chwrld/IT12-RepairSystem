@@ -1,4 +1,4 @@
-<div class="top-navbar">
+<div class="top-navbar ml-2">
     <div class="xp-topbar">
         <div class="row align-items-center">
             <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">

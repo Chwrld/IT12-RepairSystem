@@ -7,31 +7,29 @@
     </div>
     <ul class="list-unstyled components">
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'home.php' ? 'active' : ''; ?>">
-            <a href="home.php"><i class="material-icons">dashboard</i><span>Dashboard</span></a>
+            <a href="home.php"><i class="material-icons pb-3">dashboard</i><span>Dashboard</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'customer_info.php' ? 'active' : ''; ?>">
-            <a href="customer_info.php"><i class="material-icons">people</i><span>Customer Info</span></a>
+            <a href="customer_info.php"><i class="material-icons pb-3">people</i><span>Customer Info</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'service_report.php' ? 'active' : ''; ?>">
-            <a href="service_report.php"><i class="material-icons">description</i><span>Service Report</span></a>
+            <a href="service_report.php"><i class="material-icons pb-3">description</i><span>Service Report</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'transactions.php' ? 'active' : ''; ?>">
-            <a href="transactions.php"><i class="material-icons">payment</i><span>Transactions</span></a>
+            <a href="transactions.php"><i class="material-icons pb-3">payment</i><span>Transactions</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'parts.php' ? 'active' : ''; ?>">
-            <a href="parts.php"><i class="material-icons">build</i><span>Parts</span></a>
+            <a href="parts.php"><i class="material-icons pb-3">build</i><span>Parts</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'work_service.php' ? 'active' : ''; ?>">
-            <a href="work_service.php"><i class="material-icons">miscellaneous_services</i><span>Work Service</span></a>
+            <a href="work_service.php"><i class="material-icons pb-3">miscellaneous_services</i><span>Work Service</span></a>
         </li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'staff.php' ? 'active' : ''; ?>">
-            <a href="staff.php"><i class="material-icons">engineering</i><span>Staff</span></a>
+            <a href="staff.php"><i class="material-icons pb-3">engineering</i><span>Staff</span></a>
         </li>
-         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'appliances.php' ? 'active' : ''; ?>">
-            <a href="appliances.php"><i class="material-icons">kitchen</i><span>Appliances</span></a>
-        </li>
+        
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'archive_history.php' ? 'active' : ''; ?>">
-            <a href="archive_history.php"><i class="material-icons">archive</i><span>History</span></a>
+            <a href="archive_history.php"><i class="material-icons pb-3">archive</i><span>History</span></a>
         </li>
     </ul>
 
@@ -65,63 +63,93 @@
 </div>
 
 <style>
-    #sidebar {
-        background: #fff;
-        min-height: 100vh;
-        width: 250px;
-        position: fixed;
-        top: 0;
-        left: 0;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-        z-index: 1000;
-    }
+ #sidebar {
+    background: #fff;
+    min-height: 100vh;
+    width: 250px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+#sidebar .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#sidebar .sidebar-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+#sidebar .sidebar-header img {
+    width: 32px;
+    height: 32px;
+}
+
+#sidebar .components {
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#sidebar .components li {
+    list-style: none;
+}
+
+#sidebar .components li a {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: #222222ff;
+    text-decoration: none;
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+}
+
+#sidebar .components li a .material-icons {
+    font-size: 20px;
+    width: 24px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#sidebar .components li a span {
+    flex: 1;
+}
+
+#sidebar .components li a:hover {
+    background: #353535ff;
+    color: #fff;
+    border-left: 4px solid #00c851;
+}
+
+#sidebar .components li a:hover .material-icons {
+    color: #fff;
+}
+
+#sidebar .components li.active a {
+    background: #495057;
+    color: #fff;
+    border-left: 4px solid #00c851;
+}
+
+#sidebar .components li.active a .material-icons {
+    color: #fff;
+}
 
 
-    #sidebar .components {
-        padding: 0;
-        margin: 0;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    #sidebar .components li {
-        list-style: none;
-    }
-
-    #sidebar .components li a {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 20px;
-        color: #222222ff;
-        text-decoration: none;
-        border-left: 4px solid transparent;
-    }
-
-    #sidebar .components li a:hover {
-        background: #353535ff;
-        color: #fff;
-        border-left: 4px solid #00c851;
-    }
-
-    #sidebar .components li a:hover i {
-        color: #fff;
-    }
-
-    #sidebar .components li.active a {
-        background: #495057;
-        color: #fff;
-        border-left: 4px solid #00c851;
-    }
-
-    #sidebar .components li.active a i {
-        color: #fff;
-    }
-
-    /* logout Container */
     .logout-container {
         margin-top: auto;
         padding: 20px;
