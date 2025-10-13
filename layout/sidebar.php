@@ -45,7 +45,9 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="logoutModalLabel">Confirm Logout</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
             <div class="modal-body text-center">
                 <div class="logout-icon mb-3">
@@ -54,7 +56,7 @@
                 <h6 class="mb-2">Are you sure you want to log out?</h6>
             </div>
             <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                 <a href="../authentication/logout.php" class="btn btn-danger" id="confirmLogout">Logout</a>
             </div>
         </div>
@@ -122,6 +124,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: none !important;
+    animation: none !important;
 }
 
 #sidebar .components li a span {
@@ -183,6 +187,23 @@
     .material-icons.align-middle {
         vertical-align: middle;
         font-size: 18px;
+    }
+    
+    /* Prevent icon blinking and Bootstrap conflicts */
+    #sidebar .material-icons {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+    
+    #sidebar .components li a {
+        transition: background-color 0.3s ease, color 0.3s ease, border-left 0.3s ease !important;
+    }
+    
+    #sidebar .components li a:hover .material-icons,
+    #sidebar .components li.active a .material-icons {
+        transition: none !important;
+        animation: none !important;
     }
 
     .logout-icon {
@@ -293,37 +314,36 @@
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const logoutBtn = document.getElementById('logoutBtn');
-        const logoutModalElement = document.getElementById('logoutModal');
-        const logoutModal = new bootstrap.Modal(logoutModalElement);
+    $(document).ready(function() {
+        const logoutBtn = $('#logoutBtn');
+        const logoutModal = $('#logoutModal');
         
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', function(e) {
+        if (logoutBtn.length) {
+            logoutBtn.on('click', function(e) {
                 e.preventDefault();
-                logoutModal.show();
+                logoutModal.modal('show');
             });
         }
-        const cancelButtons = logoutModalElement.querySelectorAll('[data-bs-dismiss="modal"]');
-        cancelButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                logoutModal.hide();
-            });
+        
+        // Handle close buttons
+        logoutModal.find('[data-dismiss="modal"]').on('click', function() {
+            logoutModal.modal('hide');
         });
         
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && logoutModalElement.classList.contains('show')) {
-                logoutModal.hide();
+        // Handle ESC key
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && logoutModal.hasClass('show')) {
+                logoutModal.modal('hide');
             }
         });
         
-        logoutModalElement.addEventListener('click', function(e) {
+        // Handle backdrop click
+        logoutModal.on('click', function(e) {
             if (e.target === this) {
-                logoutModal.hide();
+                logoutModal.modal('hide');
             }
         });
     });
 </script>
 
-<!-- Include Bootstrap JS if not already included -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap 4 JS is already included in the main pages -->

@@ -182,6 +182,24 @@
             padding: 15px;
             margin-bottom: 15px;
         }
+
+        /* Fix modal positioning */
+        #serviceReportListModal .modal-dialog {
+            margin: 1.75rem auto;
+            max-height: 90vh;
+            display: flex;
+            align-items: center;
+        }
+
+        #serviceReportListModal .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        #serviceReportListModal .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
     </style>
 </head>
 
@@ -195,7 +213,7 @@
         <div id="content">
             <!-- Top Navbar -->
             <?php
-            $pageTitle = 'Services Report';
+            $pageTitle = 'Service Report';
             $breadcrumb = 'Service Report';
             include __DIR__ . '/../layout/navbar.php';
             ?>
@@ -515,7 +533,7 @@
 
                 <!-- Service Report List Modal -->
                 <div class="modal fade" id="serviceReportListModal" tabindex="-1" aria-labelledby="serviceReportListModalLabel" aria-hidden="true">
-                    <div class="modal-dialog d-flex align-items-start justify-content-center" style="max-width: 1200px; width: 98%; min-height: 100vh; margin-top: 20vh;">
+                    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 1200px; width: 95%;">
                         <div class="modal-content" style="border-radius: 18px;">
                             <div class="modal-header justify-content-center">
                                 <h4 class="modal-title w-100 text-center" id="serviceReportListModalLabel">Service Report List</h4>
