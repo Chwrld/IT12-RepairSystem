@@ -511,6 +511,7 @@
             font-weight: 600;
             margin-bottom: 5px;
             color: var(--text);
+            font-size: 16px;
         }
 
         .request-date {

@@ -37,7 +37,7 @@
                     <div class="d-flex align-items-center justify-content-end">
                         <div class="xp-user-info d-flex align-items-center">
                             <span class="material-icons text-white me-2">account_circle</span>
-                            <span class="text-white"><?php echo htmlspecialchars($userSession['username'] ?? 'Admin'); ?></span>
+                            <span class="text-white"><?php echo htmlspecialchars($userSession['username'] ?? 'Staff'); ?></span>
                         </div>
                     </div>
                 </div>

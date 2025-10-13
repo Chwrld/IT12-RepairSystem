@@ -15,6 +15,9 @@
         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'services_report.php' ? 'active' : ''; ?>">
             <a href="services_report.php"><i class="material-icons pb-3">description</i><span>Service Report</span></a>
         </li>
+         <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'parts_management.php' ? 'active' : ''; ?>">
+            <a href="parts_management.php"><i class="material-icons pb-3">inventory_2</i><span>Parts</span></a>
+        </li>
     </ul>
 
      <div class="logout-container">
