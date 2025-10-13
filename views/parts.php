@@ -108,10 +108,10 @@ $userSession = $auth->requireAuth('admin');
                                         <thead>
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Part Number</th>
+                                                <th>Part Name</th>
                                                 <th>Description</th>
                                                 <th>Price</th>
-                                                <th>QTY</th>
+                                                <th>Stock</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -145,7 +145,7 @@ $userSession = $auth->requireAuth('admin');
                             </div>
                             <div class="modal-body">
                                 <div class="form-group">
-                                    <label>Part Number</label>
+                                    <label>Part Name</label>
                                     <input type="text" name="parts_no" class="form-control" required>
                                 </div>
                                 <div class="form-group">
@@ -182,7 +182,7 @@ $userSession = $auth->requireAuth('admin');
                             <div class="modal-body">
                                 <input type="hidden" name="part_id" id="edit_part_id">
                                 <div class="form-group">
-                                    <label>Part Number</label>
+                                    <label>Part Name</label>
                                     <input type="text" name="parts_no" id="edit_part_no" class="form-control" required>
                                 </div>
                                 <div class="form-group">
@@ -353,7 +353,7 @@ $userSession = $auth->requireAuth('admin');
                                                 <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
                                             </a>
                                             <a href="#" class="archive-part mr-2" data-id="${part.part_id}" data-toggle="modal" data-target="#deletePartModal" title='DeleteParts'>
-                                                <i class="material-icons" data-toggle="tooltip" title="Archive">archive;</i>
+                                                <i class="material-icons" data-toggle="tooltip" title="Archive">archive</i>
                                             </a>
                                         </span>
                                     </td>

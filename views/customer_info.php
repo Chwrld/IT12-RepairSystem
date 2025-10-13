@@ -99,35 +99,35 @@ $userSession = $auth->requireAuth('both');
                         </div>
                         <div class="card-body">
                             <!-- Rest of your content remains the same -->
-                                        <div class="table-responsive">
-                                            <table class="table table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th>ID</th>
-                                                        <th>Full Name</th>
-                                                        <th>Address</th>
-                                                        <th>Phone Number</th>
-                                                        <th>Actions</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="customersTableBody">
-                                                    <!--data will be populate by javascript-->
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center p-3 border-top">
-                                            <div class="text-muted">
-                                                <span id="custPaginationInfo">Showing 0 to 0 of 0 entries</span>
-                                            </div>
-                                            <nav aria-label="Customers navigation">
-                                                <ul class="pagination pagination-sm mb-0" id="custPagination"></ul>
-                                            </nav>
-                                        </div>
-                                    </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Full Name</th>
+                                            <th>Address</th>
+                                            <th>Phone Number</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customersTableBody">
+                                        <!--data will be populate by javascript-->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                <div class="text-muted">
+                                    <span id="custPaginationInfo">Showing 0 to 0 of 0 entries</span>
                                 </div>
+                                <nav aria-label="Customers navigation">
+                                    <ul class="pagination pagination-sm mb-0" id="custPagination"></ul>
+                                </nav>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
 
                             <!-- Add Customer Modal -->
                             <div class="modal fade" id="addCustomerModal">
@@ -476,8 +476,8 @@ $userSession = $auth->requireAuth('both');
                         </form>
                     </div>
                 </div>
-
             </div>
+            
         </div>
     </div>
 
@@ -715,14 +715,13 @@ $userSession = $auth->requireAuth('both');
             //load data when modal opens
             $('#viewAppliancesModal').on('show.bs.modal', function(e) {
                 const button = $(e.relatedTarget);
-                currentCustomerContext.id = button.data('id');
-                currentCustomerContext.name = button.closest('tr').find('td:nth-child(2)').text();
-
-                //set customer info on modal
-                $('#current_customer_id').val(currentCustomerContext.id);
-                $('#current_customer_name').text(currentCustomerContext.name + "'s Appliances");
-
-                loadAppliances(currentCustomerContext.id);
+                if (button.length) {
+                    currentCustomerContext.id = button.data('id');
+                    currentCustomerContext.name = button.closest('tr').find('td:nth-child(2)').text();
+                    
+                    $('#current_customer_name').text(currentCustomerContext.name + "'s Appliances");
+                    loadAppliances(currentCustomerContext.id);
+                }
             });
 
             $('#addNewApplianceBtn').click(function() {
@@ -793,12 +792,10 @@ $userSession = $auth->requireAuth('both');
                     }).join('');
 
                     $('#customersTableBody').html(html);
-                    bindCustomerEvents();
                 } catch (error) {
                     console.error("Error rendering customers:", error);
                     $tableBody.html('<tr><td colspan="5">Error displaying customer data</td></tr>');
                 }
-
             }
 
             function renderAppliances(appliances) {
@@ -810,114 +807,124 @@ $userSession = $auth->requireAuth('both');
                 }
 
                 const rows = appliances.map(appliance => `
-                                                        <tr data-appliance-id="${appliance.appliance_id}">
-                                                            <td>${appliance.brand || '-'}</td>
-                                                            <td>${appliance.product || '-'}</td>
-                                                            <td>${appliance.model_no || '-'}</td>
-                                                            <td>${appliance.serial_no || '-'}</td>
-                                                            <td>${appliance.category || '-'}</td>
-                                                            <td>${appliance.date_in || '-'}</td>
-                                                            <td>${appliance.warranty_end || '-'}</td>
-                                                            <td>
-                                                                <button class="btn btn-primary btn-sm edit-appliance-btn d-flex align-items-center justify-content-center" 
-                                                                    data-id="${appliance.appliance_id}"
-                                                                    data-brand="${appliance.brand}"
-                                                                    data-product="${appliance.product}"
-                                                                    data-model_no="${appliance.model_no}"
-                                                                    data-serial_no="${appliance.serial_no}"
-                                                                    data-date_in="${appliance.date_in}"
-                                                                    data-warranty_end="${appliance.warranty_end}"
-                                                                    data-category="${appliance.category}"
-                                                                    data-status="${appliance.status || 'Active'}"
-                                                                    title="Edit"
-                                                                    style="width:32px; height:32px; padding:0; margin-right:4px;">
-                                                                    <span class="material-icons" style="font-size: 1.2em;">edit</span>
-                                                                </button>
-                                                                <button class="btn btn-danger btn-sm delete-appliance-btn d-flex align-items-center justify-content-center" 
-                                                                    data-id="${appliance.appliance_id}" title="Delete"
-                                                                    style="width:32px; height:32px; padding:0;">
-                                                                    <span class="material-icons" style="font-size: 1.2em;">delete</span>
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                        `);
+                                                                <tr data-appliance-id="${appliance.appliance_id}">
+                                                                    <td>${appliance.brand || '-'}</td>
+                                                                    <td>${appliance.product || '-'}</td>
+                                                                    <td>${appliance.model_no || '-'}</td>
+                                                                    <td>${appliance.serial_no || '-'}</td>
+                                                                    <td>${appliance.category || '-'}</td>
+                                                                    <td>${appliance.date_in || '-'}</td>
+                                                                    <td>${appliance.warranty_end || '-'}</td>
+                                                                    <td>
+                                                                        <button class="btn btn-primary btn-sm edit-appliance-btn d-flex align-items-center justify-content-center" 
+                                                                            data-id="${appliance.appliance_id}"
+                                                                            data-brand="${appliance.brand}"
+                                                                            data-product="${appliance.product}"
+                                                                            data-model_no="${appliance.model_no}"
+                                                                            data-serial_no="${appliance.serial_no}"
+                                                                            data-date_in="${appliance.date_in}"
+                                                                            data-warranty_end="${appliance.warranty_end}"
+                                                                            data-category="${appliance.category}"
+                                                                            data-status="${appliance.status || 'Active'}"
+                                                                            title="Edit"
+                                                                            style="width:32px; height:32px; padding:0; margin-right:4px;">
+                                                                            <span class="material-icons" style="font-size: 1.2em;">edit</span>
+                                                                        </button>
+                                                                        <button class="btn btn-danger btn-sm delete-appliance-btn d-flex align-items-center justify-content-center" 
+                                                                            data-id="${appliance.appliance_id}" title="Delete"
+                                                                            style="width:32px; height:32px; padding:0;">
+                                                                            <span class="material-icons" style="font-size: 1.2em;">delete</span>
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                                `);
 
                 $tbody.html(rows.join(''));
-                bindApplianceEvents();
             }
 
-            //Bind Event Listener for Customer Actions
-            function bindCustomerEvents() {
-                //View Appliances
-                $('.view-appliances').click(function() {
-                    const customerId = $(this).data('id');
-                    //store customer id for adding new appliances
-                    $('#appliance_customer_id').val(customerId);
+            // Customer actions - event delegation
+            $(document).on('click', '.view-appliances', function(e) {
+                e.preventDefault();
+                const customerId = $(this).data('id');
+                currentCustomerContext.id = customerId;
+                currentCustomerContext.name = $(this).closest('tr').find('td:nth-child(2)').text();
+                
+                $('#current_customer_name').text(currentCustomerContext.name + "'s Appliances");
+                loadAppliances(customerId);
+                $('#viewAppliancesModal').modal('show');
+            });
 
-                    $.ajax({
-                        url: API_BASE_URL + '?action=getAppliancesByCustomerId&customerId=' + customerId,
-                        type: 'GET',
-                        dataType: 'json',
-                        success: function(response) {
-                            if (response && response.success) {
-                                renderAppliances(response.data);
-                            } else {
-                                alert('Error loading appliances: ' + response.message);
-                            }
+            $(document).on('click', '.edit-customer', function(e) {
+                e.preventDefault();
+                const customerId = $(this).data('id');
+
+                $.ajax({
+                    url: API_BASE_URL + '?action=getCustomerById&id=' + customerId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            $('#edit_customer_id').val(response.data.customer_id);
+                            $('#edit_first_name').val(response.data.first_name);
+                            $('#edit_last_name').val(response.data.last_name);
+                            $('#edit_address').val(response.data.address);
+                            $('#edit_phone_no').val(response.data.phone_no);
+                            $('#editCustomerModal').modal('show');
                         }
-                    });
+                    }
                 });
+            });
 
-                //Edit Customer
-                $('.edit-customer').click(function() {
-                    const customerId = $(this).data('id');
+            $(document).on('click', '.archive-customer', function(e) {
+                e.preventDefault();
+                $('#delete_customer_id').val($(this).data('id'));
+                $('#deleteCustomerModal').modal('show');
+            });
 
-                    $.ajax({
-                        url: API_BASE_URL + '?action=getCustomerById&id=' + customerId,
-                        type: 'GET',
-                        dataType: 'json',
-                        success: function(response) {
-                            if (response && response.success) {
-                                $('#edit_customer_id').val(response.data.customer_id);
-                                $('#edit_first_name').val(response.data.first_name);
-                                $('#edit_last_name').val(response.data.last_name);
-                                $('#edit_address').val(response.data.address);
-                                $('#edit_phone_no').val(response.data.phone_no);
-                            }
-                        }
-                    });
-                });
+            // Appliance actions - event delegation  
+            $(document).on('click', '.edit-appliance-btn', function(e) {
+                e.preventDefault();
+                const $btn = $(this);
 
-                //Delet Customer
-                $('.delete-customer').click(function() {
-                    $('#delete_customer_id').val($(this).data('id'));
-                });
-            }
+                $('#edit_appliance_id').val($btn.data('id'));
+                $('#edit_brand').val($btn.data('brand'));
+                $('#edit_product').val($btn.data('product'));
+                $('#edit_model_no').val($btn.data('model_no'));
+                $('#edit_serial_no').val($btn.data('serial_no'));
+                $('#edit_date_in').val($btn.data('date_in'));
+                $('#edit_warranty_end').val($btn.data('warranty_end'));
+                $('#edit_category').val($btn.data('category'));
+                $('#edit_status').val($btn.data('status'));
 
-            function bindApplianceEvents() {
-                //edit appliance button
-                $('.edit-appliance-btn').click(function() {
-                    const $btn = $(this);
+                $('#editApplianceModal').modal('show');
+            });
 
-                    $('#edit_appliance_id').val($btn.data('id'));
-                    $('#edit_brand').val($btn.data('brand'));
-                    $('#edit_product').val($btn.data('product'));
-                    $('#edit_model_no').val($btn.data('model_no'));
-                    $('#edit_serial_no').val($btn.data('serial_no'));
-                    $('#edit_date_in').val($btn.data('date_in'));
-                    $('#edit_warranty_end').val($btn.data('warranty_end'));
-                    $('#edit_category').val($btn.data('category'));
-                    $('#edit_status').val($btn.data('status'));
+            $(document).on('click', '.delete-appliance-btn', function(e) {
+                e.preventDefault();
+                $('#delete_appliance_id').val($(this).data('id'));
+                $('#deleteApplianceModal').modal('show');
+            });
 
-                    $('#editApplianceModal').modal('show');
-                });
+            // Add modal cleanup
+            $('.modal').on('hidden.bs.modal', function() {
+                $(this).find('form')[0].reset();
+            });
 
-                //delete appliance button
-                $('.delete-appliance-btn').click(function() {
-                    $('#delete_appliance_id').val($(this).data('id'));
-                    $('#deleteApplianceModal').modal('show');
-                });
-            }
+            // Make sure modals are properly destroyed when closed
+            $('.modal').on('show.bs.modal', function() {
+               
+            });
+
+
+            $('form').on('submit', function() {
+                const $submitBtn = $(this).find('button[type="submit"]');
+                $submitBtn.prop('disabled', true);
+                
+                // Re-enable after 3 seconds in case of error
+                setTimeout(() => {
+                    $submitBtn.prop('disabled', false);
+                }, 3000);
+            });
 
             //helper function to serialize form to object
             $.fn.serializeObject = function() {
@@ -928,9 +935,7 @@ $userSession = $auth->requireAuth('both');
                 }
                 return obj;
             }
-
-
-
+            
             //edit customer form submission
             $('#editCustomerForm').submit(function(e) {
                 e.preventDefault();
