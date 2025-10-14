@@ -678,12 +678,6 @@ $userSession = $auth->requireAuth('both');
                     <div class="card">
                         <div class="card-header">
                             <h5 class="card-title">Activity Log</h5>
-                            <div class="header-actions">
-                                <div class="search-box">
-                                    <span class="material-icons search-icon">search</span>
-                                    <input type="text" class="form-control" id="searchActivity" placeholder="Search activities...">
-                                </div>
-                            </div>
                         </div>
                         <div class="card-body">
                             <div class="activity-log-filter">
@@ -716,12 +710,6 @@ $userSession = $auth->requireAuth('both');
                     <div class="card">
                         <div class="card-header">
                             <h5 class="card-title">Archived Records</h5>
-                            <div class="header-actions">
-                                <div class="search-box">
-                                    <span class="material-icons search-icon">search</span>
-                                    <input type="text" class="form-control" id="searchArchive" placeholder="Search archived records...">
-                                </div>
-                            </div>
                         </div>
 
                         <div class="card-body p-0">

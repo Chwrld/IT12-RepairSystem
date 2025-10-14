@@ -1,9 +1,18 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('staff');
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parts Management</title>
+    <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link rel="stylesheet" href="../css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">

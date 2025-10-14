@@ -816,7 +816,7 @@ $userSession = $auth->requireAuth('admin');
                                 <i class="material-icons" data-toggle="tooltip" title="Edit">&#xE254;</i>
                             </a>
                             <a href="#" class="delete-staff" data-id="${staff.staff_id}" data-toggle="modal" data-target="#deleteStaffModal">
-                                <i class="material-icons" data-toggle="tooltip" title="Archive">archive;</i>
+                                <i class="material-icons" data-toggle="tooltip" title="Archive">archive</i>
                             </a>
                         </span>
                     </td>

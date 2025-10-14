@@ -314,35 +314,44 @@
 </style>
 
 <script>
-    $(document).ready(function() {
-        const logoutBtn = $('#logoutBtn');
-        const logoutModal = $('#logoutModal');
-        
-        if (logoutBtn.length) {
-            logoutBtn.on('click', function(e) {
+     document.addEventListener('DOMContentLoaded', function() {
+        const logoutBtn = document.getElementById('logoutBtn');
+        const logoutModalElement = document.getElementById('logoutModal');
+        const logoutModal = new bootstrap.Modal(logoutModalElement);
+
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                logoutModal.modal('show');
+                logoutModal.show();
             });
         }
-        
-        // Handle close buttons
-        logoutModal.find('[data-dismiss="modal"]').on('click', function() {
-            logoutModal.modal('hide');
+        const cancelButtons = logoutModalElement.querySelectorAll('[data-bs-dismiss="modal"]');
+        cancelButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                logoutModal.hide();
+            });
         });
-        
-        // Handle ESC key
-        $(document).on('keydown', function(e) {
-            if (e.key === 'Escape' && logoutModal.hasClass('show')) {
-                logoutModal.modal('hide');
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && logoutModalElement.classList.contains('show')) {
+                logoutModal.hide();
             }
         });
-        
-        // Handle backdrop click
-        logoutModal.on('click', function(e) {
+
+        logoutModalElement.addEventListener('click', function(e) {
             if (e.target === this) {
-                logoutModal.modal('hide');
+                logoutModal.hide();
             }
         });
+    });
+</script>
+
+<!-- Ensure pages restored from bfcache are reloaded to trigger server-side auth -->
+<script>
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            window.location.replace(window.location.href);
+        }
     });
 </script>
 

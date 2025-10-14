@@ -654,27 +654,11 @@ try {
 
         <div id="content">
             <!-- Top Navbar -->
-            <div class="top-navbar">
-                <div class="xp-topbar">
-                    <div class="row align-items-center">
-                        <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
-                            <div class="xp-menubar">
-                                <span class="material-icons text-white">signal_cellular_alt</span>
-                            </div>
-                        </div>
-                        <div class="col-10 col-md-11 col-lg-11 order-1 order-md-2">
-                            <div class="xp-profilebar text-end">
-                                <div class="d-flex align-items-center justify-content-end">
-                                    <div class="d-flex align-items-center text-white">
-                                        <span class="material-icons mr-2">account_circle</span>
-                                        <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Admin'; ?></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <?php
+            $pageTitle = 'View Dashboard';
+            $breadcrumb = 'View Dashboard';
+            include __DIR__ . '/../layout/navbar.php';
+            ?>
             <!-- Main Content -->
             <div class="main-content px-2 pt-2 pb-4">
 

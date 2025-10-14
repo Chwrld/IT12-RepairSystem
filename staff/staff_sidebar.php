@@ -310,3 +310,12 @@
 
 <!-- Include Bootstrap JS if not already included -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Ensure pages restored from bfcache are reloaded to trigger server-side auth -->
+<script>
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            window.location.replace(window.location.href);
+        }
+    });
+</script>
