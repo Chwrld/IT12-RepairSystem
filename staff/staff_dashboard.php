@@ -17,8 +17,8 @@ $conn = $database->getConnection();
 $serviceHandler = new ServiceHandler($conn);
 $transactionHandler = new TransactionHandler($conn);
 
-// Get current staff member's username
-$currentStaff = $_SESSION['username'] ?? '';
+// Get current staff member's username (AuthHandler stores user info in $_SESSION['user'])
+$currentStaff = $_SESSION['user']['username'] ?? $_SESSION['user']['full_name'] ?? '';
 
 // Fetch real data for cards
 $assignedReports = $serviceHandler->getAssignedReportsForStaff($currentStaff);
@@ -526,8 +526,8 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                         <div class="xp-profilebar text-end">
                             <div class="d-flex align-items-center justify-content-end">
                                 <div class="d-flex align-items-center text-white">
-                                <span class="material-icons mr-2">account_circle</span>
-                                <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Staff'; ?></span>
+                                        <span class="material-icons mr-2">account_circle</span>
+                                        <span class="username"><?php echo htmlspecialchars($_SESSION['user']['full_name'] ?? $_SESSION['user']['username'] ?? 'Staff', ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                             </div>
                         </div>

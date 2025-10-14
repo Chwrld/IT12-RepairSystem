@@ -73,6 +73,9 @@ class AuthHandler {
                     'login_time' => time()
                 ];
 
+                // Convenience top-level session values for templates
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['full_name'] = $user['full_name'];
                 error_log("Session set in PHP: " . $_SESSION['user']['session_token']);
 
                 return [
@@ -130,6 +133,14 @@ class AuthHandler {
                     $_SESSION['user']['user_type'] = $userType;
                     $_SESSION['user']['original_role'] = $session['role'];
 
+                    // Ensure convenience session variables are available for templates
+                    if (!empty($session['username'])) {
+                        $_SESSION['username'] = $session['username'];
+                    } elseif (!empty($session['full_name'])) {
+                        // fallback to full_name if username not available
+                        $_SESSION['username'] = $session['full_name'];
+                    }
+                    $_SESSION['full_name'] = $session['full_name'] ?? ($_SESSION['user']['full_name'] ?? '');
                     error_log("Session validated successfully");
                     return $session;
                 } else {
@@ -138,8 +149,9 @@ class AuthHandler {
             } else {
                 error_log("No active session found in database");
 
-                // check if session exists at all 
-                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE session_token ?");
+                // check if session exists at all (fixed query)
+                $checkStmt = $this->pdo->prepare("SELECT * FROM user_sessions WHERE session_token = ?");
+                $checkStmt->execute([$sessionToken]);
                 $anySession = $checkStmt->fetch(PDO::FETCH_ASSOC);
                 error_log("Any session with this token: " . ($anySession ? 'EXISTS' : 'NOT EXISTS'));
 
