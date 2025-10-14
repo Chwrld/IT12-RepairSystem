@@ -1,436 +1,232 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('staff');
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service Reports</title>
+    <title>Staff - Service Reports</title>
+    <link rel="shortcut Icon" href="../img/Repair.png" type="image/x-icon">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
-     <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
     
     <style>
-        :root {
-            --primary: #6c6e6cff;
-            --secondary: #2d3748;
-            --highlight: #e53e3e;
-            --success: #28a745;
-            --warning: #dd6b20;
-            --info: #17a2b8;
-            --light-bg: #f4f6f9;
-            --card-bg: #ffffff;
-            --text: #333;
-            --text-light: #666;
-            --border: #545455ff;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-        
-        body {
-            background-color: var(--light-bg);
-            color: var(--text);
-            line-height: 1.6;
-            font-weight: 400;
-        }
-        
-        .wrapper {
-            display: flex;
+        .icon-btn {
+            background: #ececec;
+            border: 1.5px solid #ececec;
+            border-radius: 8px;
+            transition: background 0.2s, border 0.2s, box-shadow 0.2s;
         }
 
-        /* Body Overlay */
-        .body-overlay {
+        .icon-btn:hover,
+        .icon-btn:focus {
+            background: #f8f9fa;
+            border-color: #bdbdbd;
+            box-shadow: 0 2px 8px rgba(53, 59, 72, 0.10);
+        }
+
+        .blink-badge {
+            animation: blink-badge 1.2s infinite alternate;
+        }
+
+        @keyframes blink-badge {
+            0% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+
+        .actions-col {
+            min-width: 180px;
+            /* Adjust as needed */
+        }
+
+        .actions-col a {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .actions-col a:last-child {
+            margin-right: 0;
+        }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-overlay {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            right: 0;
+            bottom: 0;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 998;
-            display: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
         }
 
-        .body-overlay.show-nav {
-            display: block;
-        }
-        
-        /* Main Content */
-        #content {
-            margin-left: 250px;
-            width: calc(100% - 250px);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-        }
-
-        #content.active {
-            width: 100%;
-            margin-left: 0;
-        }
-        
-        /* Header */
-        .header {
-            background: var(--primary);
-            color: white;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 999;
-        }
-        
-        .header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-        
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .user-info img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid white;
-        }
-        
-        .content-area {
-            padding: 20px;
-            flex: 1;
-            overflow-y: auto;
-        }
-        
-        .page-title {
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        /* Card Styles */
-        .card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 20px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border);
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        /* Updated Search Box Styles */
-        .search-box {
+        .loading {
             position: relative;
-            min-width: 250px;
         }
-        
-        .search-box .form-control {
-            height: 38px;
-            padding: 8px 12px 8px 35px;
-            font-size: 14px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            transition: border-color 0.3s;
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
         }
-        
-        .search-box .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
+
+        .badge-success {
+            background-color: #28a745;
+            color: white;
         }
-        
-        .search-icon {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #6c757d;
-            font-size: 18px;
-            pointer-events: none;
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: #212529;
         }
-        
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--text);
-            margin: 0;
-        }
-        
-        /* Button Styles */
-        .btn {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            display: flex;
+
+        .actions-col a {
+            display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: all 0.3s;
-            font-weight: 500;
-        }
-        
-        .btn:hover {
-            color: white;
-            background: green;
-        }
-        
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-        
-        .btn-primary {
-            background: #c9b508ff;
-            color: white;
-            border-radius: 5px !important;
-        }
-        
-        .btn-info {
-            background: var(--info);
-            color: white;
-        }
-        
-        .btn-warning {
-            background: var(--warning);
-            color: white;
-        }
-        
-        /* Table Styles */
-        .table-responsive {
-            overflow-x: auto;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-        
-        .table th {
-            background: #f8f9fa;
-            padding: 12px 15px;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text);
-            border-bottom: 2px solid #dee2e6;
-        }
-        
-        .table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #dee2e6;
-        }
-        
-        .table tr:hover {
-            background-color: #f8f9fa;
-        }
-        
-        .table-striped tbody tr:nth-of-type(odd) {
-            background-color: rgba(0,0,0,.02);
-        }
-        
-        /* Updated Badge Styles */
-        .badge {
-            display: inline-block;
+            margin-right: 8px;
+            text-decoration: none;
             padding: 4px 8px;
             border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .actions-col a:hover {
+            background-color: #f8f9fa;
+        }
+
+        .actions-col a span {
+            margin-left: 4px;
             font-size: 12px;
-            font-weight: 500;
-            background-color: transparent !important;
         }
-        
-        .bg-success {
-            color: green;
-           
+
+        .actions-col a.edit-report-completed {
+            color: #28a745;
         }
-        
-        .bg-warning {
-            color: blue;
-         
+
+        .actions-col a.edit-report-completed:hover {
+            background-color: #e8f5e8;
         }
-        
-        .bg-info {
-            color: orange;
-          
+
+        .actions-col a.edit-report {
+            color: #007bff;
         }
-        
-        /* Updated Action Buttons */
-        .btn-action {
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            font-size: 1.0rem;
-            transition: all 0.3s;
-            margin-right: 8px;
-            padding: 4px 6px;
-            border-radius: 1px;
+
+        .actions-col a.edit-report:hover {
+            background-color: #e3f2fd;
         }
-        
-        .btn-view {
-            color: #6c757d;
+
+        .actions-col a.delete-report {
+            color: #dc3545;
         }
-        
-        .btn-edit { 
-            color: #e5ff00ff;
+
+        .actions-col a.delete-report:hover {
+            background-color: #fde8e8;
         }
-        .table td:last-child {
-            white-space: nowrap;
+
+        /* New styles for the Part Used section */
+        .part-used-section {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #ffffffff;
         }
-        
-        .action-buttons {
+
+        .part-used-header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .parts-container-wrapper {
+            margin-bottom: 15px;
+        }
+
+        .add-part-btn-container {
             display: flex;
-            gap: 5px;
-            align-items: center;
+            justify-content: flex-start;
+            margin-top: 10px;
         }
-        
-        /* Modal Styles */
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            align-items: center;
-            justify-content: center;
-            display: none;
+
+        .section-border {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
         }
-        
-        .modal.active {
+
+        /* Fix modal positioning */
+        #serviceReportListModal .modal-dialog {
+            margin: 1.75rem auto;
+            max-height: 90vh;
             display: flex;
+            align-items: center;
         }
-        
-        .modal-content {
-            background: white;
-            border-radius: 14px;
-            width: 90%;
-            max-width: 800px;
+
+        #serviceReportListModal .modal-content {
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        #serviceReportListModal .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
         }
         
-        .modal-header {
-            background: white !important;
-            padding: 20px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-                
-        .modal-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin: 0;
-            color: black !important;
-        }
-        
-        .close {
-            background: none;
-            font-size: 1.5rem;
-            color: #ff0000ff;
-            cursor: pointer;
-        }
-        
-        .modal-body {
-            padding: 20px;
-        }
-        
-        .modal-footer {
-            padding: 15px 20px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-        
-        /* Form Styles */
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: var(--text);
-        }
-        
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-        
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        
-        textarea.form-control {
-            resize: vertical;
-            min-height: 100px;
-        }
-        
-        /* Tabs */
+        /* Tab styles */
         .tabs {
             display: flex;
+            border-bottom: 1px solid #dee2e6;
             margin-bottom: 20px;
-            
         }
         
         .tab {
-            padding: 12px 20px;
+            padding: 10px 20px;
             cursor: pointer;
-            font-weight: 500;
             border-bottom: 3px solid transparent;
             transition: all 0.3s;
         }
         
         .tab.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
+            border-bottom-color: #007bff;
+            color: #007bff;
+            font-weight: 500;
         }
         
         .tab-content {
@@ -441,285 +237,386 @@
             display: block;
         }
         
-        .menu-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-        
-        /* Print Button Styles */
-        .print-btn {
-            color: #6c757d;
-            border: none;
-            border-radius: 3px;
-            padding: 8px 12px;
-            cursor: pointer;
+        /* Transaction table styles */
+        .header-actions {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 15px;
         }
         
-        .print-btn:hover {
-            color: #575d63ff;
+        .search-box {
+            position: relative;
         }
         
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .search-box input {
+            padding-left: 40px;
+        }
+        
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-action:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-view {
+            color: #17a2b8;
+        }
+        
+        .btn-edit {
+            color: #28a745;
+        }
+        
+        .btn-delete {
+            color: #dc3545;
+        }
+        
+        /* Modal header actions */
         .modal-header-actions {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-
-        /* Report Details Styles */
+        
+        .print-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .print-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Transaction details styles */
+        .transaction-details .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .transaction-details .form-group {
+            flex: 1;
+        }
+        
         .info-label {
-            font-weight: 600;
-            color: var(--text);
+            font-size: 14px;
+            color: #6c757d;
             margin-bottom: 5px;
         }
         
         .info-value {
-            color: var(--text-light);
-            padding: 8px 0;
-        }
-        
-        /* Print Styles - FIXED */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            
-            #reportDetailsModal,
-            #reportDetailsModal * {
-                visibility: visible;
-            }
-            
-            #reportDetailsModal {
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                height: auto !important;
-                background: white !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                display: block !important;
-                z-index: 9999 !important;
-                overflow: visible !important;
-            }
-            
-            .modal-content {
-                box-shadow: none !important;
-                border: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 20px !important;
-                max-height: none !important;
-                overflow: visible !important;
-            }
-            
-            .modal-header, 
-            .modal-footer, 
-            .btn, 
-            .close, 
-            .modal-header-actions,
-            .action-buttons {
-                display: none !important;
-            }
-            
-            .print-header {
-                display: block !important;
-                text-align: center;
-                margin-bottom: 20px;
-                border-bottom: 2px solid #000;
-                padding-bottom: 10px;
-            }
-            
-            .print-header h2 {
-                margin: 0;
-                font-size: 24px;
-                color: #000 !important;
-            }
-            
-            .print-header p {
-                margin: 5px 0 0 0;
-                color: #000 !important;
-            }
-            
-            .report-details {
-                color: #000 !important;
-            }
-            
-            .info-label {
-                font-weight: bold;
-                color: #000 !important;
-            }
-            
-            .info-value {
-                color: #000 !important;
-                border-bottom: 1px solid #ddd;
-                padding: 8px 0;
-            }
-            
-            .badge {
-                background-color: transparent !important;
-                color: #000 !important;
-                border: 1px solid #000 !important;
-            }
-            
-            .form-row {
-                display: block;
-            }
-            
-            .form-group {
-                margin-bottom: 15px;
-                page-break-inside: avoid;
-            }
-        }
-        
-        .print-header {
-            display: none;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            #content {
-                margin-left: 0;
-                width: 100%;
-            }
-
-            /* Mobile responsive adjustments */
-            #sidebar {
-                margin-left: -250px;
-                position: fixed;
-                min-height: 100vh;
-                z-index: 999;
-            }
-            
-            #sidebar.active {
-                margin-left: 0;
-            }
-            
-            #sidebar.show-nav {
-                margin-left: 0;
-            }
-            
-            .body-overlay.show-nav {
-                display: block;
-            }
-            
-            .card-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .header-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-            
-            .search-box {
-                min-width: 200px;
-                flex: 1;
-            }
-            
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .menu-toggle {
-                display: block;
-            }
-            
-            .tabs {
-                flex-direction: column;
-            }
-            
-            .tab {
-                border-bottom: 1px solid var(--border);
-                border-left: 3px solid transparent;
-            }
-            
-            .tab.active {
-                border-left-color: var(--primary);
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .header-actions {
-                flex-direction: column;
-                gap: 10px;
-                width: 100%;
-            }
-            
-            .search-box {
-                min-width: 100%;
-            }
-            
-            .search-box .form-control {
-                width: 100%;
-            }
-            
-            .search-icon {
-                left: 12px;
-            }
-            
-            #createReportBtn {
-                width: 100%;
-                justify-content: center;
-            }
+            font-size: 16px;
+            font-weight: 500;
         }
 
-          /* navbar  */
-        .navbar {
-            background-color: #363a46ff;
-            padding:  10px 40px 45px ;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            margin-left: 20px;
-            position: sticky;
+        .modal-xxl {
+        max-width: 90vw !important;
+        width: 90vw !important;
+        margin: 0 auto;
+    }
+
+    .modal-xxl .modal-content {
+        min-height: 96vh;
+        height: auto;
+    }
+    
+    /* Make modal title black */
+    .modal-title {
+        color: #000000 !important;
+        font-weight: 600;
+    }
+    
+    /* Filter Controls Styles */
+    .filter-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .filter-controls select {
+        min-width: 150px;
+    }
+    
+    .sort-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .sort-controls .form-group {
+        margin-bottom: 0;
+    }
+    
+    .sort-controls label {
+        margin-bottom: 0;
+        margin-right: 5px;
+        font-weight: 500;
+    }
+    
+    /* Improved filter alignment */
+    .filter-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .filter-group label {
+        margin-bottom: 0;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    
+    /* Print button styling */
+    .print-header-btn {
+        margin-left: auto;
+    }
+    
+    /* Findings Section Styles */
+    .findings-section {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+    }
+    
+    .findings-header {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    
+    .findings-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .checkbox-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .findings-checkbox {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+    }
+    
+    /* Print Styles */
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .print-section,
+        .print-section * {
+            visibility: visible;
+        }
+
+        .print-section {
+            position: absolute;
+            left: 0;
             top: 0;
-            z-index: 100;
+            width: 100%;
+            padding: 20px;
+            background: white;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .modal-xxl {
+            max-width: 100% !important;
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .modal-content {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .modal-header {
+            border-bottom: 2px solid #333 !important;
+        }
+
+        .table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #ddd;
+            padding: 6px;
+        }
+
+        .table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .findings-section {
+            border: 1px solid #000 !important;
+            background-color: white !important;
+        }
+
+        .findings-checkbox:checked {
+            background-color: #000 !important;
+        }
+
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .card-header {
+            background: white !important;
+            border-bottom: 2px solid #333 !important;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000 !important;
         }
         
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .modal-title {
+            color: #000000 !important;
         }
-        
-        .navbar-brand h2 {
-            color: #fff;
-            font-weight: 600;
-            font-size: 22px;
+    }
+    
+    /* Ensure all form elements are readonly by default */
+    #transactionForm input,
+    #transactionForm select,
+    #transactionForm textarea {
+        background-color: #f8f9fa;
+    }
+
+    #transactionForm input:not([readonly]),
+    #transactionForm select:not([readonly]),
+    #transactionForm textarea:not([readonly]) {
+        background-color: #ffffff;
+    }
+    
+   .status-badge {
+    display: inline-block;
+    padding: 0.25em 1em;
+    border-radius: 999px;
+    font-size: 0.95em;
+    font-weight: 500;
+    color: #fff;
+    min-width: 70px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.status-paid {
+    
+    color: #28a745;
+}
+
+.status-pending {
+            color: #ffc107;
+}
+    /* Pagination footer */
+    .pagination .page-link {
+        color: #242424ff;
+        border-color: #dee2e6;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #242424ff;
+        border-color: #242424ff;
+        color: #fff;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+    }
+    
+    /* Transaction list print section */
+    .transaction-list-print {
+        display: none;
+    }
+    
+    @media print {
+        .transaction-list-print {
+            display: block;
         }
-        
-        .navbar-menu {
-            display: flex;
-            align-items: center;
-            gap: 20px;
+
+        .transaction-list-print .card {
+            page-break-inside: avoid;
         }
-        
+    }
     </style>
 </head>
 <body>
     <div class="wrapper">
-       
-
         <!-- Include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
 
         <div id="content">
-
-             <!-- Navbar -->
-             <?php
+            <!-- Navbar -->
+            <?php
               $pageTitle = "Service Report";
               $pageCrumb = "Customer";
               include 'staffnavbar.php'; 
-              ?>
+            ?>
        
             <div class="content-area">
                 <!-- tabs -->
@@ -728,817 +625,814 @@
                     <div class="tab" data-tab="transactions">Service Transactions</div>
                 </div>
                 
-                <!-- service Reports tabs -->
+                <!-- Service Reports Tab (Admin-style form) -->
                 <div class="tab-content active" id="reportsTab">
                     <div class="card">
-                        <div class="card-header">
-                           
-                            <h5 class="card-title"></h5>
-                            <div class="header-actions">
-                                <div class="search-box">
-                                    <span class="material-icons search-icon">search</span>
-                                    <input type="text" id="searchReports" placeholder="Search reports..." class="form-control">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Service Report Form</h5>
+                            <button type="button" class="btn icon-btn position-relative p-2" data-toggle="modal" data-target="#serviceReportListModal">
+                                <i class="material-icons align-middle" style="font-size: 2em; color: #353b48;">list</i>
+                                <span id="report-badge" class="position-absolute blink-badge" style="display:none; top: 2px; right: 2px; width: 12px; height: 12px; background: #ff6b6b; border-radius: 50%;"></span>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form id="serviceReportForm" method="post" action="">
+                                <div class="container-fluid">
+                                    <!-- First Row: Customer, Appliance, Date In, Status -->
+                                    <div class="row mb-2">
+                                        <div class="col-md-3">
+                                            <label>Customer</label>
+                                            <select class="form-control customer-select" name="customer" id="customer-select">
+                                                <option value="">Select Customer</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Appliance</label>
+                                            <select class="form-control appliance-select" name="appliance" id="appliance-select">
+                                                <option>Select Appliance</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Date In</label>
+                                            <input type="date" class="form-control" name="date_in" id="date-in">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Status</label>
+                                            <select class="form-control" name="status" required>
+                                                <option value="">Select Status</option>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Completed">Completed</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <!-- Second Row: Dealer, DOP, Date Pulled-Out, Service Type -->
+                                    <div class="row mb-2">
+                                        <div class="col-md-3">
+                                            <label>Dealer</label>
+                                            <input type="text" class="form-control" name="dealer">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>DOP</label>
+                                            <input type="date" class="form-control" name="dop">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Date Pulled - Out</label>
+                                            <input type="date" class="form-control" name="date_pulled_out">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-0 align-items-end">
+                                        <div class="col-md-9">
+                                            <label>Findings</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Shop</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Field</label>
+                                        </div>
+                                        <div class="col-md-1 text-center">
+                                            <label class="form-label p-0 m-0 w-100" style="font-weight: normal;">Out WTY</label>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <div class="col-md-9">
+                                            <input type="text" class="form-control" name="findings">
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="shop" id="shop" style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="field" id="field" style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                        <div class="col-md-1 text-center d-flex flex-column align-items-center justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="out_wty" id="out_wty" style="width: 1.4em; height: 1.4em;">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-md-9">
+                                            <label>Remarks</label>
+                                            <input type="text" class="form-control" name="remarks">
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Part Used Section with Border -->
+                                    <div class="part-used-section">
+                                        <div class="row mb-2 pl-3">
+                                           <button type="button" class="btn btn-primary add-part d-flex align-items-center justify-content-center" id="add-part">
+                                                <i class="material-icons me-1">add</i> Add Part
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Parts Container for dynamic rows -->
+                                        <div id="parts-container" class="parts-container-wrapper">
+                                            <div class="row mb-2 align-items-center g-2 parts-row">
+                                                <div class="col-md-3 pe-1">
+                                                    <select class="form-control part-select" name="part_used[]">
+                                                        <option value="">Select Part</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2 px-1">
+                                                    <input type="number" class="form-control quantity-input" name="quantity[]" placeholder="Quantity" min="1">
+                                                </div>
+                                                <div class="col-md-2 px-1">
+                                                    <input type="number" class="form-control amount-input" name="amount[]" placeholder="Amount" readonly>
+                                                </div>
+                                                <div class="col-md-1 px-1 d-flex justify-content-end align-items-center ml-3">
+                                                    <button type="button" class="btn btn-danger remove-part d-flex align-items-center justify-content-center" style="display:none;">
+                                                        <span class="material-icons" style="font-size: 1.2em;">delete</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <!-- Checkboxes Row with Border -->
+                                    
+                                        <div class="row mb-1">
+                                            <div class="col-md-12">
+                                                <div class="d-flex flex-row" style="gap: 2rem;">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="installation" id="installation">
+                                                        <label class="form-check-label" for="installation">Installation</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="repair" id="repair">
+                                                        <label class="form-check-label" for="repair">Repair</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning">
+                                                        <label class="form-check-label" for="cleaning">Cleaning</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="checkup" id="checkup">
+                                                        <label class="form-check-label" for="checkup">Check-Up</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Total Amount and Date Repaired Row -->
+                                    <div class="row mb-2">
+                                        <div class="col-md-8 pe-1">
+                                            <label>Total Service Charge</label>
+                                            <div class="input-group mb-0">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="text" class="form-control" name="total_serviceCharge" id="total-serviceCharge" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8 pe-1">
+                                            <label>Total Amount</label>
+                                            <div class="input-group mb-0">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="text" class="form-control" name="total_amount" id="total-amount" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 ps-1">
+                                            <label>Date Repaired</label>
+                                            <input type="date" class="form-control" name="date_repaired">
+                                        </div>
+                                    </div>
+                                    <!-- Complaint and Date Delivered Row -->
+                                    <div class="row mb-2">
+                                        <div class="col-md-8 pe-1">
+                                            <label>Complaint</label>
+                                            <textarea class="form-control" name="complaint" id="complaint" rows="2"></textarea>
+                                        </div>
+                                        <div class="col-md-4 ps-1">
+                                            <label>Date Delivered</label>
+                                            <input type="date" class="form-control" name="date_delivered">
+                                        </div>
+                                    </div>
+                                    <!-- Charged Details Section Header -->
+                                    <div class="row mt-3 mb-1">
+                                        <div class="col-md-12">
+                                            <h5 class="fw-bold mb-1">Charged Details</h5>
+                                        </div>
+                                    </div>
+                                   <!-- Charged Details Row -->
+                                    <div class="row mb-2 align-items-end">
+                                        <div class="col-md-3 pe-1">
+                                            <label class="mb-1">Labor:</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" class="form-control" name="labor" id="labor-amount" value="0.00" min="0" step="1.00">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 px-1">
+                                            <label class="mb-1">Pull-Out Delivery:</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" class="form-control" name="pullout_delivery" id="pullout-delivery" value="0.00" min="0" step="1.00">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 px-1">
+                                            <label class="mb-1">Total:</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" class="form-control" name="total_amount" id="total-amount-2" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 ps-1">
+                                            <label class="mb-1">Parts Charge:</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" class="form-control" name="parts_charge" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Signature Fields Row -->
+                                    <div class="row mb-2">
+
+                                        <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                           
+                                            <select name="receptionist" id="receptionist-select" class="form-control staff-select" data-role="Cashier">
+                                                <option value="">Receptionist</option>
+                                            </select>
+
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                           
+                                            <label class="mb-1">Manager:</label>
+                                            <select name="manager" id="manager-select" class="form-control staff-select" data-role="Manager">
+                                                <option value="">Manager</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                            
+                                            <label class="mb-1">Technician:</label>
+                                            <select name="technician" id="technician-select" class="form-control staff-select" data-role="Technician">
+                                                <option value="">Technician</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                            <label class="mb-1">Released By:</label>
+                                            <select name="released_by" id="released-by-select" class="form-control staff-select" data-role="Cashier">
+                                                <option value="">Released By</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <!-- Submit Button -->
+                                    <div class="d-flex justify-content-end mt-4" style="gap: 1rem;">
+                                            <button type="button" class="btn btn-secondary px-4" id="cancel-button">Cancel</button>
+                                            <input type="hidden" name="report_id" id="report_id">
+                                            <button type="submit" class="btn btn-primary px-4" id="submit-report-btn" style="background-color: #0066e6; border: none;">Create Report</button>
+                                    </div>
                                 </div>
-                                <button class="btn btn-success" id="createReportBtn">
-                                    <span class="material-icons">add</span> Create Report
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transactions Tab (Copied from admin's transactions.php) -->
+                <div class="tab-content" id="transactionsTab">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Transaction List</h5>
+                            <div class="filter-container">
+                                
+                                <!-- For Date -->
+                                <div class="filter-group">
+                                    <label for="dateSort">Sort by:</label>
+                                    <select id="dateSort" class="form-control">
+                                        <option value="">Select</option>
+                                        <option value="latest">Latest</option>
+                                        <option value="oldest">Oldest</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Amount -->
+                                <div class="filter-group">
+                                    <label for="amountSort">Amount:</label>
+                                    <select id="amountSort" class="form-control">
+                                        <option value="">Select</option>
+                                        <option value="highest">Highest</option>
+                                        <option value="lowest">Lowest</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Status -->
+                                <div class="filter-group">
+                                    <label for="filterBy">Filter by:</label>
+                                    <select id="filterBy" class="form-control">
+                                        <option value="all">Select</option>
+                                        <option value="Paid">Paid Only</option>
+                                        <option value="Pending">Pending Only</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Print Button -->
+                                <button type="button" class="btn btn-light border print-header-btn no-print print-transactions-btn" style="font-weight: 500;">
+                                    <i class="material-icons align-middle">print</i> Print List
                                 </button>
                             </div>
                         </div>
-                        
+
+                        <!-- Card Body -->
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Report ID</th>
-                                            <th>Customer</th>
-                                            <th>Service Type</th>
-                                            <th>Date Created</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="reportsTableBody">
-                                        <!-- Reports data will be populated here -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Transactions Tab -->
-                <div class="tab-content" id="transactionsTab">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title"></h5>
-                            <div class="filter-options">
-                                <select id="statusFilter" class="form-control">
-                                    <option value="all">All Status</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="in-progress">In Progress</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped">
+                                <table class="table table-striped" id="transactionsTable">
                                     <thead>
                                         <tr>
                                             <th>Transaction ID</th>
-                                            <th>Report ID</th>
                                             <th>Customer</th>
-                                            <th>Service Date</th>
-                                            <th>Amount</th>
-                                            <th>Status</th>
+                                            <th>Appliance</th>
+                                            <th>Total Amount</th>
+                                            <th>Payment Status</th>
+                                            <th>Payment Date</th>
+                                            <th>Received By</th>
+                                            <th class="no-print">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="transactionsTableBody">
-                                        <!-- Transactions data here -->
+                                        <!-- Transactions will be loaded dynamically -->
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                                <div class="text-muted">
+                                    <span id="txPaginationInfo">Showing 0 to 0 of 0 entries</span>
+                                </div>
+                                <nav aria-label="Transactions navigation">
+                                    <ul class="pagination pagination-sm mb-0" id="txPagination"></ul>
+                                </nav>
                             </div>
                         </div>
                     </div>
                 </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Create Report Modal -->
-    <div class="modal" id="createReportModal" >
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">Create Service Report</h4>
-                
-                <div class="modal-header-actions">
-                    <button type="button" class="close" id="closeCreateModal">&times;</button>
-                </div>
-            </div>
-            <div class="modal-body">
-                <div class="print-header">
-                    <h2>Service Report</h2>
-                </div>
-                <form id="createReportForm">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Customer</label>
-                            <select class="form-control" id="customerSelect" required>
-                                <option value="">Select Customer</option>
-                                <!-- Customers will be populated here -->
-                            </select>
+    <!-- Edit Report Modal -->
+    <div class="modal fade" id="editReportModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form>
+                    <div class="modal-header">
+                        <h4 class="modal-title">Update Service Report</h4>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="report_id" id="edit_report_id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" id="edit_status" class="form-control" required>
+                                        <option value="">Select Status</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Completed">Completed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Cost</label>
+                                    <input type="number" name="cost" id="edit_cost" class="form-control" step="0.01">
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label">Service Type</label>
-                            <select class="form-control" id="serviceType" required>
-                                <option value="">Select Service Type</option>
-                                <option value="repair">Repair</option>
-                                <option value="maintenance">Maintenance</option>
-                                <option value="installation">Installation</option>
-                                <option value="inspection">Inspection</option>
-                            </select>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Date Repaired</label>
+                                    <input type="date" name="date_repaired" id="edit_date_repaired" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Date Delivered</label>
+                                    <input type="date" name="date_delivered" id="edit_date_delivered" class="form-control">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Appliance/Equipment</label>
-                            <input type="text" class="form-control" id="appliance" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Brand/Model</label>
-                            <input type="text" class="form-control" id="brandModel">
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Problem Description</label>
-                        <textarea class="form-control" id="problemDescription" required></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Service Performed</label>
-                        <textarea class="form-control" id="servicePerformed"></textarea>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Parts Used</label>
-                            <textarea class="form-control" id="partsUsed" placeholder="List parts used in the service"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Labor Hours</label>
-                            <input type="number" class="form-control" id="laborHours" min="0" step="0.5">
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Service Date</label>
-                            <input type="date" class="form-control" id="serviceDate" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Status</label>
-                            <select class="form-control" id="reportStatus" required>
-                                <option value="pending">Pending</option>
-                                <option value="in-progress">In Progress</option>
-                                <option value="completed">Completed</option>
-                            </select>
-                        </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" name="update_status" class="btn btn-primary">Update</button>
                     </div>
                 </form>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="closeCreateBtn">Cancel</button>
-                <button type="button" class="btn btn-success" id="submitReportBtn">Create Report</button>
+        </div>
+    </div>
+
+    <!-- Service Report List Modal -->
+    <div class="modal fade" id="serviceReportListModal" tabindex="-1" aria-labelledby="serviceReportListModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 1200px; width: 95%;">
+                <div class="modal-content" style="border-radius: 18px;">
+                    <div class="modal-header justify-content-center">
+                        <h4 class="modal-title w-100 text-center" id="serviceReportListModalLabel">Service Report List</h4>
+                        <button type="button" class="close position-absolute" style="right: 20px; top: 18px;" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0" style="font-family: 'Poppins', sans-serif;">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="white-space: nowrap;">Report ID</th>
+                                        <th>Customer</th>
+                                        <th>Appliance</th>
+                                        <th>Service Type</th>
+                                        <th>Date In</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!--Data are placed here-->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Transaction Details Modal -->
+    <div class="modal fade" id="transactionDetailsModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Transaction Details</h5>
+                    <div class="modal-header-actions">
+                        <button class="print-btn" id="printTransaction">
+                            <i class="material-icons">print</i>
+                        </button>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="transaction-details">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="info-label">Transaction ID</div>
+                                <div class="info-value">TRX-001</div>
+                            </div>
+                            <div class="form-group">
+                                <div class="info-label">Customer</div>
+                                <div class="info-value">John Doe</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="info-label">Service Type</div>
+                                <div class="info-value">Appliance Repair</div>
+                            </div>
+                            <div class="form-group">
+                                <div class="info-label">Amount</div>
+                                <div class="info-value">₱1,500.00</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="info-label">Date</div>
+                                <div class="info-value">2023-10-15</div>
+                            </div>
+                            <div class="form-group">
+                                <div class="info-label">Status</div>
+                                <div class="info-value"><span class="badge badge-success">Paid</span></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="info-label">Description</div>
+                            <div class="info-value">Repair of refrigerator compressor and replacement of faulty parts.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="editTransaction">Edit</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Report Details Modal -->
-    <div class="modal" id="reportDetailsModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">Service Report Details</h4>
-                <div class="modal-header-actions">
-                    <button type="button" class="btn btn-primary" id="editReportBtn">
-                        <span class="material-icons">edit</span> Edit Report
-                    </button>
-                    <button class="print-btn" id="printReportBtn">
-                        <span class="material-icons">print</span> Print
-                    </button>
-                    <button type="button" class="close" id="closeDetailsModal">&times;</button>
+    <!-- Hidden print section for transaction list -->
+    <div class="transaction-list-print print-section">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Transaction List Report</h5>
+                    <span id="print-date"></span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="transactionsPrintTable">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Customer</th>
+                                <th>Appliance</th>
+                                <th>Total Amount</th>
+                                <th>Payment Status</th>
+                                <th>Payment Date</th>
+                                <th>Received By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsPrintTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <div class="modal-body">
-                <div class="print-header">
-                    <h2>Service Report</h2>
-                    <p>Generated on: <span id="printDate"></span></p>
-                </div>
-                <div class="report-details">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <div class="info-label">Report ID</div>
-                            <div class="info-value" id="detailReportId"></div>
-                        </div>
-                        <div class="form-group">
-                            <div class="info-label">Status</div>
-                            <div class="info-value" id="detailReportStatus"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <div class="info-label">Customer</div>
-                            <div class="info-value" id="detailCustomer"></div>
-                        </div>
-                        <div class="form-group">
-                            <div class="info-label">Service Type</div>
-                            <div class="info-value" id="detailServiceType"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <div class="info-label">Appliance/Equipment</div>
-                            <div class="info-value" id="detailAppliance"></div>
-                        </div>
-                        <div class="form-group">
-                            <div class="info-label">Brand/Model</div>
-                            <div class="info-value" id="detailBrandModel"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <div class="info-label">Problem Description</div>
-                        <div class="info-value" id="detailProblem"></div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <div class="info-label">Service Performed</div>
-                        <div class="info-value" id="detailServicePerformed"></div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <div class="info-label">Parts Used</div>
-                            <div class="info-value" id="detailPartsUsed"></div>
-                        </div>
-                        <div class="form-group">
-                            <div class="info-label">Labor Hours</div>
-                            <div class="info-value" id="detailLaborHours"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <div class="info-label">Service Date</div>
-                            <div class="info-value" id="detailServiceDate"></div>
-                        </div>
-                        <div class="form-group">
-                            <div class="info-label">Created Date</div>
-                            <div class="info-value" id="detailCreatedDate"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Modal footer removed as requested -->
         </div>
     </div>
 
+    <!-- Update Payment Modal -->
+    <div class="modal fade" id="updatePaymentModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="updatePaymentForm">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Update Payment Status</h4>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="transaction_id" id="update_transaction_id">
+                        <div class="form-group">
+                            <label>Payment Status</label>
+                            <select name="payment_status" class="form-control" required>
+                                <option value="Paid">Paid</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Received By</label>
+                            <select name="received_by" class="form-control" required>
+                                <option value="">Select Staff</option>
+                                <!-- Staff options will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
-    
+    <!-- Transaction Form Modal -->
+    <div class="modal fade" id="transactionFormModal" tabindex="-1" role="dialog" aria-labelledby="transactionFormModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xxl" role="document">
+            <div class="modal-content print-section">                   
+                <div class="modal-header bg-light d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #ccc;">
+                    <div class="d-flex align-items-center w-100">
+                        <h5 class="modal-title mb-0 " id="transactionFormModalLabel">Transaction Form</h5>
+                    </div>
+                    <div class="d-flex align-items-center no-print">
+                        <button type="button" class="btn btn-warning border mr-2 no-print edit-btn" style="font-weight: 500;">
+                            <i class="material-icons align-middle">edit</i> Edit Report
+                        </button>
+                        <button type="button" class="btn btn-light border mr-2 no-print print-btn" style="font-weight: 500;">
+                            <i class="material-icons align-middle">print</i> Print
+                        </button>
+                        <button type="button" class="btn btn-success border mr-2 no-print finalize-edit-btn" style="font-weight: 500; display: none;">
+                            <i class="material-icons align-middle">save</i> Finalize Edit
+                        </button>
+                    </div>
+                    <button type="button" class="close no-print" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="transactionForm">
+                    <input type="hidden" name="report_id" id="update_report_id">
+                        <div class="container-fluid">
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <label>Customer</label>
+                                    <input type="text" class="form-control" name="customer" id="customer-field" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Appliance</label>
+                                    <input type="text" class="form-control" name="appliance" id="appliance-field" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Date In</label>
+                                    <input type="text" class="form-control" name="date_in" id="date-in-field" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Status</label>
+                                    <!-- <input type="text" class="form-control" name="status" readonly>  -->
+                                        <select name="status" id="status-field" class="form-control" readonly>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Completed">Completed</option>
+                                        </select>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <label>Dealer</label>
+                                    <input type="text" class="form-control" name="dealer" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Date</label>
+                                    <input type="text" class="form-control" name="dop" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Date Pulled - Out</label>
+                                    <input type="text" class="form-control" name="date_pulled_out" readonly>
+                                </div>
+                            </div>
+                            
+                            <!-- Fixed Findings Section -->
+                            <div class="findings-section">
+                                <div class="findings-header">
+                                    <div>Findings</div>
+                                    <div class="text-center">Shop</div>
+                                    <div class="text-center">Field</div>
+                                    <div class="text-center">Out WTY</div>
+                                </div>
+                                <div class="findings-row">
+                                    <input type="text" class="form-control" name="findings" id="findings-field" readonly>
+                                    <div class="checkbox-container">
+                                        <input class="findings-checkbox" type="checkbox" name="shop" id="shop-field" disabled>
+                                    </div>
+                                    <div class="checkbox-container">
+                                        <input class="findings-checkbox" type="checkbox" name="field" id="field-field" disabled>
+                                    </div>
+                                    <div class="checkbox-container">
+                                        <input class="findings-checkbox" type="checkbox" name="out_wty" id="out_wty-field" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <div class="col-md-9">
+                                    <label>Remarks</label>
+                                    <input type="text" class="form-control" name="remarks" readonly>
+                                </div>
+                            </div>
+                            <div class="row mb-1 mt-3">
+                                <div class="col-md-12">
+                                    <h5 class="fw-bold mb-1">Part Used</h5>
+                                </div>
+                            </div>
+                            <!-- Parts Used Container -->
+                            <div id="parts-container">
+                                <div class="row mb-2 align-items-center g-2 parts-row">
+                                    <div class="col-md-3 pe-1">
+                                        <input type="text" class="form-control" name="part_name[]" readonly>
+                                    </div>
+                                    <div class="col-md-2 px-1">
+                                        <input type="text" class="form-control" name="quantity[]" readonly>
+                                    </div>
+                                    <div class="col-md-2 px-1">
+                                        <input type="text" class="form-control" name="part_amount[]" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <div class="d-flex flex-row" style="gap: 2rem;">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="installation" id="installation-field" disabled>
+                                            <label class="form-check-label" for="installation-field">Installation</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="repair" id="repair-field" disabled>
+                                            <label class="form-check-label" for="repair-field">Repair</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="cleaning" id="cleaning-field" disabled>
+                                            <label class="form-check-label" for="cleaning-field">Cleaning</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="checkup" id="checkup-field" disabled>
+                                            <label class="form-check-label" for="checkup-field">Check-Up</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-8 pe-1">
+                                    <label>Total Service Charge</label>
+                                    <div class="input-group mb-0">
+                                        <span class="input-group-text">₱</span>
+                                        <input type="text" class="form-control" id="total-serviceCharge-display" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 ps-1">
+                                    <label>Date Repaired</label>
+                                    <input type="text" class="form-control" name="date_repaired" readonly>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-8 pe-1">
+                                    <label>Total Amount</label>
+                                    <div class="input-group mb-0">
+                                        <span class="input-group-text">₱</span>
+                                        <input type="text" class="form-control" name="total_amount" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 ps-1">
+                                    <label>Date Delivered</label>
+                                    <input type="text" class="form-control" name="date_delivered" readonly>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-12">
+                                    <label>Complaint</label>
+                                    <input type="text" class="form-control" name="complaint" readonly>
+                                </div>
+                            </div>
+                            <div class="row mt-3 mb-1">
+                                <div class="col-md-12">
+                                    <h5 class="fw-bold mb-1">Charged Details</h5>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-end">
+                                <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                    <span class="input-group-text">₱</span>
+                                    <label class="mb-1">Labor:</label>
+                                    <input type="text" class="form-control" id="labor-amount" step="1" min="0" readonly>
+                                </div>
+                                <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                    <span class="input-group-text">₱</span>
+                                    <label class="mb-1">Pull-Out Delivery:</label>
+                                    <input type="text" class="form-control" id="pullout-delivery" step="1" min="0" readonly>
+                                </div>
+                                <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                    <span class="input-group-text">₱</span>
+                                    <label class="mb-1">Total:</label>
+                                    <input type="text" class="form-control" id="total-serviceCharge" step="1" min="0" readonly>
+                                </div>
+                                <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                    <span class="input-group-text">₱</span>
+                                    <label class="mb-1">Parts Charge:</label>
+                                    <input type="text" class="form-control" name="parts_charge" id="parts-charge" step="1" min="0" readonly>
+                                </div>
+                            </div>
+                            <div class="row mb-4"></div>
+                            <div class="row mb-2">
+                                <div class="col-md-3 pe-1 d-flex flex-column justify-content-end">
+                                    <label class="mb-1">Receptionist:</label>
+                                    <input type="text" class="form-control" name="receptionist" readonly>
+                                </div>
+                                <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                    <label class="mb-1">Manager:</label>
+                                    <input type="text" class="form-control" name="manager" readonly>
+                                </div>
+                                <div class="col-md-3 px-1 d-flex flex-column justify-content-end">
+                                    <label class="mb-1">Technician:</label>
+                                    <input type="text" class="form-control" name="technician" readonly>
+                                </div>
+                                <div class="col-md-3 ps-1 d-flex flex-column justify-content-end">
+                                    <label class="mb-1">Released By:</label>
+                                    <input type="text" class="form-control" name="released_by" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="../js/jquery-3.3.1.min.js"></script>
     <script src="../js/popper.min.js"></script>
     <script src="../js/bootstrap.min.js"></script>
-    <script>
+    <script type="text/javascript">
+        // Minimal tab toggling; the heavy transaction logic lives in the external
+        // `script_for_transaction.js`. This avoids redefining functions and keeps
+        // staff behavior identical to the admin `views/transactions.php`.
         $(document).ready(function() {
-            // Sidebar Toggle - Same as your parts page
-            $(".xp-menubar").on('click', function() {
-                $('#sidebar').toggleClass('active');
-                $('#content').toggleClass('active');
+            $('.tab').on('click', function() {
+                $('.tab').removeClass('active');
+                $('.tab-content').removeClass('active');
+
+                $(this).addClass('active');
+                const tabId = $(this).data('tab');
+                $('#' + tabId + 'Tab').addClass('active');
+
+                if (tabId === 'transactions') {
+                    // initializeTransactionTab is provided by the external script
+                    if (typeof initializeTransactionTab === 'function') {
+                        initializeTransactionTab();
+                    }
+                }
             });
 
-            $(".xp-menubar,.body-overlay").on('click', function() {
-                $('#sidebar,.body-overlay').toggleClass('show-nav');
-            });
-
-            // Close sidebar when clicking on overlay
-            $(".body-overlay").on('click', function() {
-                $('#sidebar,.body-overlay').removeClass('show-nav');
-            });
-
-            // Initialize the page
-            initializeServiceReports();
+            // If the transactions tab is already active on page load, initialize it as well.
+            const $initialActive = $('.tab.active');
+            if ($initialActive.length) {
+                const initialTab = $initialActive.data('tab');
+                if (initialTab === 'transactions' && typeof initializeTransactionTab === 'function') {
+                    initializeTransactionTab();
+                }
+            }
         });
-
-        // Sample data
-        let customers = [
-            { id: 1, name: "James Omosay", phone: "09072339518" },
-            { id: 2, name: "Era Dumangcas", phone: "097565746" },
-            { id: 3, name: "Ren Indino", phone: "09723264465" }
-        ];
-
-        let serviceReports = [
-            {
-                id: 1001,
-                customerId: 1,
-                customerName: "James Omosay",
-                serviceType: "Repair",
-                appliance: "Refrigerator",
-                brandModel: "Samsung RT38",
-                problemDescription: "Not cooling properly, temperature fluctuates",
-                servicePerformed: "Cleaned condenser coils, replaced thermostat, recharged refrigerant",
-                partsUsed: "Thermostat, refrigerant",
-                laborHours: 2.5,
-                serviceDate: "2025-10-05",
-                createdDate: "2025-10-05",
-                status: "completed"
-            },
-            {
-                id: 1002,
-                customerId: 2,
-                customerName: "Era Dumangcas",
-                serviceType: "Maintenance",
-                appliance: "Air Conditioner",
-                brandModel: "Carrier 2.5HP",
-                problemDescription: "Regular maintenance service",
-                servicePerformed: "Cleaned filters, checked refrigerant levels, inspected electrical connections",
-                partsUsed: "None",
-                laborHours: 1.5,
-                serviceDate: "2025-10-06",
-                createdDate: "2025-10-06",
-                status: "in-progress"
-            },
-            {
-                id: 1003,
-                customerId: 3,
-                customerName: "Ren Indino",
-                serviceType: "Repair",
-                appliance: "Washing Machine",
-                brandModel: "LG Front Load",
-                problemDescription: "Leaking water during wash cycle",
-                servicePerformed: "",
-                partsUsed: "",
-                laborHours: 0,
-                serviceDate: "2025-10-07",
-                createdDate: "2025-10-07",
-                status: "pending"
-            }
-        ];
-
-        let transactions = [
-            {
-                id: 5001,
-                reportId: 1001,
-                customerName: "James Omosay",
-                serviceDate: "2025-10-05",
-                amount: 2500.00,
-                status: "completed"
-            },
-            {
-                id: 5002,
-                reportId: 1002,
-                customerName: "Era Dumangcas",
-                serviceDate: "2025-10-06",
-                amount: 1200.00,
-                status: "pending"
-            },
-            {
-                id: 5003,
-                reportId: 1003,
-                customerName: "Ren Indino",
-                serviceDate: "2025-10-07",
-                amount: 0.00,
-                status: "pending"
-            }
-        ];
-
-        // DOM Elements
-        const createReportBtn = document.getElementById('createReportBtn');
-        const createReportModal = document.getElementById('createReportModal');
-        const closeCreateModal = document.getElementById('closeCreateModal');
-        const closeCreateBtn = document.getElementById('closeCreateBtn');
-        const submitReportBtn = document.getElementById('submitReportBtn');
-        const reportDetailsModal = document.getElementById('reportDetailsModal');
-        const closeDetailsModal = document.getElementById('closeDetailsModal');
-        const customerSelect = document.getElementById('customerSelect');
-        const reportsTableBody = document.getElementById('reportsTableBody');
-        const transactionsTableBody = document.getElementById('transactionsTableBody');
-        const tabs = document.querySelectorAll('.tab');
-        const tabContents = document.querySelectorAll('.tab-content');
-        const statusFilter = document.getElementById('statusFilter');
-        const searchReports = document.getElementById('searchReports');
-        const printReportBtn = document.getElementById('printReportBtn');
-        const editReportBtn = document.getElementById('editReportBtn');
-
-        // Initialize the page
-        function initializeServiceReports() {
-            // Populate customer dropdown
-            populateCustomerSelect();
-            
-            // Render tables
-            renderReportsTable();
-            renderTransactionsTable();
-            
-            // Event listeners
-            setupEventListeners();
-            
-            // Set current date for service date field
-            document.getElementById('serviceDate').valueAsDate = new Date();
-        }
-
-        // Populate customer dropdown
-        function populateCustomerSelect() {
-            customerSelect.innerHTML = '<option value="">Select Customer</option>';
-            customers.forEach(customer => {
-                const option = document.createElement('option');
-                option.value = customer.id;
-                option.textContent = `${customer.name} (${customer.phone})`;
-                customerSelect.appendChild(option);
-            });
-        }
-
-        // Setup event listeners
-        function setupEventListeners() {
-            // Create report modal
-            createReportBtn.addEventListener('click', () => showModal(createReportModal));
-            closeCreateModal.addEventListener('click', () => hideModal(createReportModal));
-            closeCreateBtn.addEventListener('click', () => hideModal(createReportModal));
-            
-            // Report details modal
-            closeDetailsModal.addEventListener('click', () => hideModal(reportDetailsModal));
-            
-            // Submit report form
-            submitReportBtn.addEventListener('click', createNewReport);
-            
-            // Tab switching
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    const tabId = this.getAttribute('data-tab');
-                    switchTab(tabId);
-                });
-            });
-            
-            // Filter transactions by status
-            statusFilter.addEventListener('change', renderTransactionsTable);
-            
-            // Search reports
-            searchReports.addEventListener('input', filterReports);
-            
-            // Print buttons
-            printReportBtn.addEventListener('click', printReportDetails);
-            
-            // Edit report button
-            editReportBtn.addEventListener('click', editCurrentReport);
-        }
-
-        // Switch between tabs
-        function switchTab(tabId) {
-            // Update active tab
-            tabs.forEach(tab => {
-                if (tab.getAttribute('data-tab') === tabId) {
-                    tab.classList.add('active');
-                } else {
-                    tab.classList.remove('active');
-                }
-            });
-            
-            // Update active tab content
-            tabContents.forEach(content => {
-                if (content.id === `${tabId}Tab`) {
-                    content.classList.add('active');
-                } else {
-                    content.classList.remove('active');
-                }
-            });
-        }
-
-        // Render reports table
-        function renderReportsTable() {
-            reportsTableBody.innerHTML = '';
-            
-            if (serviceReports.length === 0) {
-                reportsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="6" style="text-align: center; padding: 20px;">
-                            No service reports found.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-            
-            serviceReports.forEach(report => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>#${report.id}</td>
-                    <td>${report.customerName}</td>
-                    <td>${report.serviceType}</td>
-                    <td>${formatDate(report.createdDate)}</td>
-                    <td><span class="badge ${getStatusBadgeClass(report.status)}">${getStatusText(report.status)}</span></td>
-                    <td>
-                        <div class="action-buttons">
-                            <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
-                            </a>
-                            <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">edit</i>
-                            </a>
-                          
-                        </div>
-                    </td>
-                `;
-                reportsTableBody.appendChild(row);
-            });
-        }
-
-        // Render transactions table
-        function renderTransactionsTable() {
-            transactionsTableBody.innerHTML = '';
-            
-            const statusFilterValue = statusFilter.value;
-            let filteredTransactions = transactions;
-            
-            if (statusFilterValue !== 'all') {
-                filteredTransactions = transactions.filter(transaction => 
-                    transaction.status === statusFilterValue
-                );
-            }
-            
-            if (filteredTransactions.length === 0) {
-                transactionsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="7" style="text-align: center; padding: 20px;">
-                            No transactions found.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-            
-            filteredTransactions.forEach(transaction => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>#${transaction.id}</td>
-                    <td>#${transaction.reportId}</td>
-                    <td>${transaction.customerName}</td>
-                    <td>${formatDate(transaction.serviceDate)}</td>
-                    <td>₱${transaction.amount.toFixed(2)}</td>
-                    <td><span class="badge ${getStatusBadgeClass(transaction.status)}">${getStatusText(transaction.status)}</span></td>
-                    <td>
-                    </td>
-                `;
-                transactionsTableBody.appendChild(row);
-            });
-        }
-
-        // Filter reports based on search input
-        function filterReports() {
-            const searchTerm = searchReports.value.toLowerCase();
-            const filteredReports = serviceReports.filter(report => {
-                const customerName = report.customerName.toLowerCase();
-                const serviceType = report.serviceType.toLowerCase();
-                const appliance = report.appliance.toLowerCase();
-                
-                return customerName.includes(searchTerm) || 
-                       serviceType.includes(searchTerm) || 
-                       appliance.includes(searchTerm);
-            });
-            
-            renderFilteredReports(filteredReports);
-        }
-
-        // Render filtered reports
-        function renderFilteredReports(filteredReports) {
-            reportsTableBody.innerHTML = '';
-            
-            if (filteredReports.length === 0) {
-                reportsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="6" style="text-align: center; padding: 20px;">
-                            No reports match your search.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-            
-            filteredReports.forEach(report => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>#${report.id}</td>
-                    <td>${report.customerName}</td>
-                    <td>${report.serviceType}</td>
-                    <td>${formatDate(report.createdDate)}</td>
-                    <td><span class="badge ${getStatusBadgeClass(report.status)}">${getStatusText(report.status)}</span></td>
-                    <td>
-                        <div class="action-buttons">
-                            <a href="#" class="btn-action btn-view" onclick="viewReportDetails(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">visibility</i>
-                            </a>
-                            <a href="#" class="btn-action btn-edit" onclick="editReport(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">edit</i>
-                            </a>
-                            ${report.status !== 'completed' ? `
-                            <a href="#" class="btn-action btn-complete" onclick="completeReport(${report.id})">
-                                <i class="material-icons" style="font-size: 1.2em;">check</i>
-                            </a>
-                            ` : ''}
-                        </div>
-                    </td>
-                `;
-                reportsTableBody.appendChild(row);
-            });
-        }
-
-        // Create new service report
-        function createNewReport() {
-            const customerId = parseInt(customerSelect.value);
-            const customer = customers.find(c => c.id === customerId);
-            
-            if (!customer) {
-                alert('Please select a customer');
-                return;
-            }
-            
-            const newReport = {
-                id: generateReportId(),
-                customerId: customerId,
-                customerName: customer.name,
-                serviceType: document.getElementById('serviceType').value,
-                appliance: document.getElementById('appliance').value,
-                brandModel: document.getElementById('brandModel').value,
-                problemDescription: document.getElementById('problemDescription').value,
-                servicePerformed: document.getElementById('servicePerformed').value,
-                partsUsed: document.getElementById('partsUsed').value,
-                laborHours: parseFloat(document.getElementById('laborHours').value) || 0,
-                serviceDate: document.getElementById('serviceDate').value,
-                createdDate: new Date().toISOString().split('T')[0],
-                status: document.getElementById('reportStatus').value
-            };
-            
-            // Add to reports array
-            serviceReports.push(newReport);
-            
-            // Create corresponding transaction
-            const newTransaction = {
-                id: generateTransactionId(),
-                reportId: newReport.id,
-                customerName: customer.name,
-                serviceDate: newReport.serviceDate,
-                amount: calculateAmount(newReport.laborHours),
-                status: newReport.status === 'completed' ? 'completed' : 'pending'
-            };
-            
-            transactions.push(newTransaction);
-            
-            // Update UI
-            renderReportsTable();
-            renderTransactionsTable();
-            
-            // Close modal and reset form
-            hideModal(createReportModal);
-            document.getElementById('createReportForm').reset();
-            document.getElementById('serviceDate').valueAsDate = new Date();
-            
-            alert('Service report created successfully!');
-        }
-
-        // View report details
-        function viewReportDetails(id) {
-            const report = serviceReports.find(r => r.id === id);
-            if (!report) return;
-            
-            // Populate modal with report details
-            document.getElementById('detailReportId').textContent = `#${report.id}`;
-            document.getElementById('detailReportStatus').innerHTML = `<span class="badge ${getStatusBadgeClass(report.status)}">${getStatusText(report.status)}</span>`;
-            document.getElementById('detailCustomer').textContent = report.customerName;
-            document.getElementById('detailServiceType').textContent = report.serviceType;
-            document.getElementById('detailAppliance').textContent = report.appliance;
-            document.getElementById('detailBrandModel').textContent = report.brandModel || 'N/A';
-            document.getElementById('detailProblem').textContent = report.problemDescription;
-            document.getElementById('detailServicePerformed').textContent = report.servicePerformed || 'N/A';
-            document.getElementById('detailPartsUsed').textContent = report.partsUsed || 'None';
-            document.getElementById('detailLaborHours').textContent = report.laborHours || '0';
-            document.getElementById('detailServiceDate').textContent = formatDate(report.serviceDate);
-            document.getElementById('detailCreatedDate').textContent = formatDate(report.createdDate);
-            
-            // Set print date
-            document.getElementById('printDate').textContent = new Date().toLocaleDateString();
-            
-            // Store the current report ID for editing
-            editReportBtn.setAttribute('data-report-id', id);
-            
-            showModal(reportDetailsModal);
-        }
-
-        // Edit report from table
-        function editReport(id) {
-            // In a real application, this would open an edit form
-            alert(`Edit functionality for report #${id} would open here`);
-        }
-
-        // Edit current report from details modal
-        function editCurrentReport() {
-            const reportId = editReportBtn.getAttribute('data-report-id');
-            if (reportId) {
-                // In a real application, this would open an edit form
-                alert(`Edit functionality for report #${reportId} would open here`);
-            }
-        }
-
-        // Complete report
-        function completeReport(id) {
-            const report = serviceReports.find(r => r.id === id);
-            if (!report) return;
-            
-            if (confirm(`Mark report #${id} as completed?`)) {
-                // Update report status
-                report.status = 'completed';
-                
-                // Update corresponding transaction
-                const transaction = transactions.find(t => t.reportId === id);
-                if (transaction) {
-                    transaction.status = 'completed';
-                }
-                
-                // update UI
-                renderReportsTable();
-                renderTransactionsTable();
-                
-                alert('Report marked as completed!');
-            }
-        }
-
-        // view transaction details
-        function viewTransactionDetails(id) {
-            const transaction = transactions.find(t => t.id === id);
-            if (!transaction) return;
-            
-            const report = serviceReports.find(r => r.id === transaction.reportId);
-            
-            let details = `Transaction #${transaction.id}\n`;
-            details += `Report: #${transaction.reportId}\n`;
-            details += `Customer: ${transaction.customerName}\n`;
-            details += `Service Date: ${formatDate(transaction.serviceDate)}\n`;
-            details += `Amount: ₱${transaction.amount.toFixed(2)}\n`;
-            details += `Status: ${getStatusText(transaction.status)}\n`;
-            
-            if (report) {
-                details += `\nService Details:\n`;
-                details += `Service Type: ${report.serviceType}\n`;
-                details += `Appliance: ${report.appliance}\n`;
-                details += `Problem: ${report.problemDescription}\n`;
-            }
-            
-            alert(details);
-        }
-
-        // Print report details - FIXED FUNCTION
-        function printReportDetails() {
-            // Show print header
-            const printHeader = document.querySelector('.print-header');
-            if (printHeader) {
-                printHeader.style.display = 'block';
-            }
-            
-            // Trigger print
-            window.print();
-            
-            // Hide print header after printing
-            setTimeout(() => {
-                if (printHeader) {
-                    printHeader.style.display = 'none';
-                }
-            }, 500);
-        }
-
-        // Helper functions
-        function showModal(modal) {
-            modal.classList.add('active');
-        }
-
-        function hideModal(modal) {
-            modal.classList.remove('active');
-        }
-
-        function formatDate(dateString) {
-            const options = { year: 'numeric', month: 'short', day: 'numeric' };
-            return new Date(dateString).toLocaleDateString(undefined, options);
-        }
-
-        function getStatusBadgeClass(status) {
-            switch(status) {
-                case 'completed': return 'bg-success';
-                case 'in-progress': return 'bg-info';
-                case 'pending': return 'bg-warning';
-                default: return 'bg-secondary';
-            }
-        }
-
-        function getStatusText(status) {
-            switch(status) {
-                case 'completed': return 'Completed';
-                case 'in-progress': return 'In Progress';
-                case 'pending': return 'Pending';
-                default: return status;
-            }
-        }
-
-        function generateReportId() {
-            return Math.max(...serviceReports.map(r => r.id), 1000) + 1;
-        }
-
-        function generateTransactionId() {
-            return Math.max(...transactions.map(t => t.id), 5000) + 1;
-        }
-
-        function calculateAmount(laborHours) {
-            const hourlyRate = 500;
-            return laborHours * hourlyRate;
-        }
     </script>
+    
+    <!-- Service report javascript -->
+    <script src="javascripts/script_for_report.js"></script>
+
+    <!-- Transactions javascript -->
+    <script src="javascripts/script_for_transaction.js"></script>
 </body>
 </html>

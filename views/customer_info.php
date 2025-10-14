@@ -304,6 +304,7 @@ $userSession = $auth->requireAuth('both');
                                     </div>
                                 </div>
                             </div>
+
                             <!-- Edit Customer Modal -->
                             <div class="modal fade" id="editCustomerModal">
                                 <div class="modal-dialog">
@@ -340,6 +341,7 @@ $userSession = $auth->requireAuth('both');
                                     </div>
                                 </div>
                             </div>
+                            
                         <!-- Delete Customer Modal -->
                         <div class="modal fade" id="deleteCustomerModal">
                             <div class="modal-dialog">

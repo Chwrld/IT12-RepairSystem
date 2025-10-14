@@ -89,37 +89,37 @@ $userSession = $auth->requireAuth('admin');
             include __DIR__ . '/../layout/navbar.php';
             ?>
 
+        
             <!-- Main Content -->
-          <!-- Main Content -->
-<div class="main-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">Manage Parts</h5>
-                    <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addPartModal">
-                        <i class="material-icons mr-2">&#xE147;</i> Add New Part
-                    </button>
-                </div>
-                <div class="card-body">
-                    <!-- Rest of your content remains the same -->
-                                <div class="table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Part Name</th>
-                                                <th>Description</th>
-                                                <th>Price</th>
-                                                <th>Stock</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="partsTableBody">
-                                            <!-- Add more static rows as needed -->
-                                        </tbody>
-                                    </table>
-                                </div>
+            <div class="main-content">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Manage Parts</h5>
+                                <button type="button" class="btn btn-success d-flex align-items-center" data-toggle="modal" data-target="#addPartModal">
+                                    <i class="material-icons mr-2">&#xE147;</i> Add New Part
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <!-- Rest of your content remains the same -->
+                                            <div class="table-responsive">
+                                                <table class="table table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ID</th>
+                                                            <th>Part Name</th>
+                                                            <th>Description</th>
+                                                            <th>Price</th>
+                                                            <th>Stock</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="partsTableBody">
+                                                        <!-- Add more static rows as needed -->
+                                                    </tbody>
+                                             </table>
+                                            </div>
                                 <div class="d-flex justify-content-between align-items-center p-3 border-top">
                                     <div class="text-muted">
                                         <span id="partsPaginationInfo">Showing 0 to 0 of 0 entries</span>
