@@ -1,7 +1,6 @@
 <?php
 
 require __DIR__ . '/../../backend/handlers/staffsHandler.php';
-require __DIR__ . '/../../backend/handlers/Database.php';
 
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
@@ -196,7 +195,7 @@ try {
             if ($result === false) {
                 sendResponse(false, null, 'Failed to delete staff', 500);
             }
-            sendResponse(true, null, 'Staff is deleted successfully');
+            sendResponse(true, null, $result['message'] ?: 'Staff archived successfully');
             break;
 
         case 'verifyCurrentPassword':

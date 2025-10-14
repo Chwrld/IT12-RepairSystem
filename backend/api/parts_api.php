@@ -1,7 +1,7 @@
 <?php 
 
-require __DIR__.'/../../backend/handlers/partsHandler.php';
 require __DIR__.'/../../backend/handlers/Database.php';
+require __DIR__.'/../../backend/handlers/partsHandler.php';
 
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
@@ -120,7 +120,7 @@ try{
             if($result === false) {
                 sendResponse(false, null, 'Failed to delete part', 500);
             }
-            sendResponse(true, null, 'Part is added successfully');
+            sendResponse(true, null, $result['message'] ?: 'Part archived successfully');
             break;
             
     }

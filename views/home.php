@@ -39,7 +39,7 @@ try {
     $totalAmount = $transactionHandler->getTotalAmount();
     $totalServices = $transactionHandler->getTotalServices();
     $totalTechnicians = $staffsHandler->getTotalTechnicians();
-    
+
     // Fetch weekly data
     $weeklyIncome = $transactionHandler->getWeeklyIncome();
     $weeklyServices = $transactionHandler->getWeeklyServices();
@@ -390,18 +390,31 @@ try {
             margin-bottom: 8px;
         }
 
-        .daily-trends,
-        .service-types {
-            padding: 10px 0;
+        .low-stock-container {
+            height: 100%;
+            overflow-y: auto;
         }
 
-        .trend-item,
-        .service-type-item {
-            padding: 12px;
-            border-radius: 8px;
-            background: #f8f9fa;
-            margin-bottom: 10px;
-            transition: all 0.2s ease;
+        .low-stock-container .table {
+            margin-bottom: 0;
+        }
+
+        .low-stock-container .badge {
+            font-size: 0.7rem;
+            padding: 0.3em 0.6em;
+        }
+
+        .text-danger {
+            color: #dc3545 !important;
+        }
+
+        .text-warning {
+            color: #ffc107 !important;
+        }
+
+        .low-stock-container .table td {
+            vertical-align: middle;
+            padding: 0.5rem;
         }
 
         .trend-item:hover,
@@ -716,11 +729,67 @@ try {
                         </div>
                     </div>
 
-                    <!-- Daily Service Trends -->
+                    <!-- Low Stock Alert -->
                     <div class="card-box div10">
-                        <div class="section-title">Daily Service Trends</div>
-                        <div class="chart-container small-chart">
-                            <canvas id="dailyTrendsChart"></canvas>
+                        <?php
+                        require_once __DIR__ . '/../backend/handlers/partsHandler.php';
+                        $partsHandler = new PartsHandler($conn);
+                        $lowStockParts = $partsHandler->getLowStockParts(5);
+                        $hasLowStock = !empty($lowStockParts);
+                        ?>
+                        <div class="section-title d-flex align-items-center justify-content-between">
+                            <span>Low Stock Alert</span>
+                            <?php if ($hasLowStock): ?>
+                                <span class="material-icons" style="color: #dc3545; font-size: 28px; animation: pulse 2s infinite;">warning</span>
+                            <?php endif; ?>
+                        </div>
+                        <style>
+                            @keyframes pulse {
+                                0% {
+                                    transform: scale(1);
+                                    opacity: 1;
+                                }
+
+                                50% {
+                                    transform: scale(1.1);
+                                    opacity: 0.8;
+                                }
+
+                                100% {
+                                    transform: scale(1);
+                                    opacity: 1;
+                                }
+                            }
+                        </style>
+                        <div class="low-stock-container">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" width="80%">Part Info</th>
+                                        <th scope="col" width="10%">Stock</th>
+                                        <th scope="col" width="10%">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                    if (!empty($lowStockParts)) {
+                                        foreach ($lowStockParts as $row) {
+                                            $stock = $row['quantity_stock'];
+                                            $statusClass = $stock == 0 ? 'text-danger' : ($stock <= 2 ? 'text-warning' : 'text-warning');
+                                            $statusText = $stock == 0 ? 'Out of Stock' : ($stock <= 2 ? 'Critical' : 'Low');
+
+                                            echo "<tr>";
+                                            echo "<td style='font-size: 0.9rem; font-weight: 500;'>" . htmlspecialchars($row['part_no']) . " - " . htmlspecialchars($row['description']) . "</td>";
+                                            echo "<td style='font-size: 0.9rem; font-weight: 500;'>" . $stock . "</td>";
+                                            echo "<td><span class='badge " . $statusClass . "' style='font-size: 0.85rem;'>" . $statusText . "</span></td>";
+                                            echo "</tr>";
+                                        }
+                                    } else {
+                                        echo "<tr><td colspan='3' class='text-center text-muted'>No low stock items</td></tr>";
+                                    }
+                                    ?>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
@@ -873,7 +942,7 @@ try {
         const ctxService = document.getElementById('serviceChart');
         const serviceStatusData = <?php echo json_encode(array_values($serviceStatusBreakdown)); ?>;
         const totalServices = serviceStatusData.reduce((a, b) => a + b, 0);
-        
+
         new Chart(ctxService, {
             type: 'doughnut',
             data: {
@@ -914,7 +983,7 @@ try {
                     const ctx = chart.ctx;
                     const centerX = chart.width / 2;
                     const centerY = chart.height / 2;
-                    
+
                     ctx.save();
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
@@ -929,64 +998,8 @@ try {
             }]
         });
 
-        // Daily Service Trends Line Chart
-        const ctxDailyTrends = document.getElementById('dailyTrendsChart');
-        new Chart(ctxDailyTrends, {
-            type: 'line',
-            data: {
-                labels: <?php echo json_encode($dailyTrends['labels']); ?>,
-                datasets: [{
-                    label: 'Daily Services',
-                    data: <?php echo json_encode($dailyTrends['data']); ?>,
-                    borderColor: '#17a2b8',
-                    backgroundColor: 'rgba(23, 162, 184, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            display: true,
-                            drawBorder: false
-                        },
-                        ticks: {
-                            maxTicksLimit: 5,
-                            font: {
-                                size: 10
-                            }
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            font: {
-                                size: 10
-                            }
-                        }
-                    }
-                },
-                layout: {
-                    padding: {
-                        top: 10,
-                        right: 10,
-                        bottom: 10,
-                        left: 10
-                    }
-                }
-            }
-        });
+        // Low Stock Alert functionality can be added here if needed
+        // For example, auto-refresh or sorting functionality
 
         // Service Types Chart
         console.log('Service Type Data:', <?php echo json_encode($serviceTypeBreakdown); ?>);

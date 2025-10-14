@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auditLogger.php';
 
 class CustomerHandler
 {
@@ -143,28 +144,136 @@ class CustomerHandler
         $stmt->bind_param("ssss", $first_name, $last_name, $address, $phone_no);
 
         if ($stmt->execute()) {
-            return $stmt->insert_id;
+            $customer_id = $stmt->insert_id;
+            
+            // Log the activity
+            try {
+                $new_values = [
+                    'customer_id' => $customer_id,
+                    'first_name' => $first_name,
+                    'last_name' => $last_name,
+                    'address' => $address,
+                    'phone_no' => $phone_no
+                ];
+                AuditLogger::logCreate($this->table_name, $customer_id, $new_values);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+            
+            return $customer_id;
         }
         return false;
     }
 
     public function updateCustomer($id, $first_name, $last_name, $address, $phone_no)
     {
+        // Get old values for audit log
+        $old_customer = $this->getCustomerById($id);
+        
         $query = "UPDATE " . $this->table_name . " 
                   SET first_name = ?, last_name = ?, address = ?, phone_no = ?
                   WHERE customer_id = ?";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("ssssi", $first_name, $last_name, $address, $phone_no, $id);
-        return $stmt->execute();
+        
+        if ($stmt->execute()) {
+            // Log the activity
+            $old_values = [
+                'customer_id' => $old_customer['customer_id'],
+                'first_name' => $old_customer['first_name'],
+                'last_name' => $old_customer['last_name'],
+                'address' => $old_customer['address'],
+                'phone_no' => $old_customer['phone_no']
+            ];
+            
+            $new_values = [
+                'customer_id' => $id,
+                'first_name' => $first_name,
+                'last_name' => $last_name,
+                'address' => $address,
+                'phone_no' => $phone_no
+            ];
+            
+            try {
+                AuditLogger::logUpdate($this->table_name, $id, $old_values, $new_values);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+            return true;
+        }
+        return false;
     }
 
     public function deleteCustomer($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE customer_id = ?";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bind_param("i", $id);
-        return $stmt->execute();
+        // Get customer data before deletion for archive
+        $customer_data = $this->getCustomerById($id);
+        
+        // Start transaction to ensure data consistency
+        $this->conn->begin_transaction();
+        
+        try {
+            // First, get all appliances for this customer to archive them
+            $appliances_query = "SELECT * FROM appliances WHERE customer_id = ?";
+            $appliances_stmt = $this->conn->prepare($appliances_query);
+            $appliances_stmt->bind_param("i", $id);
+            $appliances_stmt->execute();
+            $appliances_result = $appliances_stmt->get_result();
+            
+            $appliances = [];
+            while ($row = $appliances_result->fetch_assoc()) {
+                $appliances[] = $row;
+            }
+            
+            // Delete all appliances for this customer
+            $delete_appliances_query = "DELETE FROM appliances WHERE customer_id = ?";
+            $delete_appliances_stmt = $this->conn->prepare($delete_appliances_query);
+            $delete_appliances_stmt->bind_param("i", $id);
+            $delete_appliances_stmt->execute();
+            
+            // Now delete the customer
+            $delete_customer_query = "DELETE FROM " . $this->table_name . " WHERE customer_id = ?";
+            $delete_customer_stmt = $this->conn->prepare($delete_customer_query);
+            $delete_customer_stmt->bind_param("i", $id);
+            $delete_customer_stmt->execute();
+            
+            // Commit the transaction
+            $this->conn->commit();
+            
+            // Log the customer deletion activity
+            try {
+                AuditLogger::logDelete($this->table_name, $id, $customer_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+            
+            // Archive the customer record
+            try {
+                require_once __DIR__ . '/archiveHandler.php';
+                $archiveHandler = new ArchiveHandler($this->conn);
+                $archiveHandler->archiveRecord($this->table_name, $id, $customer_data, $_SESSION['user_id'] ?? null, 'Customer and all appliances deleted');
+            } catch (Exception $e) {
+                error_log('Archive logging error: ' . $e->getMessage());
+            }
+            
+            // Archive each appliance record
+            try {
+                foreach ($appliances as $appliance) {
+                    $archiveHandler->archiveRecord('appliances', $appliance['appliance_id'], $appliance, $_SESSION['user_id'] ?? null, 'Appliance deleted with customer');
+                }
+            } catch (Exception $e) {
+                error_log('Appliance archive logging error: ' . $e->getMessage());
+            }
+            
+            return true;
+            
+        } catch (Exception $e) {
+            // Rollback the transaction on error
+            $this->conn->rollback();
+            error_log('Error deleting customer: ' . $e->getMessage());
+            return false;
+        }
     }
 }
 ?>

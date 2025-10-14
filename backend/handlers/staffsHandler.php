@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auditLogger.php';
 
 class StaffsHandler
 {
@@ -226,7 +227,17 @@ class StaffsHandler
         $stmt->bind_param('ssssss', $fullname, $username, $email, $hashedpassword, $role, $status);
 
         if ($stmt->execute()) {
-            return $this->formatResponse(true, ['id' => $stmt->insert_id], 'Staff added successfully');
+            $staff_id = $stmt->insert_id;
+            
+            // Log the activity
+            try {
+                $new_data = $this->getStaffsById($staff_id);
+                AuditLogger::logCreate($this->table_name, $staff_id, $new_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+            
+            return $this->formatResponse(true, ['id' => $staff_id], 'Staff added successfully');
         }
 
         return $this->formatResponse(false, null, 'Failed to add staff');
@@ -235,6 +246,9 @@ class StaffsHandler
     public function updateStaffs($id, $fullname, $username, $email, $password, $role, $status)
     {
         try {
+            // Get old data before update for audit logging
+            $old_data = $this->getStaffsById($id);
+            
             //check if new username conflicts with others
             $checkQuery = "SELECT staff_id FROM " . $this->table_name . " WHERE username = ? AND staff_id != ?";
             $checkStmt = $this->conn->prepare($checkQuery);
@@ -261,6 +275,14 @@ class StaffsHandler
             }
 
             if ($stmt->execute()) {
+                // Log the activity
+                try {
+                    $new_data = $this->getStaffsById($id);
+                    AuditLogger::logUpdate($this->table_name, $id, $old_data, $new_data);
+                } catch (Exception $e) {
+                    error_log('Audit logging error: ' . $e->getMessage());
+                }
+                
                 return $this->formatResponse(true, null, 'Staff updated successfully');
             } else {
                 return $this->formatResponse(false, null, 'Failed to update staff');
@@ -308,10 +330,54 @@ class StaffsHandler
 
     public function deleteStaffs($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE staff_id = ?";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('i', $id);
-        return $stmt->execute();
+        try {
+            // Get staff data before deletion for archiving
+            $staff_data = $this->getStaffsById($id);
+            
+            if (!$staff_data) {
+                return $this->formatResponse(false, null, 'Staff not found');
+            }
+
+            // Start transaction
+            $this->conn->begin_transaction();
+
+            // Delete the staff
+            $query = "DELETE FROM " . $this->table_name . " WHERE staff_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $id);
+            
+            if (!$stmt->execute()) {
+                $this->conn->rollback();
+                return $this->formatResponse(false, null, 'Failed to delete staff');
+            }
+
+            // Commit the transaction
+            $this->conn->commit();
+
+            // Log the activity
+            try {
+                AuditLogger::logDelete($this->table_name, $id, $staff_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            // Archive the record
+            try {
+                require_once __DIR__ . '/archiveHandler.php';
+                $archiveHandler = new ArchiveHandler($this->conn);
+                $archiveHandler->archiveRecord($this->table_name, $id, $staff_data, $_SESSION['user_id'] ?? null, 'Staff deleted');
+            } catch (Exception $e) {
+                error_log('Archive logging error: ' . $e->getMessage());
+            }
+
+            return $this->formatResponse(true, null, 'Staff archived successfully');
+
+        } catch (Exception $e) {
+            if ($this->conn->in_transaction) {
+                $this->conn->rollback();
+            }
+            return $this->formatResponse(false, null, 'Failed to archive staff: ' . $e->getMessage());
+        }
     }
 
     //used as in service report page as a feature

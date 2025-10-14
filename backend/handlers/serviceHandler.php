@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auditLogger.php';
 
 class Service_report {
     public function __construct(
@@ -262,6 +263,14 @@ class ServiceHandler {
             error_log("Service partss created");
 
             $this->conn->commit();
+
+            // Log the activity
+            try {
+                $service_report_data = $this->getServiceReportById($reportId);
+                AuditLogger::logCreate($this->servicereport_table, $reportId, $service_report_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
 
             return $this->formatResponse(true, $reportId, 'Service report created successfully');
                                                                             
@@ -527,6 +536,8 @@ class ServiceHandler {
 
     public function updateReport($id, Service_report $report) {
         try {
+            // Get old data before update for audit logging
+            $old_data = $this->getServiceReportById($id);
 
             $stmt = $this->conn->prepare("
                 UPDATE {$this->servicereport_table}
@@ -563,6 +574,15 @@ class ServiceHandler {
             if(!$stmt->execute()) {
                     return $this->formatResponse(false, null, $stmt->error);
             }
+
+            // Log the activity
+            try {
+                $new_data = $this->getServiceReportById($id);
+                AuditLogger::logUpdate($this->servicereport_table, $id, $old_data, $new_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
             return $this->formatResponse(true, null, 'Report updated successfully');
 
         } catch(Exception $e) {
@@ -697,21 +717,83 @@ class ServiceHandler {
         $this->conn->begin_transaction();
 
         try {
-            //delete parts used first
-            $stmt =$this->conn->prepare("
+            // Get all data before deletion for archiving
+            $service_report = $this->getServiceReportById($id);
+            $service_details = $this->getServiceDetailsByReportId($id);
+            $parts_used = $this->getPartsUsedByReportId($id);
+            $transactions = $this->getTransactionsByReportId($id);
+
+            // Archive parts used first
+            foreach ($parts_used as $part) {
+                try {
+                    require_once __DIR__ . '/archiveHandler.php';
+                    $archiveHandler = new ArchiveHandler($this->conn);
+                    $archiveHandler->archiveRecord($this->partsused_table, $part['part_used_id'], $part, $_SESSION['user_id'] ?? null, 'Part deleted with service report');
+                } catch (Exception $e) {
+                    error_log('Archive logging error for parts_used: ' . $e->getMessage());
+                }
+            }
+
+            // Delete parts used
+            $stmt = $this->conn->prepare("
                 DELETE FROM {$this->partsused_table} WHERE report_id = ?
             ");
             $stmt->bind_param("i", $id);
             $stmt->execute();
 
-            //delete service details
+            // Archive service details
+            foreach ($service_details as $detail) {
+                try {
+                    require_once __DIR__ . '/archiveHandler.php';
+                    $archiveHandler = new ArchiveHandler($this->conn);
+                    $archiveHandler->archiveRecord($this->servicedetail_table, $detail['detail_id'], $detail, $_SESSION['user_id'] ?? null, 'Service detail deleted with service report');
+                } catch (Exception $e) {
+                    error_log('Archive logging error for service_details: ' . $e->getMessage());
+                }
+            }
+
+            // Delete service details
             $stmt = $this->conn->prepare("
                 DELETE FROM {$this->servicedetail_table} WHERE report_id = ?
             ");
             $stmt->bind_param("i", $id);
             $stmt->execute();
 
-            //delete service report 
+            // Archive transactions
+            foreach ($transactions as $transaction) {
+                try {
+                    require_once __DIR__ . '/archiveHandler.php';
+                    $archiveHandler = new ArchiveHandler($this->conn);
+                    $archiveHandler->archiveRecord('transactions', $transaction['transaction_id'], $transaction, $_SESSION['user_id'] ?? null, 'Transaction deleted with service report');
+                } catch (Exception $e) {
+                    error_log('Archive logging error for transactions: ' . $e->getMessage());
+                }
+            }
+
+            // Delete transactions
+            $stmt = $this->conn->prepare("
+                DELETE FROM transactions WHERE report_id = ?
+            ");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+
+            // Archive service report
+            try {
+                require_once __DIR__ . '/archiveHandler.php';
+                $archiveHandler = new ArchiveHandler($this->conn);
+                $archiveHandler->archiveRecord($this->servicereport_table, $id, $service_report, $_SESSION['user_id'] ?? null, 'Service report deleted');
+            } catch (Exception $e) {
+                error_log('Archive logging error for service_reports: ' . $e->getMessage());
+            }
+
+            // Log the activity
+            try {
+                AuditLogger::logDelete($this->servicereport_table, $id, $service_report);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            // Delete service report 
             $stmt = $this->conn->prepare("
                 DELETE FROM {$this->servicereport_table} WHERE report_id = ?
             ");
@@ -719,12 +801,57 @@ class ServiceHandler {
             $stmt->execute();
 
             $this->conn->commit();
-            return $this->formatResponse(true, null, 'Service Report deleted successfully');
+            return $this->formatResponse(true, null, 'Service Report archived successfully');
 
         } catch(Exception $e) {
             $this->conn->rollback();
-            return $this->formatResponse(false, null, 'Failed to delete service report: ' . $e->getMessage());
+            return $this->formatResponse(false, null, 'Failed to archive service report: ' . $e->getMessage());
         }
+    }
+
+    // Helper methods for archiving
+    private function getServiceReportById($id) {
+        $stmt = $this->conn->prepare("SELECT * FROM {$this->servicereport_table} WHERE report_id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->fetch_assoc();
+    }
+
+    private function getServiceDetailsByReportId($reportId) {
+        $stmt = $this->conn->prepare("SELECT * FROM {$this->servicedetail_table} WHERE report_id = ?");
+        $stmt->bind_param("i", $reportId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $details = [];
+        while ($row = $result->fetch_assoc()) {
+            $details[] = $row;
+        }
+        return $details;
+    }
+
+    private function getPartsUsedByReportId($reportId) {
+        $stmt = $this->conn->prepare("SELECT * FROM {$this->partsused_table} WHERE report_id = ?");
+        $stmt->bind_param("i", $reportId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $parts = [];
+        while ($row = $result->fetch_assoc()) {
+            $parts[] = $row;
+        }
+        return $parts;
+    }
+
+    private function getTransactionsByReportId($reportId) {
+        $stmt = $this->conn->prepare("SELECT * FROM transactions WHERE report_id = ?");
+        $stmt->bind_param("i", $reportId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $transactions = [];
+        while ($row = $result->fetch_assoc()) {
+            $transactions[] = $row;
+        }
+        return $transactions;
     }
 
     // Staff Dashboard Methods

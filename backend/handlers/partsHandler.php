@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auditLogger.php';
 
 class PartsHandler
 {
@@ -50,7 +51,7 @@ class PartsHandler
             if (!empty($search)) {
                 $where = " WHERE part_no LIKE ? OR description LIKE ?";
                 $like = "%{$search}%";
-                $params = [ $like, $like ];
+                $params = [$like, $like];
                 $types = 'ss';
             }
 
@@ -70,7 +71,7 @@ class PartsHandler
             if (!empty($search)) {
                 $stmt = $this->conn->prepare($dataSql);
                 $types2 = $types . 'ii';
-                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $params2 = array_merge($params, [$itemsPerPage, $offset]);
                 $stmt->bind_param($types2, ...$params2);
             } else {
                 $stmt = $this->conn->prepare($dataSql);
@@ -100,14 +101,15 @@ class PartsHandler
         }
     }
 
-    public function getLowStockParts($limit = 5) {
+    public function getLowStockParts($limit = 5)
+    {
         try {
             $query = "SELECT part_no, description, quantity_stock, price 
                      FROM " . $this->table_name . " 
-                     WHERE quantity_stock <= 10 
+                     WHERE quantity_stock <= 5 
                      ORDER BY quantity_stock ASC 
                      LIMIT ?";
-            
+
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param('i', $limit);
             $stmt->execute();
@@ -147,20 +149,45 @@ class PartsHandler
         $stmt->bind_param('ssdi', $parts_no, $description, $price, $quantity_stock);
 
         if ($stmt->execute()) {
-            return $stmt->insert_id;
+            $part_id = $stmt->insert_id;
+
+            // Log the activity
+            try {
+                $new_data = $this->getPartById($part_id);
+                AuditLogger::logCreate($this->table_name, $part_id, $new_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            return $part_id;
         }
         return false;
     }
 
     public function updateParts($id, $parts_no, $description, $price, $quantity_stock)
     {
+        // Get old data before update for audit logging
+        $old_data = $this->getPartById($id);
+
         $query = "UPDATE " . $this->table_name . " 
                   SET part_no = ?, description = ?, price = ?, quantity_stock = ? 
                   WHERE part_id = ?";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssdii', $parts_no, $description, $price, $quantity_stock, $id);
-        return $stmt->execute();
+
+        if ($stmt->execute()) {
+            // Log the activity
+            try {
+                $new_data = $this->getPartById($id);
+                AuditLogger::logUpdate($this->table_name, $id, $old_data, $new_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            return true;
+        }
+        return false;
     }
 
     public function deductQuantity($partId, $quantity)
@@ -217,10 +244,62 @@ class PartsHandler
 
     public function deleteParts($id)
     {
-        $query = "DELETE FROM " . $this->table_name . " WHERE part_id = ?";
+        try {
+            // Get part data before deletion for archiving
+            $part_data = $this->getPartById($id);
+
+            if (!$part_data) {
+                return $this->formatResponse(false, null, 'Part not found');
+            }
+
+            // Start transaction
+            $this->conn->begin_transaction();
+
+            // Delete the part
+            $query = "DELETE FROM " . $this->table_name . " WHERE part_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bind_param('i', $id);
+
+            if (!$stmt->execute()) {
+                $this->conn->rollback();
+                return $this->formatResponse(false, null, 'Failed to delete part');
+            }
+
+            // Commit the transaction
+            $this->conn->commit();
+
+            // Log the activity
+            try {
+                AuditLogger::logDelete($this->table_name, $id, $part_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            // Archive the record
+            try {
+                require_once __DIR__ . '/archiveHandler.php';
+                $archiveHandler = new ArchiveHandler($this->conn);
+                $archiveHandler->archiveRecord($this->table_name, $id, $part_data, $_SESSION['user_id'] ?? null, 'Part deleted');
+            } catch (Exception $e) {
+                error_log('Archive logging error: ' . $e->getMessage());
+            }
+
+            return $this->formatResponse(true, null, 'Part archived successfully');
+        } catch (Exception $e) {
+            if ($this->conn->in_transaction) {
+                $this->conn->rollback();
+            }
+            return $this->formatResponse(false, null, 'Failed to archive part: ' . $e->getMessage());
+        }
+    }
+
+    private function getPartById($id)
+    {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE part_id = ?";
         $stmt = $this->conn->prepare($query);
-        $stmt->bind_param('i', $id);
-        return $stmt->execute();
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->fetch_assoc();
     }
 }
-?>

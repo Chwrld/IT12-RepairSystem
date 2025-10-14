@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auditLogger.php';
 
 class servicePriceHandler {
     private $conn;
@@ -153,7 +154,17 @@ class servicePriceHandler {
             $stmt->bind_param("sd", $service_name, $service_price);
 
             if($stmt->execute()) {
-                return $this->formatResponse(true, ['id' => $stmt->insert_id], 'Service price added successfully');
+                $service_id = $stmt->insert_id;
+                
+                // Log the activity
+                try {
+                    $new_data = $this->getServicePriceById($service_id);
+                    AuditLogger::logCreate($this->table_name, $service_id, $new_data);
+                } catch (Exception $e) {
+                    error_log('Audit logging error: ' . $e->getMessage());
+                }
+                
+                return $this->formatResponse(true, ['id' => $service_id], 'Service price added successfully');
             } else {
                 return $this->formatResponse(false, null, 'Failed to add service price');
             }
@@ -165,11 +176,22 @@ class servicePriceHandler {
 
     public function updateServicePrice($service_id, $service_price) {
         try {
+            // Get old data before update for audit logging
+            $old_data = $this->getServicePriceById($service_id);
+            
             $query = "UPDATE " . $this->table_name . " SET service_price = ? WHERE service_id = ?";
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param("di", $service_price, $service_id);
 
             if($stmt->execute()) {
+                // Log the activity
+                try {
+                    $new_data = $this->getServicePriceById($service_id);
+                    AuditLogger::logUpdate($this->table_name, $service_id, $old_data, $new_data);
+                } catch (Exception $e) {
+                    error_log('Audit logging error: ' . $e->getMessage());
+                }
+                
                 return $this->formatResponse(true, null, 'Service price updated successfully');
             } else {
                 return $this->formatResponse(false, null, 'Failed to update service price');
@@ -182,19 +204,54 @@ class servicePriceHandler {
 
     public function deleteServicePrice($service_id) {
         try {
+            // Get service data before deletion for archiving
+            $service_data = $this->getServicePriceById($service_id);
+            
+            if (!$service_data) {
+                return $this->formatResponse(false, null, 'Service price not found');
+            }
+
+            // Start transaction
+            $this->conn->begin_transaction();
+
+            // Delete the service price
             $query = "DELETE FROM " . $this->table_name . " WHERE service_id = ?";
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param("i", $service_id);
 
-            if($stmt->execute()) {
-                return $this->formatResponse(true, null, 'Service price deleted successfully');
-            } else {
+            if(!$stmt->execute()) {
+                $this->conn->rollback();
                 return $this->formatResponse(false, null, 'Failed to delete service price');
             }
 
+            // Commit the transaction
+            $this->conn->commit();
+
+            // Log the activity
+            try {
+                AuditLogger::logDelete($this->table_name, $service_id, $service_data);
+            } catch (Exception $e) {
+                error_log('Audit logging error: ' . $e->getMessage());
+            }
+
+            // Archive the record
+            try {
+                require_once __DIR__ . '/archiveHandler.php';
+                $archiveHandler = new ArchiveHandler($this->conn);
+                $archiveHandler->archiveRecord($this->table_name, $service_id, $service_data, $_SESSION['user_id'] ?? null, 'Service price deleted');
+            } catch (Exception $e) {
+                error_log('Archive logging error: ' . $e->getMessage());
+            }
+
+            return $this->formatResponse(true, null, 'Service price archived successfully');
+
         } catch (Exception $e) {
-            return $this->formatResponse(false, null, $e->getMessage());
+            if ($this->conn->in_transaction) {
+                $this->conn->rollback();
+            }
+            return $this->formatResponse(false, null, 'Failed to archive service price: ' . $e->getMessage());
         }
     }
+
 }
 ?>
