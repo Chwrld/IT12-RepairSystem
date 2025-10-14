@@ -5,26 +5,25 @@ require __DIR__ . '/../backend/handlers/authHandler.php';
 require_once __DIR__ . '/../backend/handlers/Database.php';
 require_once __DIR__ . '/../backend/handlers/serviceHandler.php';
 require_once __DIR__ . '/../backend/handlers/transactionHandler.php';
-require_once __DIR__ . '/../backend/handlers/partsHandler.php';
 
 $auth = new AuthHandler();
-$userSession = $auth->requireAuth('staff'); // Initialize database connection
+$userSession = $auth->requireAuth('staff'); 
+
+// Initialize database connection
 $database = new Database();
 $conn = $database->getConnection();
 
 // Initialize handlers
 $serviceHandler = new ServiceHandler($conn);
 $transactionHandler = new TransactionHandler($conn);
-$partsHandler = new PartsHandler($conn);
 
 // Get current staff member's username
 $currentStaff = $_SESSION['username'] ?? '';
 
 // Fetch real data for cards
+$assignedReports = $serviceHandler->getAssignedReportsForStaff($currentStaff);
 $pendingOrders = $serviceHandler->getPendingOrdersForStaff($currentStaff);
 $completedServices = $serviceHandler->getCompletedServicesForStaff($currentStaff);
-$lowStockItems = $partsHandler->getLowStockParts();
-$lowStockCount = count($lowStockItems);
 
 // Fetch data for charts
 $dailyTrends = $transactionHandler->getDailyServiceTrendsForStaff($currentStaff, 7);
@@ -33,7 +32,6 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,27 +59,27 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             --text-light: #666;
             --border: #e2e8f0;
         }
-
+        
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Poppins', sans-serif;
         }
-
+        
         body {
             background-color: var(--light-bg);
             color: var(--text);
             line-height: 1.6;
             font-weight: 400;
         }
-
+        
         .wrapper {
             display: flex;
         }
 
-
-
+       
+        
         /* Main Content */
         #content {
             width: calc(100% - 250px);
@@ -96,26 +94,26 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             width: 100%;
             margin-left: 0;
         }
-
+        
         .user-info {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-
+        
         .user-info img {
             width: 40px;
             height: 40px;
             border-radius: 50%;
             border: 2px solid white;
         }
-
+        
         .content-area {
             padding: 20px;
             flex: 1;
             overflow-y: auto;
         }
-
+        
         .page-title {
             color: var(--primary);
             margin-bottom: 20px;
@@ -125,13 +123,13 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             justify-content: space-between;
             align-items: center;
         }
-
+        
         .card-box {
             background: #fff;
             border-radius: 5px;
             padding: 15px;
             height: 100%;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             margin-bottom: 15px;
         }
 
@@ -179,7 +177,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             justify-content: center;
             width: 100%;
         }
-
+            
         /* stats cards */
         .stats-container {
             display: grid;
@@ -187,23 +185,23 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             gap: 24px;
             margin-bottom: 32px;
         }
-
+        
         .stat-card {
             display: flex;
             align-items: center;
         }
-
+        
         /* features section */
         .features-section {
             margin-bottom: 24px;
         }
-
+        
         .features-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 20px;
         }
-
+        
         .feature-card {
             padding: 20px;
             border-radius: 14px;
@@ -211,21 +209,21 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             transition: all 0.3s ease;
         }
-
-
-
-
+    
+        
+       
+        
         /* Recent Activity */
         .activity-section {
             margin-bottom: 24px;
         }
-
+        
         table {
             font-size: 14px;
             width: 100%;
             border-collapse: collapse;
         }
-
+        
         .table th {
             background: #f8f9fa;
             padding: 12px 15px;
@@ -233,16 +231,16 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             font-weight: 600;
             border-bottom: 1px solid var(--border);
         }
-
+        
         .table td {
             padding: 12px 15px;
             border-bottom: 1px solid var(--border);
         }
-
+        
         .table tr:hover {
-            background-color: rgba(0, 0, 0, 0.02);
+            background-color: rgba(0,0,0,0.02);
         }
-
+        
         .badge {
             display: inline-block;
             padding: 4px 8px;
@@ -250,173 +248,173 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             font-size: 12px;
             font-weight: 500;
         }
-
+        
         .bg-success {
             background-color: var(--success);
             color: white;
         }
-
+        
         .bg-warning {
             background-color: var(--warning);
             color: white;
         }
+        
+       /* Charts Section - Updated Design */
+    .charts-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    
+    .chart-card {
+        padding: 24px;
+        border-radius: 15px;
+        background: var(--card-bg);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        
+    }
 
-        /* Charts Section - Updated Design */
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--secondary);
+    }
+    
+    .chart-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .chart-action-btn {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+    
+    .chart-action-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: var(--text);
+    }
+    
+    .chart-wrapper {
+        position: relative;
+        height: 400px;
+    }
+    
+    /* Fix chart height issues */
+    .chart-card canvas {
+        max-height: 400px !important;
+        height: 400px !important;
+    }
+    
+    .chart-card div[style*="height: 400px"] {
+        height: 400px !important;
+        max-height: 400px !important;
+        overflow: hidden;
+    }
+    
+    /* Chart-specific styles */
+    #serviceReportChart {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.03) 0%, rgba(40, 167, 69, 0.08) 100%);
+        border-radius: 12px;
+        padding: 15px;
+    }
+    
+    #workOrderChart {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.03) 0%, rgba(255, 193, 7, 0.08) 100%);
+        border-radius: 12px;
+        padding: 15px;
+    }
+    
+    /* Chart legends */
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+    }
+    
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
         .charts-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-            margin-bottom: 24px;
+            grid-template-columns: 1fr;
         }
-
+        
+        .chart-wrapper {
+            height: 250px;
+        }
+    }
+    
+    @media (max-width: 768px) {
         .chart-card {
-            padding: 24px;
-            border-radius: 15px;
-            background: var(--card-bg);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-
+            padding: 18px;
         }
-
-
+        
+        .chart-wrapper {
+            height: 220px;
+        }
+        
         .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .chart-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--secondary);
-        }
-
-        .chart-actions {
-            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
             gap: 10px;
         }
-
-        .chart-action-btn {
-            background: none;
-            border: none;
-            color: var(--text-light);
-            cursor: pointer;
-            padding: 5px;
-            border-radius: 4px;
-            transition: all 0.2s ease;
+        
+        .chart-actions {
+            align-self: flex-end;
         }
 
-        .chart-action-btn:hover {
-            background: rgba(0, 0, 0, 0.05);
-            color: var(--text);
+        /* Mobile responsive adjustments */
+        #sidebar {
+            margin-left: -250px;
+            position: fixed;
+            min-height: 100vh;
+            z-index: 999;
         }
-
-        .chart-wrapper {
-            position: relative;
-            height: 400px;
+        
+        #sidebar.active {
+            margin-left: 0;
         }
-
-        /* Fix chart height issues */
-        .chart-card canvas {
-            max-height: 400px !important;
-            height: 400px !important;
+        
+        #sidebar.show-nav {
+            margin-left: 0;
         }
+        
+        
 
-        .chart-card div[style*="height: 400px"] {
-            height: 400px !important;
-            max-height: 400px !important;
-            overflow: hidden;
+        #content {
+            width: 100%;
+            margin-left: 0;
         }
-
-        /* Chart-specific styles */
-        #serviceReportChart {
-            background: linear-gradient(135deg, rgba(40, 167, 69, 0.03) 0%, rgba(40, 167, 69, 0.08) 100%);
-            border-radius: 12px;
-            padding: 15px;
-        }
-
-        #workOrderChart {
-            background: linear-gradient(135deg, rgba(255, 193, 7, 0.03) 0%, rgba(255, 193, 7, 0.08) 100%);
-            border-radius: 12px;
-            padding: 15px;
-        }
-
-        /* Chart legends */
-        .chart-legend {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-        }
-
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 1024px) {
-            .charts-container {
-                grid-template-columns: 1fr;
-            }
-
-            .chart-wrapper {
-                height: 250px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .chart-card {
-                padding: 18px;
-            }
-
-            .chart-wrapper {
-                height: 220px;
-            }
-
-            .chart-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .chart-actions {
-                align-self: flex-end;
-            }
-
-            /* Mobile responsive adjustments */
-            #sidebar {
-                margin-left: -250px;
-                position: fixed;
-                min-height: 100vh;
-                z-index: 999;
-            }
-
-            #sidebar.active {
-                margin-left: 0;
-            }
-
-            #sidebar.show-nav {
-                margin-left: 0;
-            }
-
-
-
-            #content {
-                width: 100%;
-                margin-left: 0;
-            }
-        }
+    }
 
         /* Mobile menu button */
         .menu-toggle {
@@ -427,32 +425,32 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             font-size: 1.5rem;
             cursor: pointer;
         }
-
+        
         /* Responsive */
         @media (max-width: 1024px) {
             .features-grid {
                 grid-template-columns: 1fr;
             }
-
+            
             .charts-container {
                 grid-template-columns: 1fr;
             }
         }
-
+        
         @media (max-width: 768px) {
             .stats-container {
                 grid-template-columns: 1fr;
             }
-
-
+            
+       
             .content-area {
                 padding: 16px;
             }
-
+            
             .menu-toggle {
                 display: block;
             }
-
+            
         }
 
         /* Header */
@@ -461,24 +459,24 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             align-items: center;
             gap: 10px;
         }
-
+        
         .user-avatar {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.2);
+            background-color: rgba(255,255,255,0.2);
             display: flex;
             align-items: center;
             justify-content: center;
         }
-
+        
         .user-name {
             font-weight: 500;
         }
 
-        .navbar {
+         .navbar {
             background-color: #363a46ff;
-            padding: 10px 40px 45px;
+            padding:  10px 40px 45px ;
             height: 50px;
             display: flex;
             align-items: center;
@@ -487,19 +485,19 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
             top: 0;
             z-index: 100;
         }
-
+        
         .navbar-brand {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-
+        
         .navbar-brand h2 {
             color: white;
             font-weight: 600;
             font-size: 22px;
         }
-
+        
         .navbar-menu {
             display: flex;
             align-items: center;
@@ -507,61 +505,60 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
         }
     </style>
 </head>
-
 <body>
     <div class="wrapper">
-
+       
 
         <!-- Include Sidebar -->
         <?php include 'staff_sidebar.php'; ?>
-
+       
         <div id="content">
             <!-- Include Navbar -->
-            <div class="top-navbar ml-2">
-                <div class="xp-topbar">
-                    <div class="row align-items-center">
-                        <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
-                            <div class="xp-menubar">
-                                <span class="material-icons text-white">signal_cellular_alt</span>
-                            </div>
+            <div class="top-navbar ml-2" >
+            <div class="xp-topbar">
+                <div class="row align-items-center">
+                    <div class="col-2 col-md-1 col-lg-1 order-2 order-md-1 align-self-center">
+                        <div class="xp-menubar">
+                            <span class="material-icons text-white">signal_cellular_alt</span>
                         </div>
-                        <div class="col-10 col-md-11 col-lg-11 order-1 order-md-2">
-                            <div class="xp-profilebar text-end">
-                                <div class="d-flex align-items-center justify-content-end">
-                                    <div class="d-flex align-items-center text-white">
-                                        <span class="material-icons mr-2">account_circle</span>
-                                        <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Staff'; ?></span>
-                                    </div>
-                                </div>
+                    </div>
+                    <div class="col-10 col-md-11 col-lg-11 order-1 order-md-2">
+                        <div class="xp-profilebar text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="d-flex align-items-center text-white">
+                                <span class="material-icons mr-2">account_circle</span>
+                                <span class="username"><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Staff'; ?></span>
+                            </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
             <div class="content-area">
-                <div class="stats-container">
+               <div class="stats-container">
                     <div class="card-box">
                         <div class="card-content-center">
                             <div class="card-with-icon">
-                                <span class="material-icons card-icon" style="color: #dc3545;">warning</span>
+                                <span class="material-icons card-icon">assignment</span>
                             </div>
-                            <h5>Low Stock Alert</h5>
-                            <h2 style="color: #dc3545;"><?php echo $lowStockCount ?? 0; ?></h2>
-                            <div class="growth" style="color: #dc3545;">Items need restock</div>
+                            <h5>Assigned Service Reports</h5>
+                            <h2><?php echo $assignedReports['total'] ?? 0; ?></h2>
+                            <div class="growth"><?php echo ($assignedReports['weekly_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $assignedReports['weekly_change'] ?? 0; ?> this week</div>
                         </div>
                     </div>
-
+                    
                     <div class="card-box">
                         <div class="card-content-center">
                             <div class="card-with-icon">
                                 <span class="material-icons card-icon">pending_actions</span>
                             </div>
-                            <h5>Assigned Service Reports</h5>
+                            <h5>Pending Work Orders</h5>
                             <h2><?php echo $pendingOrders['total'] ?? 0; ?></h2>
                             <div class="growth"><?php echo ($pendingOrders['daily_change'] ?? 0) >= 0 ? '+' : ''; ?><?php echo $pendingOrders['daily_change'] ?? 0; ?> today</div>
                         </div>
                     </div>
-
+                    
                     <div class="card-box">
                         <div class="card-content-center">
                             <div class="card-with-icon">
@@ -582,7 +579,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                             <canvas id="serviceReportChart"></canvas>
                         </div>
                     </div>
-
+                    
                     <!-- Service Breakdown -->
                     <div class="chart-card">
                         <div class="section-title">Service Breakdown</div>
@@ -600,7 +597,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
     <script>
         // Register the datalabels plugin
         Chart.register(ChartDataLabels);
-
+        
         $(document).ready(function() {
             $(".xp-menubar").on('click', function() {
                 $('#sidebar').toggleClass('active');
@@ -689,7 +686,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                 const workOrderData = <?php echo json_encode(array_values($workStatusData['data'] ?? [])); ?>;
                 const workOrderLabels = <?php echo json_encode(array_keys($workStatusData['data'] ?? [])); ?>;
                 const total = workOrderData.reduce((sum, value) => sum + value, 0);
-
+                
                 new Chart(ctxWorkOrder, {
                     type: 'doughnut',
                     data: {
@@ -710,8 +707,8 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                         responsive: true,
                         maintainAspectRatio: false,
                         cutout: '60%',
-                        plugins: {
-                            legend: {
+                        plugins: { 
+                            legend: { 
                                 position: 'bottom',
                                 labels: {
                                     padding: 20,
@@ -752,7 +749,7 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
                             const ctx = chart.ctx;
                             const centerX = chart.width / 2;
                             const centerY = chart.height / 2;
-
+                            
                             ctx.save();
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
@@ -770,5 +767,4 @@ $workStatusData = $serviceHandler->getWorkStatusForStaff($currentStaff);
         }
     </script>
 </body>
-
 </html>
