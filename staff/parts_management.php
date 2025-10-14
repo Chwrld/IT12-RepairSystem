@@ -751,11 +751,12 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                       <th>ID</th>
-                                        <th>Part Name</th>
-                                        <th>Description</th>
-                                        <th>Price</th>
-                                        <th>Stock</th>
+                                        <th style="width: 25%">Part Name</th>
+                                        <th style="width: 15%">SKU</th>
+                                        <th style="width: 25%">Category</th>
+                                        <th style="width: 15%">Price</th>
+                                        <th style="width: 10%">Stock</th>
+                                        <th style="width: 10%">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody id="partsTableBody">
@@ -1054,10 +1055,12 @@
                 
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${part.name}</td>
-                    <td>${part.sku}</td>
-                    <td>${formatCategory(part.category)}</td>
-                    <td>₱${part.price.toFixed(2)}</td>
+                    <td style="width: 25%">${part.name}</td>
+                    <td style="width: 15%">${part.sku}</td>
+                    <td style="width: 25%">${formatCategory(part.category)}</td>
+                    <td style="width: 15%">₱${part.price.toFixed(2)}</td>
+                    <td style="width: 10%">${part.stock}</td>
+                    <td style="width: 10%"><span class="badge ${statusClass}">${status}</span></td>
                     <td>${part.stock}</td>
                     <td><span class="badge ${statusClass}">${status}</span></td>
                     <td>

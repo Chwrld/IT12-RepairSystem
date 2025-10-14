@@ -51,7 +51,7 @@ class PartsHandler
             if (!empty($search)) {
                 $where = " WHERE part_no LIKE ? OR description LIKE ?";
                 $like = "%{$search}%";
-                $params = [ $like, $like ];
+                $params = [$like, $like];
                 $types = 'ss';
             }
 
@@ -71,7 +71,7 @@ class PartsHandler
             if (!empty($search)) {
                 $stmt = $this->conn->prepare($dataSql);
                 $types2 = $types . 'ii';
-                $params2 = array_merge($params, [ $itemsPerPage, $offset ]);
+                $params2 = array_merge($params, [$itemsPerPage, $offset]);
                 $stmt->bind_param($types2, ...$params2);
             } else {
                 $stmt = $this->conn->prepare($dataSql);
@@ -101,14 +101,15 @@ class PartsHandler
         }
     }
 
-    public function getLowStockParts($limit = 5) {
+    public function getLowStockParts($limit = 5)
+    {
         try {
             $query = "SELECT part_no, description, quantity_stock, price 
                      FROM " . $this->table_name . " 
-                     WHERE quantity_stock <= 10 
+                     WHERE quantity_stock <= 5 
                      ORDER BY quantity_stock ASC 
                      LIMIT ?";
-            
+
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param('i', $limit);
             $stmt->execute();
@@ -149,7 +150,7 @@ class PartsHandler
 
         if ($stmt->execute()) {
             $part_id = $stmt->insert_id;
-            
+
             // Log the activity
             try {
                 $new_data = $this->getPartById($part_id);
@@ -157,7 +158,7 @@ class PartsHandler
             } catch (Exception $e) {
                 error_log('Audit logging error: ' . $e->getMessage());
             }
-            
+
             return $part_id;
         }
         return false;
@@ -167,14 +168,14 @@ class PartsHandler
     {
         // Get old data before update for audit logging
         $old_data = $this->getPartById($id);
-        
+
         $query = "UPDATE " . $this->table_name . " 
                   SET part_no = ?, description = ?, price = ?, quantity_stock = ? 
                   WHERE part_id = ?";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param('ssdii', $parts_no, $description, $price, $quantity_stock, $id);
-        
+
         if ($stmt->execute()) {
             // Log the activity
             try {
@@ -183,7 +184,7 @@ class PartsHandler
             } catch (Exception $e) {
                 error_log('Audit logging error: ' . $e->getMessage());
             }
-            
+
             return true;
         }
         return false;
@@ -246,7 +247,7 @@ class PartsHandler
         try {
             // Get part data before deletion for archiving
             $part_data = $this->getPartById($id);
-            
+
             if (!$part_data) {
                 return $this->formatResponse(false, null, 'Part not found');
             }
@@ -258,7 +259,7 @@ class PartsHandler
             $query = "DELETE FROM " . $this->table_name . " WHERE part_id = ?";
             $stmt = $this->conn->prepare($query);
             $stmt->bind_param('i', $id);
-            
+
             if (!$stmt->execute()) {
                 $this->conn->rollback();
                 return $this->formatResponse(false, null, 'Failed to delete part');
@@ -284,7 +285,6 @@ class PartsHandler
             }
 
             return $this->formatResponse(true, null, 'Part archived successfully');
-
         } catch (Exception $e) {
             if ($this->conn->in_transaction) {
                 $this->conn->rollback();
@@ -293,7 +293,8 @@ class PartsHandler
         }
     }
 
-    private function getPartById($id) {
+    private function getPartById($id)
+    {
         $query = "SELECT * FROM " . $this->table_name . " WHERE part_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("i", $id);
@@ -302,4 +303,3 @@ class PartsHandler
         return $result->fetch_assoc();
     }
 }
-?>
