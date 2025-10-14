@@ -1080,7 +1080,7 @@ $userSession = $auth->requireAuth('admin');
                             $('#deleteStaffModal').modal('hide');
                             $('#deleteStaffForm')[0].reset();
                             loadStaffs();
-                            showAlert('success', 'Staff deleted successfully');
+                            showAlert('success', 'Staff archived successfully');
                         } else {
                             alert('Error: ' + response.message);
                         }

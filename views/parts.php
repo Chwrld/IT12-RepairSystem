@@ -439,8 +439,8 @@ $userSession = $auth->requireAuth('admin');
                     });
                 });
 
-                //delete part
-                $('.delete-part').click(function() {
+                //archive part
+                $('.archive-part').click(function() {
                     $('#delete_part_id').val($(this).data('id'));
                     $('#deletePartModal').modal('show');
                 });

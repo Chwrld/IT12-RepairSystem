@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../bootstrap.php';
+session_start();
+require __DIR__ . '/../backend/handlers/authHandler.php';
+$auth = new AuthHandler();
+$userSession = $auth->requireAuth('both'); 
+?>
 <!doctype html>
 <html lang="en">
 
@@ -449,6 +456,113 @@
             color: #6c757d;
             background-color: #f8f9fa;
         }
+
+        /* Activity Log Styles */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 16px;
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.2s ease;
+        }
+
+        .activity-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .activity-icon.warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .activity-icon.danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .activity-icon.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .activity-icon.primary {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .activity-icon.secondary {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .activity-action {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .activity-details {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .activity-table {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            background-color: #f8f9fa;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: capitalize;
+        }
+
+        .activity-user {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .activity-message {
+            font-size: 0.9rem;
+            color: var(--text);
+            line-height: 1.4;
+        }
         
         .pagination .page-link:hover {
             background-color: #e9ecef;
@@ -649,49 +763,18 @@
     <script src="../js/bootstrap.min.js"></script>
 
     <script type="text/javascript">
+        // API Base URL
+        const API_BASE_URL = '../../RepairSystem/backend/api/archive_history_api.php';
+        
         $(document).ready(function() {
-            // sample data for demonstration
-            const activityLogData = [
-                { id: 1, type: 'transaction', icon: 'archive', message: 'Transaction TRX-2024-001 was archived', details: 'Archived by: admin • Record: Jun Antoni Reus Indino (Samsung Washing Machine)', time: '2 hours ago' },
-                { id: 2, type: 'customer', icon: 'restore', message: 'Customer CUST-2024-005 was restored', details: 'Restored by: manager • Record: Era Dumangcas', time: '1 day ago' },
-                { id: 3, type: 'parts', icon: 'delete', message: 'Part PART-2024-012 was permanently deleted', details: 'Deleted by: admin • Record: LCD Screen', time: '3 days ago' },
-                { id: 4, type: 'transaction', icon: 'archive', message: 'Transaction TRX-2024-008 was archived', details: 'Archived by: manager • Record: John Doe (iPhone Screen Repair)', time: '1 week ago' },
-                { id: 5, type: 'customer', icon: 'restore', message: 'Customer CUST-2024-003 was restored', details: 'Restored by: admin • Record: Maria Santos', time: '2 weeks ago' },
-                { id: 6, type: 'parts', icon: 'archive', message: 'Part PART-2024-015 was archived', details: 'Archived by: manager • Record: Laptop Keyboard', time: '3 weeks ago' },
-                { id: 7, type: 'transaction', icon: 'restore', message: 'Transaction TRX-2024-010 was restored', details: 'Restored by: admin • Record: Jane Smith (Laptop Repair)', time: '1 month ago' },
-                { id: 8, type: 'customer', icon: 'archive', message: 'Customer CUST-2024-007 was archived', details: 'Archived by: manager • Record: Robert Johnson', time: '1 month ago' },
-                { id: 9, type: 'parts', icon: 'restore', message: 'Part PART-2024-018 was restored', details: 'Restored by: admin • Record: Power Supply Unit', time: '2 months ago' },
-                { id: 10, type: 'transaction', icon: 'delete', message: 'Transaction TRX-2024-015 was permanently deleted', details: 'Deleted by: manager • Record: Michael Brown (Phone Repair)', time: '2 months ago' },
-                { id: 11, type: 'customer', icon: 'delete', message: 'Customer CUST-2024-009 was permanently deleted', details: 'Deleted by: admin • Record: Sarah Wilson', time: '3 months ago' },
-                { id: 12, type: 'parts', icon: 'delete', message: 'Part PART-2024-022 was permanently deleted', details: 'Deleted by: manager • Record: RAM Module', time: '3 months ago' }
-            ];
-
-            const archiveData = [
-                { id: 'TRX-2024-001', type: 'transaction', mainText: 'Jun Antoni Reus Indino', subText: 'Samsung Washing Machine - ₱2,000.00' },
-                { id: 'CUST-2024-005', type: 'customer', mainText: 'Era Dumangcas', subText: 'Contact: 0912-345-6789 • Email: era.dumangcas@example.com' },
-                { id: 'PART-2024-012', type: 'parts', mainText: 'LCD Screen', subText: 'Price: ₱3,500.00 • Stock: 5 units' },
-                { id: 'TRX-2024-008', type: 'transaction', mainText: 'John Doe', subText: 'iPhone Screen Repair - ₱1,500.00' },
-                { id: 'CUST-2024-003', type: 'customer', mainText: 'Maria Santos', subText: 'Contact: 0917-123-4567 • Email: maria.santos@example.com' },
-                { id: 'PART-2024-015', type: 'parts', mainText: 'Laptop Keyboard', subText: 'Price: ₱800.00 • Stock: 12 units' },
-                { id: 'TRX-2024-010', type: 'transaction', mainText: 'Jane Smith', subText: 'Laptop Repair - ₱3,200.00' },
-                { id: 'CUST-2024-007', type: 'customer', mainText: 'Robert Johnson', subText: 'Contact: 0918-987-6543 • Email: robert.johnson@example.com' },
-                { id: 'PART-2024-018', type: 'parts', mainText: 'Power Supply Unit', subText: 'Price: ₱1,200.00 • Stock: 8 units' },
-                { id: 'TRX-2024-015', type: 'transaction', mainText: 'Michael Brown', subText: 'Phone Repair - ₱900.00' },
-                { id: 'CUST-2024-009', type: 'customer', mainText: 'Sarah Wilson', subText: 'Contact: 0919-456-7890 • Email: sarah.wilson@example.com' },
-                { id: 'PART-2024-022', type: 'parts', mainText: 'RAM Module', subText: 'Price: ₱2,500.00 • Stock: 15 units' },
-                { id: 'TRX-2024-020', type: 'transaction', mainText: 'David Lee', subText: 'Tablet Repair - ₱1,800.00' },
-                { id: 'CUST-2024-012', type: 'customer', mainText: 'Lisa Garcia', subText: 'Contact: 0915-111-2222 • Email: lisa.garcia@example.com' },
-                { id: 'PART-2024-025', type: 'parts', mainText: 'Motherboard', subText: 'Price: ₱4,500.00 • Stock: 3 units' }
-            ];
-
-            // Pagination settings
-            const itemsPerPage = 10;
+            // Variables
+            let activityLogData = [];
+            let archiveData = [];
             let currentActivityPage = 1;
             let currentArchivePage = 1;
-            let filteredActivityData = [...activityLogData];
-            let filteredArchiveData = [...archiveData];
+            let itemsPerPage = 10;
 
-            // Initialize
+            // Initialize the page
             initializeActivityLog();
             initializeArchiveTable();
 
@@ -726,49 +809,28 @@
                 $('.activity-log-filter .btn').removeClass('active');
                 $(this).addClass('active');
                 
-                // Filter activity log items
-                if (filter === 'all') {
-                    filteredActivityData = [...activityLogData];
-                } else {
-                    filteredActivityData = activityLogData.filter(item => item.type === filter);
-                }
-                
+                // Reload data with new filter
                 currentActivityPage = 1;
-                renderActivityLog();
+                loadActivityLog(1);
             });
 
             // Search functionality
             $('#searchArchive').on('input', function() {
-                const searchTerm = $(this).val().toLowerCase();
-                
-                if (searchTerm === '') {
-                    filteredArchiveData = [...archiveData];
-                } else {
-                    filteredArchiveData = archiveData.filter(item => 
-                        item.id.toLowerCase().includes(searchTerm) ||
-                        item.mainText.toLowerCase().includes(searchTerm) ||
-                        item.subText.toLowerCase().includes(searchTerm)
-                    );
-                }
-                
                 currentArchivePage = 1;
-                renderArchiveTable();
+                loadArchivedRecords(1);
             });
 
             $('#searchActivity').on('input', function() {
-                const searchTerm = $(this).val().toLowerCase();
-                
-                if (searchTerm === '') {
-                    filteredActivityData = [...activityLogData];
-                } else {
-                    filteredActivityData = activityLogData.filter(item => 
-                        item.message.toLowerCase().includes(searchTerm) ||
-                        item.details.toLowerCase().includes(searchTerm)
-                    );
-                }
-                
                 currentActivityPage = 1;
-                renderActivityLog();
+                loadActivityLog(1);
+            });
+
+            // Restore functionality
+            $(document).on('click', '.restore-btn', function() {
+                const archiveId = $(this).data('id');
+                if (confirm('Are you sure you want to restore this record?')) {
+                    restoreRecord(archiveId);
+                }
             });
 
             // Pagination event handlers
@@ -777,7 +839,7 @@
                 const page = parseInt($(this).data('page'));
                 if (page !== currentActivityPage) {
                     currentActivityPage = page;
-                    renderActivityLog();
+                    loadActivityLog(page);
                 }
             });
 
@@ -786,173 +848,287 @@
                 const page = parseInt($(this).data('page'));
                 if (page !== currentArchivePage) {
                     currentArchivePage = page;
-                    renderArchiveTable();
+                    loadArchivedRecords(page);
                 }
             });
 
-            // Functions
+            // Restore record function
+            function restoreRecord(archiveId) {
+                $.ajax({
+                    url: API_BASE_URL + '?action=restoreRecord&id=' + archiveId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            alert('Record restored successfully');
+                            loadArchivedRecords(currentArchivePage);
+                        } else {
+                            alert('Error: ' + (response.message || 'Failed to restore record'));
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error: ' + error);
+                    }
+                });
+            }
+
+            // Update pagination functions
+            function updateActivityPagination(data) {
+                const $pagination = $('#activityPagination');
+                const $info = $('#activityPaginationInfo');
+                
+                $pagination.empty();
+                
+                if (data.total_pages <= 1) {
+                    $pagination.hide();
+                } else {
+                    $pagination.show();
+                    
+                    // Previous button
+                    if (data.current_page > 1) {
+                        $pagination.append(`<li class="page-item"><a class="page-link activity-page-link" href="#" data-page="${data.current_page - 1}">Previous</a></li>`);
+                    }
+                    
+                    // Page numbers
+                    for (let i = 1; i <= data.total_pages; i++) {
+                        const active = i === data.current_page ? 'active' : '';
+                        $pagination.append(`<li class="page-item ${active}"><a class="page-link activity-page-link" href="#" data-page="${i}">${i}</a></li>`);
+                    }
+                    
+                    // Next button
+                    if (data.current_page < data.total_pages) {
+                        $pagination.append(`<li class="page-item"><a class="page-link activity-page-link" href="#" data-page="${data.current_page + 1}">Next</a></li>`);
+                    }
+                }
+                
+                // Update info
+                const start = (data.current_page - 1) * data.items_per_page + 1;
+                const end = Math.min(data.current_page * data.items_per_page, data.total_items);
+                $info.html(`Showing <span class="font-weight-bold">${start}</span> to <span class="font-weight-bold">${end}</span> of <span class="font-weight-bold">${data.total_items}</span> entries`);
+            }
+
+            function updateArchivePagination(data) {
+                const $pagination = $('#archivePagination');
+                const $info = $('#archivePaginationInfo');
+                
+                $pagination.empty();
+                
+                if (data.total_pages <= 1) {
+                    $pagination.hide();
+                } else {
+                    $pagination.show();
+                    
+                    // Previous button
+                    if (data.current_page > 1) {
+                        $pagination.append(`<li class="page-item"><a class="page-link archive-page-link" href="#" data-page="${data.current_page - 1}">Previous</a></li>`);
+                    }
+                    
+                    // Page numbers
+                    for (let i = 1; i <= data.total_pages; i++) {
+                        const active = i === data.current_page ? 'active' : '';
+                        $pagination.append(`<li class="page-item ${active}"><a class="page-link archive-page-link" href="#" data-page="${i}">${i}</a></li>`);
+                    }
+                    
+                    // Next button
+                    if (data.current_page < data.total_pages) {
+                        $pagination.append(`<li class="page-item"><a class="page-link archive-page-link" href="#" data-page="${data.current_page + 1}">Next</a></li>`);
+                    }
+                }
+                
+                // Update info
+                const start = (data.current_page - 1) * data.items_per_page + 1;
+                const end = Math.min(data.current_page * data.items_per_page, data.total_items);
+                $info.html(`Showing <span class="font-weight-bold">${start}</span> to <span class="font-weight-bold">${end}</span> of <span class="font-weight-bold">${data.total_items}</span> entries`);
+            }
+
             function initializeActivityLog() {
-                renderActivityLog();
+                loadActivityLog(1);
             }
 
             function initializeArchiveTable() {
-                renderArchiveTable();
+                loadArchivedRecords(1);
+            }
+
+            // Load activity log from API
+            function loadActivityLog(page = 1) {
+                const filter = $('.activity-log-filter .btn.active').data('filter') || 'all';
+                const search = $('#searchActivity').val() || '';
+                
+                console.log('Loading activity log, page:', page, 'filter:', filter, 'search:', search);
+                
+                $.ajax({
+                    url: API_BASE_URL + '?action=getActivityLog&page=' + page + '&itemsPerPage=10&filter=' + filter + '&search=' + encodeURIComponent(search),
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log('Activity log API response:', response);
+                        if (response && response.success) {
+                            activityLogData = response.data.activities;
+                            currentActivityPage = response.data.current_page;
+                            console.log('Activity log data:', activityLogData);
+                            renderActivityLog();
+                            updateActivityPagination(response.data);
+                } else {
+                            console.error('Error loading activity log:', response.message);
+                            $('#activityLogList').html('<div class="text-center py-4">Error loading activity log</div>');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', status, error);
+                        $('#activityLogList').html('<div class="text-center py-4">Failed to load activity log</div>');
+                    }
+                });
+            }
+
+            // Load archived records from API
+            function loadArchivedRecords(page = 1) {
+                const search = $('#searchArchive').val() || '';
+                
+                $.ajax({
+                    url: API_BASE_URL + '?action=getArchivedRecords&page=' + page + '&itemsPerPage=10&search=' + encodeURIComponent(search),
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response && response.success) {
+                            archiveData = response.data.archives;
+                            currentArchivePage = response.data.current_page;
+                            renderArchiveTable();
+                            updateArchivePagination(response.data);
+                        } else {
+                            console.error('Error loading archived records:', response.message);
+                            $('#archiveTableBody').html('<tr><td colspan="4" class="text-center">Error loading archived records</td></tr>');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', status, error);
+                        $('#archiveTableBody').html('<tr><td colspan="4" class="text-center">Failed to load archived records</td></tr>');
+                    }
+                });
             }
 
             function renderActivityLog() {
-                const startIndex = (currentActivityPage - 1) * itemsPerPage;
-                const endIndex = startIndex + itemsPerPage;
-                const currentItems = filteredActivityData.slice(startIndex, endIndex);
-                const totalPages = Math.ceil(filteredActivityData.length / itemsPerPage);
+                console.log('Rendering activity log, data:', activityLogData);
+                const $container = $('#activityLogList');
+                $container.empty();
 
-                // Render activity log items
-                let activityHtml = '';
-                if (currentItems.length === 0) {
-                    activityHtml = `
-                        <div class="activity-log-empty">
-                            <span class="material-icons">inbox</span>
-                            <p>No activities found</p>
-                        </div>
-                    `;
-                } else {
-                    currentItems.forEach(item => {
-                        activityHtml += `
-                            <div class="activity-log-item" data-type="${item.type}">
-                                <div class="activity-log-icon ${item.icon}">
-                                    <span class="material-icons">${getIconForType(item.type, item.icon)}</span>
-                                </div>
-                                <div class="activity-log-content">
-                                    <div class="activity-log-message">${item.message}</div>
-                                    <div class="activity-log-details">${item.details}</div>
-                                </div>
-                                <div class="activity-log-time">${item.time}</div>
-                            </div>
-                        `;
-                    });
+                if (!activityLogData || activityLogData.length === 0) {
+                    console.log('No activity log data found');
+                    $container.html('<div class="text-center py-4">No activity logs found</div>');
+                    return;
                 }
-                $('#activityLogList').html(activityHtml);
 
-                // Update pagination info
-                const startItem = filteredActivityData.length > 0 ? startIndex + 1 : 0;
-                const endItem = Math.min(startIndex + itemsPerPage, filteredActivityData.length);
-                $('#activityPaginationInfo').html(`
-                    Showing <span class="font-weight-bold">${startItem}</span> to <span class="font-weight-bold">${endItem}</span> of <span class="font-weight-bold">${filteredActivityData.length}</span> entries
-                `);
+                console.log('Rendering', activityLogData.length, 'activity items');
+                activityLogData.forEach(activity => {
+                    const activityHtml = createActivityItem(activity);
+                    $container.append(activityHtml);
+                });
+            }
 
-                // Render pagination
-                renderPagination('activityPagination', currentActivityPage, totalPages, 'activity');
+            function createActivityItem(activity) {
+                const actionIcon = getActionIcon(activity.action);
+                const actionColor = getActionColor(activity.action);
+                const timeAgo = getTimeAgo(activity.created_at);
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon ${actionColor}">
+                            <span class="material-icons">${actionIcon}</span>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <span class="activity-action">${activity.action}</span>
+                                <span class="activity-time">${timeAgo}</span>
+                            </div>
+                            <div class="activity-details">
+                                <span class="activity-table">${activity.table_name}</span>
+                                <span class="activity-user">by ${activity.username || 'System'}</span>
+                            </div>
+                            <div class="activity-message">
+                                ${getActivityMessage(activity)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function getActionIcon(action) {
+                const icons = {
+                    'CREATE': 'add_circle',
+                    'UPDATE': 'edit',
+                    'DELETE': 'delete',
+                    'LOGIN': 'login',
+                    'LOGOUT': 'logout'
+                };
+                return icons[action.toUpperCase()] || 'info';
+            }
+
+            function getActionColor(action) {
+                const colors = {
+                    'CREATE': 'success',
+                    'UPDATE': 'warning',
+                    'DELETE': 'danger',
+                    'LOGIN': 'info',
+                    'LOGOUT': 'secondary'
+                };
+                return colors[action.toUpperCase()] || 'primary';
+            }
+
+            function getTimeAgo(timestamp) {
+                const now = new Date();
+                const time = new Date(timestamp);
+                const diff = now - time;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+                
+                if (minutes < 1) return 'Just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                return `${days}d ago`;
+            }
+
+            function getActivityMessage(activity) {
+                const tableName = activity.table_name;
+                const action = activity.action;
+                const recordId = activity.record_id;
+                
+                return `${action} operation on ${tableName} record #${recordId}`;
             }
 
             function renderArchiveTable() {
-                const startIndex = (currentArchivePage - 1) * itemsPerPage;
-                const endIndex = startIndex + itemsPerPage;
-                const currentItems = filteredArchiveData.slice(startIndex, endIndex);
-                const totalPages = Math.ceil(filteredArchiveData.length / itemsPerPage);
+                const $tbody = $('#archiveTableBody');
+                $tbody.empty();
 
-                // Render table rows
-                let tableHtml = '';
-                if (currentItems.length === 0) {
-                    tableHtml = `
-                        <tr>
-                            <td colspan="3" class="text-center py-4">
-                                <span class="material-icons d-block mb-2" style="font-size: 48px; color: #dee2e6;">inbox</span>
-                                No archived records found
-                            </td>
-                        </tr>
-                    `;
-                } else {
-                    currentItems.forEach(item => {
-                        tableHtml += `
-                            <tr data-type="${item.type}">
-                                <td class="id-column"><strong>${item.id}</strong></td>
-                                <td class="type-column"><span class="badge badge-${item.type} archive-badge">${capitalizeFirst(item.type)}</span></td>
-                                <td class="description-column">
-                                    <div class="description-content">
-                                        <div class="main-text">${item.mainText}</div>
-                                        <div class="sub-text">${item.subText}</div>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
-                    });
+                if (!archiveData || archiveData.length === 0) {
+                    $tbody.html('<tr><td colspan="4" class="text-center">No archived records found</td></tr>');
+                    return;
                 }
-                $('#archiveTableBody').html(tableHtml);
 
-                // Update pagination info
-                const startItem = filteredArchiveData.length > 0 ? startIndex + 1 : 0;
-                const endItem = Math.min(startIndex + itemsPerPage, filteredArchiveData.length);
-                $('#archivePaginationInfo').html(`
-                    Showing <span class="font-weight-bold">${startItem}</span> to <span class="font-weight-bold">${endItem}</span> of <span class="font-weight-bold">${filteredArchiveData.length}</span> entries
-                `);
-
-                // Render pagination
-                renderPagination('archivePagination', currentArchivePage, totalPages, 'archive');
+                archiveData.forEach(archive => {
+                    const rowHtml = createArchiveRow(archive);
+                    $tbody.append(rowHtml);
+                });
             }
 
-            function renderPagination(elementId, currentPage, totalPages, type) {
-                let paginationHtml = '';
+            function createArchiveRow(archive) {
+                const deletedAt = new Date(archive.deleted_at).toLocaleDateString();
+                const tableName = archive.table_name;
+                const recordId = archive.record_id;
+                const reason = archive.reason || 'No reason provided';
                 
-                // Previous button
-                if (currentPage > 1) {
-                    paginationHtml += `<li class="page-item"><a class="page-link ${type}-page-link" href="#" data-page="${currentPage - 1}">Previous</a></li>`;
-                } else {
-                    paginationHtml += `<li class="page-item disabled"><a class="page-link" href="#" tabindex="-1">Previous</a></li>`;
-                }
-
-                // Page numbers
-                const maxVisiblePages = 5;
-                let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-                let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-                
-                // Adjust if we're at the end
-                if (endPage - startPage + 1 < maxVisiblePages) {
-                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
-                }
-                
-                // First page and ellipsis if needed
-                if (startPage > 1) {
-                    paginationHtml += `<li class="page-item"><a class="page-link ${type}-page-link" href="#" data-page="1">1</a></li>`;
-                    if (startPage > 2) {
-                        paginationHtml += `<li class="page-item disabled"><a class="page-link" href="#">...</a></li>`;
-                    }
-                }
-                
-                // Page numbers
-                for (let i = startPage; i <= endPage; i++) {
-                    if (i === currentPage) {
-                        paginationHtml += `<li class="page-item active"><a class="page-link" href="#">${i}</a></li>`;
-                    } else {
-                        paginationHtml += `<li class="page-item"><a class="page-link ${type}-page-link" href="#" data-page="${i}">${i}</a></li>`;
-                    }
-                }
-                
-                // Last page and ellipsis if needed
-                if (endPage < totalPages) {
-                    if (endPage < totalPages - 1) {
-                        paginationHtml += `<li class="page-item disabled"><a class="page-link" href="#">...</a></li>`;
-                    }
-                    paginationHtml += `<li class="page-item"><a class="page-link ${type}-page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
-                }
-                
-                // Next button
-                if (currentPage < totalPages) {
-                    paginationHtml += `<li class="page-item"><a class="page-link ${type}-page-link" href="#" data-page="${currentPage + 1}">Next</a></li>`;
-                } else {
-                    paginationHtml += `<li class="page-item disabled"><a class="page-link" href="#" tabindex="-1">Next</a></li>`;
-                }
-                
-                $(`#${elementId}`).html(paginationHtml);
-            }
-
-            function getIconForType(type, action) {
-                if (type === 'transaction') return '';
-                if (type === 'customer') return '';
-                if (type === 'parts') return '';
-                return 'help';
-            }
-
-            function capitalizeFirst(string) {
-                return string.charAt(0).toUpperCase() + string.slice(1);
+                return `
+                    <tr>
+                        <td>${tableName}</td>
+                        <td>#${recordId}</td>
+                        <td>${deletedAt}</td>
+                        <td>${reason}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary restore-btn" data-id="${archive.id}">
+                                <span class="material-icons">restore</span> Restore
+                            </button>
+                        </td>
+                    </tr>
+                `;
             }
         });
     </script>

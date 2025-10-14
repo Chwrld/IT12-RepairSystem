@@ -351,7 +351,12 @@ $userSession = $auth->requireAuth('both');
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="customer_id" id="delete_customer_id">
-                                            <p>Are you sure you want to archive this customer?</p>
+                                            <div class="alert alert-warning">
+                                                <i class="material-icons">warning</i>
+                                                <strong>Warning:</strong> This will permanently delete the customer and ALL their appliances from the system.
+                                            </div>
+                                            <p>Are you sure you want to archive this customer and all their appliances?</p>
+                                            <p class="text-muted"><small>This action cannot be undone. All data will be moved to the archive.</small></p>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -1158,7 +1163,7 @@ $userSession = $auth->requireAuth('both');
                         if (response && response.success) {
                             $('#deleteCustomerModal').modal('hide');
                             loadCustomers();
-                            showAlert('success', 'Customer deleted successfully');
+                            showAlert('success', 'Customer and all appliances archived successfully');
                         } else {
                             alert('Error: ' + response.message);
                         }

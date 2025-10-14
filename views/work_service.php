@@ -501,7 +501,7 @@ $userSession = $auth->requireAuth('both');
                         if (response && response.success) {
                             $('#deleteWorkServiceModal').modal('hide');
                             loadServicePrices();
-                            showAlert('success', 'Service price deleted successfully');
+                            showAlert('success', 'Service price archived successfully');
                         } else {
                             showAlert('danger', response.message || 'Failed to delete service price');
                         }

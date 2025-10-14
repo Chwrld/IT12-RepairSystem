@@ -1,8 +1,7 @@
 <?php 
 
-require __DIR__.'/../../backend/handlers/customersHandler.php';
-require __DIR__.'/../../backend/handlers/appliancesHandler.php';
-require __DIR__.'/../../backend/handlers/Database.php';
+require __DIR__.'/../handlers/customersHandler.php';
+require __DIR__.'/../handlers/appliancesHandler.php';
 
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
